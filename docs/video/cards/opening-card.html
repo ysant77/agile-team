@@ -1,17 +1,28 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>card</title><style>
 html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#f6f5f1;color:#17181a}
-body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:0 150px;box-sizing:border-box}
-h1{font-size:84px;line-height:1.1;margin:0 0 48px;font-weight:700;letter-spacing:-1px}
-h1 + p, p{font-size:44px;line-height:1.35;margin:0 0 34px}
-strong{font-weight:700}
-p.sub{font-size:34px;color:#3d4045;margin:-28px 0 44px}
-p.note{font-size:32px;color:#3d4045;margin:0 0 14px}
-table{border-collapse:collapse;font-size:34px;margin:0 0 40px;font-variant-numeric:tabular-nums}
-th,td{padding:12px 34px 12px 0;text-align:left;border-bottom:2px solid #c9c7bf}
-th{font-size:28px;color:#3d4045;font-weight:600}
+body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;position:relative;box-sizing:border-box;padding:0 150px 110px;display:flex;flex-direction:column;justify-content:center;border-top:14px solid #1d4ed8}
+main{}
+h1{font-size:96px;line-height:1.05;margin:0 0 44px;font-weight:800;letter-spacing:-2px;padding-left:36px;border-left:12px solid #1d4ed8;margin-left:-48px}
+p{font-size:42px;line-height:1.36;margin:0 0 30px;color:#26282c}
+strong{font-weight:700;color:#1d4ed8}
+p.sub{font-size:32px;color:#5b5f66;margin:-24px 0 48px}
+p.note{font-size:30px;color:#5b5f66;margin:0 0 12px;font-style:italic}
+p.note em{font-style:italic}
+table{border-collapse:collapse;font-size:34px;margin:0 0 36px;font-variant-numeric:tabular-nums}
+th,td{padding:11px 56px 11px 0;text-align:left;border-bottom:2px solid #d9d6cc}
+th{font-size:26px;color:#5b5f66;font-weight:600;white-space:nowrap}
+p.labels{display:flex;gap:28px;margin:8px 0 48px}
+.label{display:inline-block;font-size:40px;font-weight:800;text-transform:uppercase;letter-spacing:1px;padding:10px 26px;border-radius:8px}
+.label.supported{background:#dcfff1;color:#164b35}
+.label.contradicted{background:#ffeceb;color:#ae2e24}
+.label.cannot{background:#fff7d6;color:#7f5f01}
+footer{position:absolute;left:150px;right:150px;bottom:48px;font-size:22px;color:#7a7e85;border-top:2px solid #d9d6cc;padding-top:18px}
 </style></head><body>
+<main>
 <h1>"Done." Is it?</h1>
 <p>A person or an AI agent writes <strong>done</strong> on a Jira work item.<br>The reviewer sees a merged pull request and <strong>green CI</strong>.</p>
 <p>Green CI does not show that the change does what the criterion asks.<br>On our blind case sets 6 to 9, <strong>every one of the 30 wrong changes had green CI</strong>.</p>
 <p class="note"><em>For the reviewer who accepts "done", and the product owner who writes the criteria.</em></p>
+</main>
+<footer>Source: docs/SUBMISSION.md, "Wrong changes with green CI that the app did not pass" (sets 6 to 9); docs/CLAIM-REGISTER.md, row 24.</footer>
 </body></html>
