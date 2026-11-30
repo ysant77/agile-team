@@ -137,6 +137,22 @@ function adviceView(advice) {
   return { heading: ADVICE_HEADING, note: ADVICE_NOTE, lines: items.slice(0, 6).map((a) => clip(adviceLine(a), 600)) };
 }
 
+// The order of the evidence lines in the panel (design change of 30 Nov): the AC tests and the
+// checks that bear on the claim first, the bookkeeping checks last. Only the order changes; each
+// line and the verdict stay as they are. An AC line (with its acId) ranks first; a check that is
+// not named here comes before the bookkeeping checks, in the stored order.
+const EVIDENCE_ORDER = ['reproduced', 'human_signoff', 'on_main', 'merged_clean', 'ci_green', 'coverage', 'pinned_tests_hold',
+  'report_provenance', 'acs_recorded', 'pr_link', 'code_scanning'];
+const BOOKKEEPING = ['subtasks_done', 'blocked_by_done', 'evidence_record'];
+function evidenceRank(row) {
+  if (row.acId) return 0;
+  const i = EVIDENCE_ORDER.indexOf(row.check);
+  if (i >= 0) return 1 + i;
+  const j = BOOKKEEPING.indexOf(row.check);
+  return j >= 0 ? 100 + j : 50;
+}
+const byEvidence = (rows) => rows.map((r, i) => ({ r, i })).sort((a, b) => evidenceRank(a.r) - evidenceRank(b.r) || a.i - b.i).map(({ r }) => r.line);
+
 // One verdict record (aat.verdicts entry) to the view model. A record without checks (written
 // before checks were stored) shows its reason only, and says that the per-check detail is missing.
 export function verdictView(record) {
@@ -144,26 +160,29 @@ export function verdictView(record) {
   if (!state) return null;
   const s = STATES[state];
   const checks = compactChecks(record.checks);
-  const proved = [];
-  const notChecked = [];
-  const failed = [];
+  const provedRows = [];
+  const notCheckedRows = [];
+  const failedRows = [];
   let unknown = 0;
   for (const c of checks) {
     if (c.advisory) {
-      notChecked.push(`${c.name}: ${c.reason}`);
+      notCheckedRows.push({ check: c.name, line: `${c.name}: ${c.reason}` });
       continue;
     }
     const rows = c.parts?.length ? c.parts.map((p) => ({ ...p, check: c.name })) : [{ acId: null, name: c.name, status: c.status, reason: c.reason, check: c.name }];
     for (const r of rows) {
-      const line = `${r.acId ? `${r.acId} ` : ''}${r.name}: ${r.reason}`.trim();
-      if (r.status === 'pass') proved.push(line);
-      else if (r.status === 'fail') failed.push(line);
+      const row = { acId: r.acId, check: r.check, line: `${r.acId ? `${r.acId} ` : ''}${r.name}: ${r.reason}`.trim() };
+      if (r.status === 'pass') provedRows.push(row);
+      else if (r.status === 'fail') failedRows.push(row);
       else {
-        notChecked.push(line);
+        notCheckedRows.push(row);
         unknown += 1;
       }
     }
   }
+  const proved = byEvidence(provedRows);
+  const failed = byEvidence(failedRows);
+  const notChecked = byEvidence(notCheckedRows);
   if (checks.length === 0) notChecked.push('Per-check detail is not stored for this verdict; see the reason and the verdict comment.');
   // A record written before 20 Nov can carry a review hold. The stored result stays as it was.
   if (Array.isArray(record.reviewHold) && record.reviewHold.length && record.result === 'cannot_verify') {
