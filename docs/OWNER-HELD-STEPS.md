@@ -1,8 +1,8 @@
 # Steps held for the owner: a judge on a fresh site (23 Nov 2026; state updated 24 Nov)
 
 **State on 30 Nov 2026.** Every step of the fresh-site route is done: production runs 2.3.0
-(`main` 30b4747), the install link is in the submission form, and two production claims on fresh
-sites gave the expected verdicts. The text below is the dated record of the steps; lines such as
+(`main` 30b4747), the install link is in the submission form, and three production claims gave
+the expected verdicts (3 of 3). The text below is the dated record of the steps; lines such as
 "not deployed" are true of their date only.
 
 These steps finish the fresh-site route (`docs/JUDGE-PATH.md`, "A judge on a fresh site"). The
@@ -61,13 +61,30 @@ JT-2 loads on 2.2.0, shows Contradicted, and "Human decision" is directly under 
 claim was made on 2.2.0**, and the money-context draft rule is not yet exercised live. From this
 deploy, the verdict logic and the ticket-draft rule are frozen.
 
+**Official rules (read by the owner, 30 Nov 2026).** Submission deadline 22 Dec 2026, 12:00
+Pacific Time; judging 5 Jan to 3 Feb 2027. The video is less than 5 minutes, shows the project
+functioning, is public on YouTube, and has no third-party trademarks or copyrighted music without
+permission. The project must install in a judge's test environment from the installation link
+and function as the video and the text show; the entry gives all configuration steps. Bonus
+prizes are defined by modules (Best Agents: `rovo:agent`, `rovo:agentConnector`, or reusable
+`rovo:skill` and `rovo:action`; Best app with Atlassian MCP: `rovo:mcp`; Best Marketplace app:
+published or submitted for listing). One entry can win one grand prize and one bonus prize; the
+entry selects its bonus prizes with a write-up for each. **Open owner decision:** which bonus
+prizes to select (`docs/BONUS-PRIZES-2026-11-30.md`).
+
+**Production live claim on 2.3.0 (30 Nov 2026).** Case U01, type Bug, pull request 17. A person who
+is not the claimant recorded the criterion and linked the pull request in the 2.3.0 first-contact
+panel; the claimant commented `claim: done`. Verdict **Supported**, "Why: all checks passed", about
+12 s from the claim to the verdict. Log line: `{"calls":10,"retries":0,"rateRemaining":"4968","authenticated":true}`. Production live claims are now 3 of 3 as
+expected (U01 on 24 Nov, U04 on 2.1.0, U01 on 2.3.0). Still not exercised live: the money-context
+rule of the ticket draft, and cases U20, U12 and T08 on 2.3.0.
+
 **Development and production (30 Nov 2026, latest).** Development was deployed: 5.19.0 from `main`
 30b4747; the bundle built. On the U12 work item of the development site the panel renders: the
 setup shows as steps 1 to 3 with the help line, "linked by" and "Signed off by" show the person's
 name with an avatar, and the Verdicts list is right. On the owner's word, the reviewer then deployed
 production: **2.3.0** from `main` 30b4747. `manifest.yml` did not change; 1122 tests passed with 0
-failures, and the deploy returned 0. **The production panel was not opened after this deploy, and
-no claim was made on 2.3.0.** Open point (cosmetic, for later): at the panel width the name after
+failures, and the deploy returned 0. Open point (cosmetic, for later): at the panel width the name after
 "linked by" and "Signed off by" wraps onto its own line.
 
 **Development (30 Nov 2026).** Development was deployed: 5.18.0 from `main` 9ee9eb1, with the panel

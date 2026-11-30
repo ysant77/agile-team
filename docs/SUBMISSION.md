@@ -25,14 +25,21 @@ is the verdict.
 
 **Category:** Apps for Software Teams.
 
-**Bonus category: owner decision (not decided in this file).** Best Agents asks for agents. What
-the pack supports: three `rovo:agent` modules with 13 reusable `rovo:action` and 3 `rovo:skill`
-modules (`manifest.yml`); the PM agent's ticket drafts with money wait for the person who asked
-(built, not yet tried live); the Code Reviewer's advice was shown beside a verdict on a live site
-once (n = 1). What it cannot support: the reviewer as a gate caught 0 of 4 unsafe cases (not met),
-the discovery agent is not met as a defect finder, and by design no agent decides a verdict. A claim
-for the bonus therefore rests on reusable agent modules and shown advice, not on a measured agent
-result.
+**Rules (official rules, read by the owner on 30 Nov 2026).** Submission deadline: 22 Dec 2026,
+12:00 Pacific Time. Judging: 5 Jan to 3 Feb 2027. Five criteria, with equal weight. The project
+must install in a judge's test environment from the installation link and must function as the
+video and this text show; the entry gives all configuration steps (`docs/JUDGE-PATH.md`, "A judge
+on a fresh site"; README, "Judge path"). The video is less than 5 minutes, shows the
+project functioning, and is public on YouTube.
+
+**Bonus prizes: owner decision (not decided in this file).** The rules define the bonus prizes
+by modules: Best Agents for an app with `rovo:agent`, `rovo:agentConnector`, or reusable
+`rovo:skill` and `rovo:action` modules that other agents can invoke; Best app with Atlassian MCP
+for an app that exposes tools with `rovo:mcp`. One entry can win one grand prize and one bonus
+prize, and the entry selects its bonus prizes with a write-up for each. The facts and draft
+write-ups are in `docs/BONUS-PRIZES-2026-11-30.md`. What did not meet its bar stays stated: the
+reviewer as a gate caught 0 of 4 unsafe cases, and the discovery agent is not met as a defect
+finder; code gives the verdict, and the agents give advice only.
 
 ## What it does
 
@@ -127,9 +134,10 @@ verdict.
 **Discovery (a model looks for a defect): not met** in two rounds. We present it as a grounded,
 unconfirmed lead that a person classifies, not as a defect finder.
 
-**On a real Jira site.** Production runs version 2.3.0 (30 Nov). On fresh sites, two production
-claims gave the expected verdicts (Supported on 24 Nov, Contradicted on 30 Nov); this is two
-claims, not a measurement of accuracy. The dated log is in Appendix B.
+**On a real Jira site.** Production runs version 2.3.0 (30 Nov). Three production claims gave the
+expected verdicts (U01 Supported on 24 Nov; U04 Contradicted on 2.1.0 and U01 Supported on 2.3.0,
+both on 30 Nov); this is three claims, not a measurement of accuracy. Not exercised live on 2.3.0:
+U20, U12 and T08. The dated log is in Appendix B.
 
 ## Limits
 
@@ -158,7 +166,7 @@ or a "done" transition are compared in `docs/COMPARISON-PLAN.md`.
 - Demo case pull requests: https://github.com/ysant77/yms-bank-demo-cases
 - Install link: given in the submission form (it is not kept in this repository).
 - Privacy: `docs/PRIVACY.md`. Terms: `docs/TERMS.md`.
-- Video: (owner adds the YouTube link)
+- Video (less than 5 minutes, public on YouTube): (owner adds the link)
 
 ## Appendix A: earlier blind sets (4 to 8)
 
@@ -210,8 +218,9 @@ Supported on Z08 and a false block on Z03.
 **Production 2.3.0 (30 Nov):** deployed from `main` 30b4747, with no change of `manifest.yml`. It
 adds the first-contact panel: the setup steps first and numbered, each action message under its
 button, and names in place of account ids. Development 5.19.0 runs the same commit, and its panel
-was checked on one work item. The production panel was not opened after this deploy, and no claim
-was made on 2.3.0.
+was checked on one work item. On 30 Nov a U01 claim on 2.3.0 gave **Supported** ("Why: all checks
+passed", about 12 s from the claim to the verdict; log line `{"calls":10,"retries":0,"rateRemaining":"4968","authenticated":true}`). A person who is not the
+claimant recorded the criterion and linked the pull request in the first-contact panel.
 
 **Production 2.2.0 (30 Nov):** deployed from `main` 2d4fbfd, with no change of `manifest.yml`. It
 adds the panel design changes and the money-context rule for ticket drafts (a money word and a
