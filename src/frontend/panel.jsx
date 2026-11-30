@@ -3,7 +3,7 @@ import ForgeReconciler, {
   Box, Button, DynamicTable, Heading, Inline, Lozenge, SectionMessage, Stack, Text, TextArea, Textfield,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { VerdictSection } from './verdict-section.js';
+import { NotCheckedSection, VerdictSection } from './verdict-section.js';
 import { SignOffSection } from './sign-off-section.js';
 import { FindingSection } from './finding-section.js';
 import { DraftSection } from './draft-section.js';
@@ -113,7 +113,7 @@ function App() {
   const view = data.view;
   return (
     <Stack space="space.200">
-      {data.notChecked && <SectionMessage appearance="warning"><Text>{data.notChecked}</Text></SectionMessage>}
+      <NotCheckedSection line={data.notChecked} hasVerdict={Boolean(view)} ui={{ Heading, SectionMessage, Stack, Text }} />
       <VerdictSection view={view} ui={{ Heading, Inline, Lozenge, SectionMessage, Stack, Text }} />
       <Heading as="h3">Acceptance criteria</Heading>
       {acs.length === 0 ? (
