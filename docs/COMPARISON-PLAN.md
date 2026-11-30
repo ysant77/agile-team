@@ -1,4 +1,4 @@
-# Comparison plan (24 Nov 2026)
+# Comparison (plan of 24 Nov 2026; comparison with public products added 30 Nov 2026)
 
 What we compare, on which data, and what a new figure needs. The rules are those of
 `benchmark/PROTOCOL-5.md`; this file does not change them.
@@ -55,8 +55,63 @@ the headline.
    Expected to stay: weak tests and harmful changes that no test exercises can pass (rows 7 and 8
    of `docs/CLAIM-REGISTER.md`).
 
+## Set 9 (measured, 25 Nov 2026)
+
+Set 9 measured the fixes of Y08 (PR 117) and of the removed-test reason (PR 118): 24 made, 0 not
+buildable, 0 disputed; 19 right, 19 strict, 4 unsafe Supported, 1 false block on 9 controls (Z14,
+the intended verdict by the owner ruling of 30 Nov; 20 right by that ruling). `benchmark/RESULTS-9.md`.
+
+## Comparison with public products (read on 30 Nov 2026)
+
+**Method.** Public pages only: Atlassian Marketplace listings and the public docs of products that
+gate a merge or a "done" transition, or that check a pull request against the work item. Each page
+was read on 30 Nov 2026. No product was installed or run, and no product was run on our cases. So
+this is a comparison of what each product **says** it checks, not a measurement. A vendor page can
+be out of date. "Not stated" means the page does not say it; it does not mean the product cannot do
+it.
+
+| Product (page read) | What it checks | What decides | Test fails before and passes after | Reads the AC text | Changed-line coverage | Second person |
+|---|---|---|---|---|---|---|
+| Rovo Dev Code Reviewer, acceptance criteria checks (support.atlassian.com, "Check acceptance criteria in a code review") | The PR code against the ACs of the linked Jira work item: met, missing, or needs a manual check | A model (the page calls it an AI feature) | not stated | yes | not stated | not stated |
+| Workflow Guardrails for Jira (Marketplace) | Before a transition: child items done, linked PRs merged, an approver's comment | Fixed rules; a named approver | not stated | not stated | not stated | yes (an approval with an audit trail) |
+| Definition of Done & Ready for Jira (Marketplace) | A checklist that must be complete before Done; hard block or warning | Fixed rule on a checklist | not stated | not stated (AC templates) | not stated | not stated |
+| DefinitionGuard: Enforced Definition of Done (Marketplace) | Mandatory checklist items, with evidence (a link or note) or a waiver with a reason | Fixed rules; people tick the items | not stated | not stated | not stated | partly (an item can be closed to the assignee) |
+| Bitbucket Cloud merge checks (support.atlassian.com) | Approvals, requested changes, open tasks, successful builds, branch behind target | Fixed rules; enforced on Premium | not stated | not stated | not stated | yes (minimum approvals) |
+| SonarQube Cloud quality gates (docs.sonarsource.com) | Conditions on new code, for example new-code coverage of 80% or more; can block a merge | Fixed rules | not stated | not stated | yes (new code) | not stated |
+| GitHub protected branches (docs.github.com) | Reviews, required status checks, conversations, signed commits, merge queue | Fixed rules; people review | not stated | not stated | not stated | yes (approving reviews) |
+| Jira automation template "pull request merged" (atlassian.com) | On a merged PR with no open PR, move the work item to Done | A fixed automation rule | not stated | not stated | not stated | not stated |
+
+**What this app does that these pages do not state.** The pages read do not state the following
+checks. This is not a claim that no other product does them.
+
+1. A `done` claim is checked against the evidence: the named AC test must fail on the base commit
+   by an assertion and pass on the head (the reproduction), on the merged commit.
+2. Base copies of the changed old tests run on the new code (the protected set), and a removed test
+   needs an approval by a person other than the claimant.
+3. The CI report must come from the pinned workflow run on the head, with a hash marker.
+4. A money rule needs a sign-off of the merged commit by a person who is not the claimant.
+5. Three answers with a reason, decided by code; a model's advice is shown and never counted.
+6. The result is measured on blind case sets (sets 5 to 9), with the misses stated.
+
+**What these products do that this app does not.**
+
+- Rovo Dev Code Reviewer reads the text of the ACs. This app does not (row 7 of
+  `docs/CLAIM-REGISTER.md`); set 9 Z15 is a miss of that kind.
+- SonarQube reads code quality and security rules on new code; this app does not.
+- Bitbucket, GitHub and SonarQube gate the merge itself; this app checks a claim after the merge and
+  does not block a merge.
+- Checklist apps cover work that is not code (docs, reviews, sign-offs of any kind).
+
+**Arms A1 and A2** stand for the GitHub-rule products above on our cases: A1 is the standard GitHub
+rules, A2 adds code owners and our own reproduction and coverage scripts as required checks.
+Their figures are in `benchmark/RESULTS-4.md` and the `run/summarize.py` output.
+
+**Not checked** (no page was read): AI code review products other than Rovo Dev, GitLab merge request approvals and
+merge checks, Codecov patch coverage, mutation testing tools, Jira's built-in workflow conditions
+on linked development, and any other Marketplace app.
+
 ## What is out of scope
 
-- A comparison with another product: no other tool was run on these cases.
+- A run of another product on our cases: no other tool was run on these cases.
 - The repair harness: development only (`bakeoff/repair/RESULTS-DEV-1.md`); a new measurement needs
   new development cases first (lead's plan, 24 Nov).
