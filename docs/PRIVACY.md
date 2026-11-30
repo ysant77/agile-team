@@ -29,9 +29,10 @@ The stored data has no expiry date today. It is removed when the app is uninstal
 
 ## What leaves your site
 
-- The app reads from the GitHub API (`api.github.com`) for the one repository that the site's
-  administrator configured: pull requests, commits, check runs and CI reports. These are read
-  requests only.
+- The app reads from the GitHub API (`api.github.com`) for one repository: pull requests,
+  commits, check runs and CI reports. These are read requests only. The app's owner sets that
+  repository and a read-only token for each environment of the app (today the public demo cases
+  repository); a site administrator cannot change them, and the site supplies no token.
 - The app sends no Jira content, no account id and no symptom text to GitHub.
 - The app's own code calls no AI model. The Rovo agents that come with the app use the model of
   the Atlassian platform, under Atlassian's own terms.

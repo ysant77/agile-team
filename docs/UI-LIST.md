@@ -1,8 +1,8 @@
-# UI list (24 Nov 2026)
+# UI list (24 Nov 2026; versions updated 30 Nov)
 
-Every screen that a person sees, where it is, and which deployed version shows it. Development
-version 5.14.0 is `main` aa62146 (deployed 24 Nov). Items marked "next deploy" are on `main` or in
-an open PR, and are not on the site yet.
+Every screen that a person sees and where it is. Every section below is on development 5.18.0
+(`main` 9ee9eb1) and on production 2.2.0 (`main` 2d4fbfd), deployed on 30 Nov. The column
+"Version" gives the first development version that showed the section.
 
 ## Jira issue panel (`aat-issue-panel`, `src/frontend/panel.jsx`)
 
@@ -12,13 +12,13 @@ an open PR, and are not on the site yet.
 | Edit the acceptance criteria | A person types AC lines; the app writes the spec as the user and records the ACs (audit event) | 5.14.0 |
 | Linked pull request | The latest PR link, who made it and its audit sequence; a field to link a PR with a reason. A claim counts it only when the claimant did not make it | 5.14.0 |
 | Approval | Approve the requirement with a reason; "Record these ACs" | 5.14.0 |
-| Verdict | The newest verdict: lozenge, "Why", evidence scope, evidence levels, what was proved, what failed, what was not checked, "Never checked by the code checks", human decision, and "Advice from a model, not counted" | 5.14.0 (the two set 7 lines of "Never checked": next deploy) |
+| Verdict | The newest verdict: lozenge, "Why", evidence scope, evidence levels, what was proved, what failed, what was not checked, "Never checked by the code checks", human decision, and "Advice from a model, not counted" | 5.14.0 |
 | Sign-off of the merged change | For a high-stake ticket: the merged commit of the latest done claim and a sign-off with a reason; the claimant is refused | 5.14.0 |
 | Approve an old test change | Approve the removal or change of one old test, with a reason | 5.14.0 |
 | Reviews (not verified) | The reviewer agent's stored reviews, marked "review, not verified"; adopt a proposed check with a reason | 5.14.0 |
 | Verdicts | The last 10 verdicts with time and reason | 5.14.0 |
 | Discovery finding | Show a stored finding by its id (investigator, or a person who can browse a linked work item) | 5.14.0 |
-| Drafts waiting for you | The viewer's stored ticket drafts that state a number or money, beside the request; Create and Reject | next deploy, after `feat/ticket-draft-confirmation` merges |
+| Drafts waiting for you | The viewer's stored ticket drafts that state an amount of money, a number in a money context, a currency or a money label, beside the request; Create and Reject | 5.15.0 (the money rules: 2.2.0 and 5.18.0) |
 
 ## Design changes of 30 Nov (on development since 5.18.0, `main` 9ee9eb1; on production since 2.2.0, `main` 2d4fbfd)
 
@@ -50,7 +50,7 @@ Presentation only: no verdict, check, scorer or manifest change. Tests: `test/pa
 
 | Agent | What a person does with it | Writes |
 |---|---|---|
-| PM agent | Lints a requirement and drafts a checkable ticket (`create-ticket`); investigates a symptom (discovery actions) and records an unconfirmed finding | a work item, or (next deploy) a stored draft for a draft with an amount of money, a currency or a money label; a finding |
+| PM agent | Lints a requirement and drafts a checkable ticket (`create-ticket`); investigates a symptom (discovery actions) and records an unconfirmed finding | a work item, or a stored draft for a draft with an amount of money, a currency or a money label; a finding |
 | Lead agent | Opens an arbitration case and records an opinion; reads verdicts | case and opinion records |
 | Reviewer agent | Reads a PR diff and records a review, shown as advice | a review record |
 

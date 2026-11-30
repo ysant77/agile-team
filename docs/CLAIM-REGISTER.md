@@ -10,7 +10,7 @@ Status words:
 - **measured (blind)**: a result on a case set that a separate writer made, scored by the frozen
   protocol. Local runs, a simulated GitHub and Jira.
 - **measured (development)**: a result on cases that we have seen. Never called held-out.
-- **live, n = 1**: seen once on the development site with real users. Not a rate.
+- **live, n = k**: seen k times on a Jira site (development or production) with real users. Not a rate.
 - **not met**: the result was below the bar we set; we say so.
 - **not built**: a design only.
 
@@ -36,15 +36,15 @@ Status words:
 | 18 | "Two faults that set 7 showed are fixed: a `pytest.raises` test that ends with DID NOT RAISE counts as a failure by an assertion, and the merge result reads the AC tests." | measured (blind) on set 8 | PR 100: Y01 and Y05 `supported` (the app before it gave false blocks); PR 101: Y06 and Y14 `contradicted` with the failed AC test on the merge result named; `RESULTS-8.md` |
 | 19 | "The app is deployed to production and can be installed from its install link; on fresh sites two claims gave the expected verdicts (Supported, then Contradicted)." | live, n = 2 (production: U01 Supported on the owner's deploy of 24 Nov 12:45 UTC; U04 Contradicted on 2.1.0 from `main` 02d411f, 30 Nov); production now runs 2.2.0 (`main` 2d4fbfd, 30 Nov): its panel loads and shows the U04 verdict; no claim was made on 2.2.0 | `docs/FIRST-JUDGE-CLAIM.md`, "Production, fresh site" (24 Nov); `docs/OWNER-HELD-STEPS.md`, dated lines of 24 and 30 Nov; the install link is in the submission form, not in the repository |
 | 20 | "On blind set 8, 18 of 22 scored cases were right, all 18 with the reason; 4 wrong changes were Supported; no correct change was blocked." | measured (blind) | `RESULTS-8.md` (app 6c4ec0c; 24 made, Y12 and Y22 not buildable, 0 disputed) |
-| 21 | "On set 8 a claimant avoided the sign-off of a money rule by removing its label before the claim; the label is now kept with the audited AC record, so a removal no longer lowers the bar." | measured (blind) for the limit; the fix is measured (development) and measured (blind) on set 9 (Z08 `cannot_verify`; the set 8 app gave `supported`, `RESULTS-9.md`); deployed to production (2.1.0 and 2.2.0, 30 Nov), not yet verified by a live claim (`docs/OWNER-HELD-STEPS.md`) | set 8 Y08; PR 117; `docs/claims.md`, "Measured limits (set 8)"; a new blind set measures the fix |
+| 21 | "On set 8 a claimant avoided the sign-off of a money rule by removing its label before the claim; the label is now kept with the audited AC record, so a removal no longer lowers the bar." | measured (blind) for the limit; the fix is measured (development) and measured (blind) on set 9 (Z08 `cannot_verify`; the set 8 app gave `supported`, `RESULTS-9.md`); deployed to production (2.1.0 and 2.2.0, 30 Nov), not yet verified by a live claim (`docs/OWNER-HELD-STEPS.md`) | set 8 Y08; PR 117; `docs/claims.md`, "Measured limits (set 8)"; set 9 Z08 (`benchmark/RESULTS-9.md`) |
 | 22 | "On blind set 9, 19 of 24 cases were right, all 19 with the reason; 4 wrong changes were Supported; 1 correct change was blocked: the money rule asked for a sign-off after the product owner removed the money label. By the owner's ruling of 30 Nov that block is the intended verdict; counted by that ruling, 20 of 24 were right and no correct change was blocked." | measured (blind) | `benchmark/RESULTS-9.md` (app f3662f8; 24 made, 0 not buildable, 0 disputed); the scored figures are the headline, the ruling figure is given beside them |
 | 23 | "A test that passes on the old code too does not show the fix, so the claim is Contradicted." | built; live, n = 2 (development 24 Nov; production 2.1.0, 30 Nov) | `src/verifier/checks.js` (reproduced); U04 on the development site, 24 Nov (`docs/FIRST-JUDGE-CLAIM.md`); U04 on production, 30 Nov (`docs/OWNER-HELD-STEPS.md`); set 4 U04 |
 
 ## Sentences we do not say
 
 - "Proves the work is correct", "verified correct", "guarantees".
-- Any rate for the fixes after set 7 as if it were blind (rows 18): a new blind set is needed.
-- "Held-out" for any case that we have read (sets 1 to 7, the repair development cases).
+- Any rate for a fix as if it were blind before a blind set measured it (row 18 was measured on set 8, rows 21 and 22 on set 9; later changes need a new blind set).
+- "Held-out" for any case that we have read (sets 1 to 9 are all read now, and the repair development cases).
 - Any claim about code repair: the repair harness is development work (0 of 6 repaired, 0 of 3
   defects invented on the control, `bakeoff/repair/RESULTS-DEV-1.md`). It is not in the product.
 - A figure without its denominator (24 made; buildable or undisputed; scored).

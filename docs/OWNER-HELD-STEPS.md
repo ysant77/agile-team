@@ -1,5 +1,10 @@
 # Steps held for the owner: a judge on a fresh site (23 Nov 2026; state updated 24 Nov)
 
+**State on 30 Nov 2026.** Every step of the fresh-site route is done: production runs 2.2.0
+(`main` 2d4fbfd), the install link is in the submission form, and two production claims on fresh
+sites gave the expected verdicts. The text below is the dated record of the steps; lines such as
+"not deployed" are true of their date only.
+
 These steps finish the fresh-site route (`docs/JUDGE-PATH.md`, "A judge on a fresh site"). The
 app side is in code (panel AC editor, panel PR link, base report per branch). Each step below
 changes something outside the app's repository or the live app, so each one waits for the owner's
@@ -34,7 +39,7 @@ or PR 118 (a later test of another module is not read as removed). PR 108 is doc
 production deploy by the owner is needed to bring PR 117 and PR 118; the manifest has not changed
 since 520811a, so no prompt is expected, and if one comes, stop and decide.
 
-**Production version (dated line, 30 Nov 2026).** On the owner's word, the lead deployed
+**Production version (dated line, 30 Nov 2026).** On the owner's word, the reviewer deployed
 production on 30 Nov: version **2.1.0**, built from `main` 02d411f. `manifest.yml` did not change, and
 the deploy returned 0. So production now holds PR 117 (the high-stake mark kept with the AC record),
 PR 118 (a removed test is read only in the modules of the PR) and PR 126 (a ticket draft waits only
@@ -48,7 +53,7 @@ passes on base, so it does not reproduce the problem" (9 verified, 1 contradicte
 10 calls, 0 retries, rate remaining 4906, `"authenticated":true`. Production live claims so far: 2 of
 2 as expected (U01 on 24 Nov, U04 on 30 Nov). This claim does not exercise PR 117, PR 118 or PR 126.
 
-**Production version (dated line, 30 Nov 2026, later).** On the owner's word, the lead deployed
+**Production version (dated line, 30 Nov 2026, later).** On the owner's word, the reviewer deployed
 production again: version **2.2.0**, built from `main` 2d4fbfd. `manifest.yml` did not change; 1114
 tests passed with 0 failures, and the deploy returned 0. 2.2.0 adds the panel design changes (PR 129)
 and the money-context rule for ticket drafts (PR 132). Check done: on the fresh site the panel of
@@ -106,7 +111,7 @@ Repository: `ysant77/yms-bank-demo-cases`. One pull request, merged on green CI.
 - The pull request job reads the base report of its base branch (the same path) for the base
   coverage total, instead of always `main.json`.
 
-The exact diff goes to the lead for review with the plan; nothing is pushed before the lead's "go".
+The exact diff goes to the reviewer with the plan; nothing is pushed before the reviewer's "go".
 
 ## 2. The five judge branches
 
@@ -128,7 +133,8 @@ commit). The `main` branch and the history of BANK-5 to BANK-9 do not change.
 Done on 23 Nov, with the owner's approval. On development and on production, `GITHUB_REPO` is
 `ysant77/yms-bank-demo-cases` and `GITHUB_TOKEN` is set (encrypted). Development was deployed
 from app `main` dbf5555 (5.11.0), from 0bc97a8 (5.12.0), and from 520811a (5.13.0). Production
-is not deployed (step 4). The commands below are kept as the record of the step.
+was not deployed on that date (step 4; it was deployed on 24 Nov). The commands below are kept as
+the record of the step.
 
 The live app reads `GITHUB_REPO` and `GITHUB_TOKEN` of its environment. For a judge environment
 (production is the usual choice), in a terminal in the app's folder:

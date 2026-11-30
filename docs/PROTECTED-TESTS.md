@@ -109,7 +109,7 @@ rebuilt evidence. They are not shown here, and they are not claimed.
   old test body.
 - Blind set 5 before any claim.
 
-## Trust (lead review of PR 22)
+## Trust (review of PR 22)
 
 **App side.**
 - Whether a repository runs the pinned step is the list `VERIFY_CONFIG.pinnedRequiredRepos`
@@ -188,7 +188,7 @@ The producer goes first, then the consumer. Each step can be undone on its own.
 
 1. **Per-repository setting** (PR 27): `pinnedRequiredRepos`, empty. No verdict changes.
 2. **Demo repository:** a PR there adds `scripts/pinned.py`, its `repro.py` call and its tests
-   from bank `main`. The lead opens and merges it.
+   from bank `main`. The reviewer opens and merges it.
 3. **Case PRs:** close and reopen demo PRs 1 to 4, so CI runs on the new base (a re-run reuses
    the old merge ref). Each new report must have a `pinned` block.
 4. **Judge path:** U20 becomes Contradicted, so another case shows Cannot verify (U12 or U18,

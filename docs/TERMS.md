@@ -14,7 +14,7 @@ Last updated: 24 November 2026. These terms apply to the Forge app "agile-team" 
 4. **Your data.** The privacy policy (`docs/PRIVACY.md`) says what the app stores and what leaves
    your site.
 5. **Your responsibilities.** Install the app only on a site where you have the right to do so.
-   Give the app a GitHub token with read access only, for the one repository that you want it to
-   read.
+   The app's owner, not the site, sets the one GitHub repository that the app reads and its
+   read-only token (today the public demo cases repository). The site supplies no token.
 6. **Availability.** The app can change or stop at any time. You can uninstall it at any time.
 7. **Contact.** https://github.com/ysant77/agile-team/issues
