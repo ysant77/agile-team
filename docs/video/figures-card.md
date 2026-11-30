@@ -26,3 +26,5 @@ Still passed: weak tests, and harmful changes that no test exercises.
 
 Sources: `benchmark/RESULTS-6.md` to `benchmark/RESULTS-9.md`; `docs/SUBMISSION.md`; rows 9, 22
 and 24 of `docs/CLAIM-REGISTER.md`.
+
+Image: `docs/video/cards/figures-card.png` (1920x1080), made by `node scripts/render-cards.mjs`.
