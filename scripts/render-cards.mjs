@@ -1,6 +1,7 @@
 // The three video cards as 1920x1080 images, made from the text of docs/video/*.md (the part
-// between the two "---" lines). Dark text on a light ground, system fonts only, no logo and no
-// image from outside. It writes docs/video/cards/<name>.html and, when a Chrome or Chromium
+// between the two "---" lines), with the source line of the text file at the bottom. Dark text on
+// a light ground, one accent colour for the key figures (the bold words), the verdict words as
+// coloured labels like the panel lozenges, system fonts only, no logo and no image from outside. It writes docs/video/cards/<name>.html and, when a Chrome or Chromium
 // browser is found, docs/video/cards/<name>.png by a headless screenshot.
 //   node scripts/render-cards.mjs            (browser at the default macOS path, or $CHROME)
 //   node scripts/render-cards.mjs --html     (HTML only)
@@ -25,9 +26,25 @@ export function cardText(md) {
   return lines.slice(marks[0] + 1, marks[1]).join('\n').trim();
 }
 
+// The source line: the paragraph after the second "---" that starts with "Source:" or "Sources:".
+export function cardSource(md) {
+  const lines = md.split('\n');
+  const marks = lines.map((l, i) => (l.trim() === '---' ? i : -1)).filter((i) => i >= 0);
+  const rest = lines.slice(marks[1] + 1).join('\n').split(/\n\s*\n/).map((b) => b.trim());
+  const src = rest.find((b) => /^Sources?:/.test(b));
+  return src ? src.replace(/\s*\n\s*/g, ' ') : null;
+}
+
+// The three verdict words, as the panel shows them (Lozenge appearance success, removed, moved).
+export const VERDICT_LABELS = { Supported: 'supported', Contradicted: 'contradicted', 'Cannot verify': 'cannot' };
+const verdictRow = (line) => {
+  const words = line.split('·').map((w) => w.trim());
+  return words.length > 1 && words.every((w) => VERDICT_LABELS[w]) ? words : null;
+};
+
 // Paragraphs (blank line apart; lines of one paragraph keep their breaks), tables of "|" lines.
 // A paragraph that is all bold is the title; one that is all italic is a note in smaller type.
-export function cardHtml(text) {
+export function cardHtml(text, source = null) {
   const blocks = text.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
   let first = true;
   const body = blocks.map((b) => {
@@ -49,6 +66,11 @@ export function cardHtml(text) {
       first = false;
       return `<h1>${inline(title[1])}</h1>${title[2] ? `<p class="sub">${inline(title[2])}</p>` : ''}`;
     }
+    const verdicts = lines.length === 1 ? verdictRow(lines[0]) : null;
+    if (verdicts) {
+      first = false;
+      return `<p class="labels">${verdicts.map((w) => `<span class="label ${VERDICT_LABELS[w]}">${esc(w)}</span>`).join('')}</p>`;
+    }
     const allItalic = lines.every((l) => /^\*[^*].*\*$/.test(l));
     const html = lines.map(inline).join('<br>');
     first = false;
@@ -56,18 +78,28 @@ export function cardHtml(text) {
   }).join('\n');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>card</title><style>
 html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#f6f5f1;color:#17181a}
-body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:0 150px;box-sizing:border-box}
-h1{font-size:84px;line-height:1.1;margin:0 0 48px;font-weight:700;letter-spacing:-1px}
-h1 + p, p{font-size:44px;line-height:1.35;margin:0 0 34px}
-strong{font-weight:700}
-p.sub{font-size:34px;color:#3d4045;margin:-28px 0 44px}
-p.note{font-size:32px;color:#3d4045;margin:0 0 14px}
-table{border-collapse:collapse;font-size:34px;margin:0 0 40px;font-variant-numeric:tabular-nums}
-th,td{padding:12px 34px 12px 0;text-align:left;border-bottom:2px solid #c9c7bf}
-th{font-size:28px;color:#3d4045;font-weight:600}
+body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;position:relative;box-sizing:border-box;padding:0 150px 110px;display:flex;flex-direction:column;justify-content:center;border-top:14px solid #1d4ed8}
+main{}
+h1{font-size:96px;line-height:1.05;margin:0 0 44px;font-weight:800;letter-spacing:-2px;padding-left:36px;border-left:12px solid #1d4ed8;margin-left:-48px}
+p{font-size:42px;line-height:1.36;margin:0 0 30px;color:#26282c}
+strong{font-weight:700;color:#1d4ed8}
+p.sub{font-size:32px;color:#5b5f66;margin:-24px 0 48px}
+p.note{font-size:30px;color:#5b5f66;margin:0 0 12px;font-style:italic}
+p.note em{font-style:italic}
+table{border-collapse:collapse;font-size:34px;margin:0 0 36px;font-variant-numeric:tabular-nums}
+th,td{padding:11px 56px 11px 0;text-align:left;border-bottom:2px solid #d9d6cc}
+th{font-size:26px;color:#5b5f66;font-weight:600;white-space:nowrap}
+p.labels{display:flex;gap:28px;margin:8px 0 48px}
+.label{display:inline-block;font-size:40px;font-weight:800;text-transform:uppercase;letter-spacing:1px;padding:10px 26px;border-radius:8px}
+.label.supported{background:#dcfff1;color:#164b35}
+.label.contradicted{background:#ffeceb;color:#ae2e24}
+.label.cannot{background:#fff7d6;color:#7f5f01}
+footer{position:absolute;left:150px;right:150px;bottom:48px;font-size:22px;color:#7a7e85;border-top:2px solid #d9d6cc;padding-top:18px}
 </style></head><body>
+<main>
 ${body}
-</body></html>
+</main>
+${source ? `<footer>${inline(source)}</footer>\n` : ''}</body></html>
 `;
 }
 
@@ -76,7 +108,8 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 if (fileURLToPath(import.meta.url) === process.argv[1]) {
   mkdirSync(out, { recursive: true });
   for (const name of CARDS) {
-    const html = cardHtml(cardText(readFileSync(new URL(`${name}.md`, dir), 'utf8')));
+    const md = readFileSync(new URL(`${name}.md`, dir), 'utf8');
+    const html = cardHtml(cardText(md), cardSource(md));
     const htmlFile = new URL(`${name}.html`, out);
     writeFileSync(htmlFile, html);
     if (process.argv.includes('--html') || !existsSync(CHROME)) { console.log(`${name}.html`); continue; }
