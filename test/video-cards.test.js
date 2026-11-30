@@ -5,13 +5,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { CARDS, cardHtml, cardText } from '../scripts/render-cards.mjs';
+import { CARDS, cardHtml, cardSource, cardText } from '../scripts/render-cards.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 for (const name of CARDS) {
   test(`card ${name}: the committed HTML equals a build from docs/video/${name}.md`, () => {
-    assert.equal(read(`docs/video/cards/${name}.html`), cardHtml(cardText(read(`docs/video/${name}.md`))));
+    const md = read(`docs/video/${name}.md`);
+    assert.equal(read(`docs/video/cards/${name}.html`), cardHtml(cardText(md), cardSource(md)));
   });
   test(`card ${name}: no link, image, script or font from outside`, () => {
     const html = read(`docs/video/cards/${name}.html`);
@@ -28,4 +29,26 @@ test('the card text is only the part between the two "---" lines', () => {
 test('a soft wrap of the source text is a space; a break after a full stop stays', () => {
   const html = cardHtml('**T**\n\nOne line\nwraps here.\nNew line.');
   assert.match(html, /<p>One line wraps here\.<br>New line\.<\/p>/);
+});
+
+test('each card has its source line at the bottom', () => {
+  for (const name of CARDS) {
+    const md = read(`docs/video/${name}.md`);
+    const src = cardSource(md);
+    assert.match(src, /^Sources?: /, name);
+    assert.match(read(`docs/video/cards/${name}.html`), /<footer>Sources?: /, name);
+  }
+});
+
+test('the verdict words of the end card are three coloured labels', () => {
+  const html = read('docs/video/cards/end-card.html');
+  assert.match(html, /<span class="label supported">Supported<\/span><span class="label contradicted">Contradicted<\/span><span class="label cannot">Cannot verify<\/span>/);
+  assert.doesNotMatch(cardHtml('**T**\n\nSupported · Maybe'), /class="label/);
+});
+
+test('one accent colour: the bold words, the top rule and the title bar share it', () => {
+  const html = read('docs/video/cards/opening-card.html');
+  const colours = new Set(html.match(/#1d4ed8/g));
+  assert.equal(colours.size, 1);
+  assert.match(html, /strong\{[^}]*color:#1d4ed8/);
 });

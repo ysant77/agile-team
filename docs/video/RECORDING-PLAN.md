@@ -57,7 +57,9 @@ is Supported at once.
 
 ## Frame check (each frame of the cut)
 
-- **Account ids.** The stored verdict lines show account ids: "acs_recorded: ... (audit seq N, by
+- **Account ids.** On development 5.21.0 (names in the verdict reasons) the panel shows names in these
+  lines and only the verdict comment keeps the ids. On production 2.4.0 and older versions the
+  verdict lines show account ids: "acs_recorded: ... (audit seq N, by
   ...)", "pr_link: PR #N linked by ...", "human_signoff: ... signed off by ...". Frame the verdict
   so that these lines are not in the shot, or cover them in the edit.
 - **The verdict comment** on the work item lists every check with the same account ids. Show only

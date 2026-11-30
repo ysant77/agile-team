@@ -1,7 +1,7 @@
 # The first claim on a judge branch (owner steps, 23 Nov 2026; updated 24 Nov)
 
-**State on 30 Nov 2026.** Development runs 5.20.0 and production runs 2.4.0 (both `main`
-1614a2f). The version numbers below are those of the dates that they name. Production live claims:
+**State on 30 Nov 2026.** Development runs 5.21.0 (with PR 144, names in the verdict reasons) and production
+runs 2.4.0 (`main` 1614a2f, without that change). The version numbers below are those of the dates that they name. Production live claims:
 3 of 3 as expected (U01 on 24 Nov; U04 on 2.1.0 and U01 on 2.3.0, both 30 Nov; `docs/OWNER-HELD-STEPS.md`).
 
 These are the steps the owner does in Jira for the first claim through the fresh-site path
