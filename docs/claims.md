@@ -290,7 +290,7 @@ both stay held); V17 (set 5) from supported to cannot_verify; W22 (set 6) from c
 cannot_verify. Every other outcome is unchanged. W13 stays contradicted, and its reason now names
 the deletion.
 
-## Verifier corrections (23 Nov 2026, lead review)
+## Verifier corrections (23 Nov 2026, review)
 
 Set 5 is development data from now on; these corrections were made with its outcomes known, so
 they are not a measurement. A new blind set 6, written by a person who has not seen these changes,
@@ -377,7 +377,7 @@ Any issue editor can write the issue property `aat.ticket` by REST. So:
   change: the check is advisory and the view lists it under "not checked".
 - **Recorder.** The AC record counts only when a person other than the claimant of the claim
   made it; the claimant's own record, or a record with an unknown claimant, gives `cannot_verify`
-  (added after the lead review of PR 28).
+  (added after the review of PR 28).
 - **Limit.** A ticket made by the PM agent gets its AC record only when a person presses
   "Record these ACs".
 

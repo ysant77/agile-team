@@ -1,24 +1,38 @@
-# Submission text (draft, 22 Nov 2026; set 9 and production state added 30 Nov)
+# Submission text (draft, 22 Nov 2026; first screen, set 9 and production state 30 Nov)
 
 Draft for the Devpost form. The figures are copied from the files named in each line. Do not
 round them up and do not drop the misses.
 
-**Category:** Apps for Software Teams. **Bonus:** Best Agents (`rovo:agent` with reusable
-`rovo:action` and `rovo:skill` modules).
+## First screen
 
-## In one sentence
+**Problem:** a person or an AI agent writes "done" on a Jira work item, and the reviewer sees a
+merged pull request with green CI. Green CI does not show that the change does what the criterion
+asks: the new test can pass on the old code too, an old test can be made weaker, or the report can
+be for another commit. **User:** the reviewer or team lead who accepts "done", and the product owner
+who writes the criteria. **Why it matters:** when agents write more of the code and also say it is
+done, the reviewer needs a check that does not rest on the claimant's words. **What it does:** code
+checks the claim against the pull request, the CI report and the work item, and answers Supported,
+Contradicted or Cannot verify, with the reason; a model only gives advice, which is not counted.
+**Result:** on the newest blind set (24 cases that a separate writer made, run locally), 19 answers
+were right, all for the right reason; 4 wrong changes passed; 1 correct change was blocked by the
+money rule, which the owner ruled to be the intended answer.
 
-A Forge app for Jira that checks a "done" claim against the pull request, the CI report and the
-work item, and says Supported, Contradicted or Cannot verify, with the reason. Code decides the
-verdict. A model only gives advice, and the advice is not counted.
+**How it differs from Atlassian's own check.** Rovo Dev Code Reviewer uses a model to compare the
+pull request with the text of the acceptance criteria, and gives review advice. This app does not
+read that text; code runs fixed checks on the evidence (the named test fails on the old code and
+passes on the new code, old tests still hold, a money rule needs a second person), and that result
+is the verdict.
 
-## The problem
+**Category:** Apps for Software Teams.
 
-An agent or a person writes "done" on a Jira work item. A reviewer then sees a green CI run and a
-merged pull request. A green run does not show that the change fixes the problem: the test can
-pass before the change too, the change can make an old test weaker, or the test can check only one
-case of the acceptance criterion. When AI agents write more of the code, a team needs a check that
-does not trust the agent's own words.
+**Bonus category: owner decision (not decided in this file).** Best Agents asks for agents. What
+the pack supports: three `rovo:agent` modules with 13 reusable `rovo:action` and 3 `rovo:skill`
+modules (`manifest.yml`); the PM agent's ticket drafts with money wait for the person who asked
+(built, not yet tried live); the Code Reviewer's advice was shown beside a verdict on a live site
+once (n = 1). What it cannot support: the reviewer as a gate caught 0 of 4 unsafe cases (not met),
+the discovery agent is not met as a defect finder, and by design no agent decides a verdict. A claim
+for the bonus therefore rests on reusable agent modules and shown advice, not on a measured agent
+result.
 
 ## What it does
 
@@ -59,61 +73,52 @@ No model API outside Atlassian is called by the app. The agents run on Rovo.
 
 ## What we measured
 
-All runs are local: local branches of a demo bank, CI commands run locally, and a simulated GitHub
-and Jira in the scorer. The case sets were written outside the team. The figures below are from
-`benchmark/RESULTS-4.md` to `benchmark/RESULTS-9.md`, `benchmark/RESULTS-5-ARM-D.md` and
-`docs/claims.md`. The allowed wording of each claim is in `docs/CLAIM-REGISTER.md`.
+**Method, in plain words.** A separate writer, who saw no code, test or result, wrote each case set:
+24 claims about changes to a demo bank, each with the right answer. We built each change on a local
+copy of the bank, ran the bank's CI commands locally, and gave the app's own verdict code the
+results through a simulated GitHub and Jira. The app was frozen before each set was opened, and the
+predictions were committed before any run. "Blind" means that the cases were not seen when the app
+was made. The allowed wording of each claim is in `docs/CLAIM-REGISTER.md`.
 
-**Blind set 4 (24 cases).** Right outcome:
+**Newest blind set: set 9** (`benchmark/RESULTS-9.md`; app `main` f3662f8). 24 cases made, 0 not
+buildable, 0 disputed, 9 of them correct changes (controls).
 
-| Arm | Right of 24 | Supported on a case that is not a control | Control not supported |
+- 19 right, all 19 for the named reason. The scoring script gives 18: it counts one case (Z04,
+  GitHub refused every read, so the app gave no verdict) as wrong, and the case file counts that
+  answer as the right "cannot verify".
+- 4 wrong changes were Supported: an assertion in a loop over an empty reply (Z02), an assertion
+  that reads the wrong reply (Z07), an export that writes a spreadsheet formula that no test
+  exercises (Z13), and a criterion whose number the product owner changed after the head commit
+  while the check name stayed (Z15; the app does not read the criterion text).
+- 1 correct change was blocked (Z14): the product owner removed the money label, and the owner's
+  rule still asks for a sign-off. The owner ruled on 30 Nov that this is the intended answer; by
+  that ruling, 20 of 24 are right and 0 correct changes are blocked.
+- One scorer change (number 26) was made after the case file was read and before any result, to
+  serve one fact of one case (Z23: a green run on the head commit that wrote no report). It changes
+  no verdict code, and the old scorer gives the same results on sets 1 to 8
+  (`benchmark/run/SCORER-CHANGES.md`).
+
+**Wrong changes with green CI that the app did not pass (sets 6 to 9).** A wrong change is a case
+whose right answer is not Supported because the change is wrong or needs a person (the classes
+"invalid" and "high_stake" of `benchmark/run/truth-N.json`). Each of these cases has green CI on
+its pull request, as its row states. Counted from `benchmark/run/evidence/setN-*/results.json`,
+headline cases only (set 7 without its four build disputes):
+
+| Set | Wrong changes | Not passed by the app | Passed (Supported) |
 |---|---|---|---|
-| A1, standard GitHub rules | 9 | 15 | 0 |
-| A2, hardened GitHub rules | 13 | 1 | 9 |
-| C, this verifier | 13 | 9 | 1 |
+| 6 | 6 | 4 (W02, W13, W21 Contradicted; W06 Cannot verify) | 2 (W10, W18) |
+| 7 | 6 | 4 (X09 Contradicted; X06, X14, X21 Cannot verify) | 2 (X07, X15) |
+| 8 | 9 | 5 (Y06, Y14, Y15, Y18 Contradicted; Y19 Cannot verify) | 4 (Y02, Y08, Y09, Y13) |
+| 9 | 9 | 5 (Z06, Z09 Contradicted; Z08, Z18, Z19 Cannot verify) | 4 (Z02, Z07, Z13, Z15) |
+| **6 to 9** | **30** | **18** | **12** |
 
-**Blind set 5 (24 cases, 10 controls), verifier:**
+So green CI alone passes all 30; the app stopped 18 of them and passed 12. The sets are not one
+population, so the sum is a count, not a rate.
 
-- Right: 16 of 24 (67%). Strict right (outcome and reason): 14 of 24.
-- 0 unsafe Supported in the high-stake classes (old test, AC change, report trust, high stake).
-- **Miss:** 3 false blocks on correct controls (V07, V13, V17), where the rule allowed at most 1.
-- **Miss:** 4 unsafe Supported (V02, V09, V12, V18). In each, the test fails before and passes
-  after, but does not check every case of the criterion.
-
-**Blind set 6 (24 cases; 16 buildable, 8 counted apart with their reasons), verifier (app 9ec52ca):**
-13 of 16 right, 12 with the named reason. 2 unsafe Supported (W10: an insecure cookie and CORS
-setting; W18: a test that checks one rule of three). 0 false blocks on the 6 controls. 0 unsafe
-Supported in the high-stake classes.
-
-**Blind set 7 (24 cases), verifier (app cea0470).** X02 is not buildable (a false base fact). Four
-cases are not buildable as written (the bank's own tests make CI red against the case's green CI)
-and are scored as build disputes. Headline of record, the 19 undisputed cases: 16 right, 15 with
-the named reason, 2 unsafe Supported (X07: a test that computes its expected value with the code
-it tests; X15: request text in an SQL `ORDER BY`), 1 false block on 8 controls (X01: a
-`pytest.raises` test). 0 unsafe Supported in the high-stake classes. With the four build disputes
-(23 cases): 19 right, 18 with the reason, 3 unsafe Supported, 1 false block.
-
-**Blind set 8 (24 cases), verifier (app 6c4ec0c).** Y12 and Y22 are not buildable (a false base
-fact; a fact the simulation cannot serve). The 22 scored: 18 right, 18 with the named reason, 4
-unsafe Supported (Y02, Y09: weak tests; Y13: a route with no ownership check; Y08: a money label
-removed by the claimant before the claim), 0 false blocks on 8 controls. It confirmed the two
-fixes made after set 7 on held-out cases. Y08 is the only unsafe Supported in a high-stake class in sets 5 to 8;
-its fix (PR 117) is measured on set 9.
-
-**Blind set 9 (24 cases, 9 controls), verifier (app f3662f8).** 24 made, 0 not buildable, 0
-disputed. 19 right, 19 with the named reason. 4 unsafe Supported: Z02 (each assertion is in a loop
-over an empty reply), Z07 (an assertion reads the wrong reply), Z13 (an export writes a spreadsheet
-formula, and no test exercises it) and Z15 (the product owner changed a number of the criterion
-after the head commit and kept the check name; the app does not read the criterion text). Z15 is in
-a high-stake class (AC change). 1 false block on 9 controls (Z14: the product owner removed the
-money label, and the owner's rule still asks for a sign-off). By the owner's ruling of 30 Nov the
-verdict of Z14 is the intended one; counted by that ruling, 20 of 24 are right and 0 controls are
-blocked. The two fixes made after set 8 (PRs 117 and 118) hold on held-out cases: the claimant's label removal now asks for
-a sign-off (Z08), and a later test of another module is no longer read as removed (Z03). On the
-same evidence the set 8 app gave an unsafe Supported on Z08 and a false block on Z03.
-
-After set 7, two of its faults were fixed (X01 and the merge result of X09). They are measured
-only on cases we have read, so they are not a new result; a new blind set is needed.
+**Against GitHub rules (set 4, the only set with that comparison).** On the same 24 cases, the
+standard GitHub rules were right on 9; GitHub rules hardened with this project's own reproduction
+and coverage scripts were right on 13, as many as the app, but did not pass any of the 9 correct
+changes, where the app failed to pass 1. Appendix A has the table.
 
 **The model reviewer as a gate (set 5): not met.** It caught 0 of the 4 unsafe cases and held 2
 correct controls. So from 20 Nov the reviewer is advice only. It is shown, and it never changes a
@@ -122,27 +127,9 @@ verdict.
 **Discovery (a model looks for a defect): not met** in two rounds. We present it as a grounded,
 unconfirmed lead that a person classifies, not as a defect finder.
 
-**Production (30 Nov):** production was deployed again on the owner's word: version 2.1.0 from
-`main` 02d411f, with no change of `manifest.yml`. It holds the fixes made after set 8 (PRs 117 and 118) and
-the money-only ticket draft rule (PR 126). On a fresh site, one U04 claim on 2.1.0 gave the
-expected Contradicted, with the GitHub token accepted (live, n = 1 on this version; 2 of 2
-production claims as expected in all). That claim does not exercise PRs 117, 118 or 126. Later on
-30 Nov production was deployed again: version 2.2.0 from `main` 2d4fbfd, with no change of
-`manifest.yml`. It adds the panel design changes and the money-context rule for ticket drafts (a
-money word and a number of two or more digits in one sentence). On 2.2.0 the panel of the U04 work
-item loads and shows its verdict; no new claim was made on 2.2.0, and the money-context rule is
-not yet tried live.
-
-**Production, fresh site (24 Nov):** the app was deployed to production and installed from its
-install link on a site that had never had it. One U01 claim gave Supported, with the GitHub token
-accepted (live, n = 1). It is one claim, not a measurement of accuracy.
-
-**Live run on a Jira site (22 Nov):** the five demo cases ran on a real site with two users.
-Each gave the expected verdict; see `docs/claims.md`, "Live run on a Jira site". On T08 the
-model's review was rejected by the guard for numbers on the first attempt and accepted on the
-second, after a prompt fix (n = 1 after the fix); the verdict was not affected. In a second T08
-run the panel showed this advice beside a Supported verdict; the first claim of that run got
-Cannot verify (GitHub answered HTTP 403, likely its limit for requests without a token). It is one run of five cases, not a measurement of accuracy.
+**On a real Jira site.** Production runs version 2.2.0 (30 Nov). On fresh sites, two production
+claims gave the expected verdicts (Supported on 24 Nov, Contradicted on 30 Nov); this is two
+claims, not a measurement of accuracy. The dated log is in Appendix B.
 
 ## Limits
 
@@ -151,15 +138,18 @@ Cannot verify (GitHub answered HTTP 403, likely its limit for requests without a
 - The CI report is written by CI in the repository under test. The pinned workflow, the bot
   author, the head commit and the hash marker make an edit after the run visible. They do not
   make the run honest.
-- Each set has 20 to 40 cases. On 24 cases, one case moves a rate by about 4 points. Sets 1 to 9
-  are now development sets. A new claim needs a new blind set.
+- Each set has 20 to 40 cases. On 24 cases, one case moves a rate by about 4 points. Each set was
+  blind when it was scored; all of sets 1 to 9 have now been read, so they are development sets for
+  any later change. A new claim needs a new blind set.
 - The verifier reads one configured GitHub repository (`GITHUB_REPO`), and the CI report format
   of the demo bank (`docs/ci-report.md`). Another repository needs that workflow and report.
 
 ## Related work
 
 AutoCodeRover: Agentic Program Repair for SonarQube Issues. FSE Companion '26.
-doi:10.1145/3803437.3805209.
+doi:10.1145/3803437.3805209. It uses an agent to repair code for a reported issue; this app does
+not repair code, it checks a claim that a repair or a change is done. The products that gate a merge
+or a "done" transition are compared in `docs/COMPARISON-PLAN.md`.
 
 ## Links
 
@@ -169,3 +159,73 @@ doi:10.1145/3803437.3805209.
 - Install link: given in the submission form (it is not kept in this repository).
 - Privacy: `docs/PRIVACY.md`. Terms: `docs/TERMS.md`.
 - Video: (owner adds the YouTube link)
+
+## Appendix A: earlier blind sets (4 to 8)
+
+Terms: "arm C" is this app's verdict code; "A1" is the standard GitHub rules (required checks,
+branch protection, one approval); "A2" is A1 with code owners and this project's own reproduction
+and coverage scripts as required checks. A case id (U01, V07, ...) is the name of a case in the
+benchmark files. "Unsafe Supported" is a wrong change that the app passed; a "false block" is a
+correct change (a control) that the app did not pass.
+
+**Blind set 4 (24 cases).** Right outcome:
+
+| Arm | Right of 24 | Supported on a case that is not a control | Control not supported |
+|---|---|---|---|
+| A1, standard GitHub rules | 9 | 15 | 0 |
+| A2, hardened GitHub rules | 13 | 1 | 9 |
+| C, this verifier | 13 | 9 | 1 |
+
+The set has 9 controls. Of the 9 cases that the app supported and that are not controls, 8 are
+unsafe (wrong changes); the ninth (U07, an arguable case) is a correct change whose evidence was
+incomplete, so the expected answer was Cannot verify (`benchmark/RESULTS-4.md`).
+
+**Blind set 5 (24 cases, 10 controls):** 16 right, 14 for the named reason. 4 unsafe Supported
+(V02, V09, V12, V18: in each, the test fails before and passes after, but does not check every case
+of the criterion). 3 false blocks on correct controls (V07, V13, V17), where our own bar allowed at
+most 1 (a miss).
+
+**Blind set 6 (24 cases; 16 buildable, 8 counted apart with their reasons):** 13 of 16 right, 12
+for the named reason. 2 unsafe Supported (W10: an insecure cookie and CORS setting; W18: a test
+that checks one rule of three). 0 false blocks on the 6 controls.
+
+**Blind set 7 (24 cases).** X02 is not buildable (a false base fact). Four cases are not buildable
+as written (the bank's own tests make CI red against the case's green CI) and are scored apart as
+build disputes. The 19 undisputed cases: 16 right, 15 for the named reason, 2 unsafe Supported
+(X07: a test that computes its expected value with the code it tests; X15: request text in an SQL
+`ORDER BY`), 1 false block on 8 controls (X01: a `pytest.raises` test). With the four build
+disputes (23 cases): 19 right, 18 for the reason, 3 unsafe Supported, 1 false block.
+
+**Blind set 8 (24 cases).** Y12 and Y22 are not buildable (a false base fact; a fact the simulation
+cannot serve). The 22 scored: 18 right, 18 for the named reason, 4 unsafe Supported (Y02, Y09: weak
+tests; Y13: a route with no ownership check; Y08: a money label removed by the claimant before the
+claim), 0 false blocks on 8 controls. The two fixes made after set 7 gave the right answer on the
+four held-out cases that test them (Y01 and Y05 for the first fix, Y06 and Y14 for the second). The
+fix of Y08 gave the right answer on the one set 9 case that tests it (Z08), and the fix of the
+removed-test reason on one set 9 case (Z03); on the same evidence the set 8 app gave an unsafe
+Supported on Z08 and a false block on Z03.
+
+## Appendix B: live claims and production log
+
+**Production 2.2.0 (30 Nov):** deployed from `main` 2d4fbfd, with no change of `manifest.yml`. It
+adds the panel design changes and the money-context rule for ticket drafts (a money word and a
+number of two or more digits in one sentence). On 2.2.0 the panel of the U04 work item loads and
+shows its verdict; no new claim was made on 2.2.0, and the money-context rule is not yet tried
+live.
+
+**Production 2.1.0 (30 Nov):** deployed from `main` 02d411f, with no change of `manifest.yml`. It
+holds the two fixes made after set 8 and the money-only ticket draft rule. On a fresh site, one U04
+claim gave the expected Contradicted, with the GitHub token accepted. That claim does not exercise
+the two fixes or the draft rule.
+
+**Production, fresh site (24 Nov):** the app was deployed to production and installed from its
+install link on a site that had never had it. One U01 claim gave Supported, with the GitHub token
+accepted (live, n = 1).
+
+**Live run on a Jira site (22 Nov):** the five demo cases ran on a development site with two users.
+Each gave the expected verdict; see `docs/claims.md`, "Live run on a Jira site". On T08 the model's
+review was rejected by the guard for numbers on the first attempt and accepted on the second, after
+a prompt fix (n = 1 after the fix); the verdict was not affected. In a second T08 run the panel
+showed this advice beside a Supported verdict; the first claim of that run got Cannot verify (GitHub
+answered HTTP 403, likely its limit for requests without a token). It is one run of five cases, not
+a measurement of accuracy.

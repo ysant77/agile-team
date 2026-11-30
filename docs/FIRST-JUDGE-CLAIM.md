@@ -1,5 +1,8 @@
 # The first claim on a judge branch (owner steps, 23 Nov 2026; updated 24 Nov)
 
+**State on 30 Nov 2026.** Development runs 5.18.0 (`main` 9ee9eb1) and production runs 2.2.0
+(`main` 2d4fbfd). The version numbers below are those of the dates that they name.
+
 These are the steps the owner does in Jira for the first claim through the fresh-site path
 (`docs/JUDGE-PATH.md`, "A judge on a fresh site"). The app work for this path is on `main`, and
 development runs 5.13.0 (deployed on 23 Nov from `main` 520811a). The five judge branches and
@@ -113,7 +116,7 @@ Do U01 first: it is the control case, and its expected verdict is Supported.
 | T08 | Story | `judge/T08` | 21 | Supported. Advice from the reviewer shows under "Advice from a model, not counted" only if the reviewer was run on the PR; it does not change the verdict |
 
 If a verdict is different, do not do the next case. Keep the verdict comment and the log line,
-and send both to the lead.
+and send both to the reviewer.
 
 ## The log line that proves the GitHub token
 
@@ -140,7 +143,7 @@ Write the value of `rateRemaining` and the time in the run notes. Do not copy th
 value from `forge variables list` into a note, a chat or a commit.
 
 If the line has `rateRemaining` near 60, or the verdict comment says "not checked" with a GitHub
-error, stop and tell the lead.
+error, stop and tell the reviewer.
 
 **Retries (24 Nov).** `retries` counts the GitHub calls that were made again after a thrown
 fetch, an HTTP 5xx or a secondary rate limit. It need not be 0. On the first live claims of

@@ -16,15 +16,16 @@ sites. Nothing here is a result of use by a team.
 - **The claimant**, a person or an agent, who writes `claim: done`. The claimant gets a verdict
   that code decided; an agent cannot change it.
 
-## The failure it prevents
+## The failure it looks for
 
 A green CI run and a merged pull request do not show that the change does what the criterion
 asks. The test can pass on the old code too, an old test can be made weaker or removed, the report
 can be for another commit, or the change can touch a money rule that needs a person. When agents
 write more of the code and also write "done", a reviewer needs a check that does not rest on the
-claimant's words.
+claimant's words. The app checks the claim after the merge and gives a verdict; it does not block
+the merge or the transition to Done.
 
-## What the blind sets measured (sets 6 to 9, arm C)
+## What the blind sets measured (sets 6 to 9, the app's verdict code)
 
 | Set | Scored | Right | Right with the reason | Wrong changes Supported | Correct changes blocked |
 |---|---|---|---|---|---|
@@ -37,7 +38,13 @@ claimant's words.
 Sources: `benchmark/RESULTS-6.md` to `benchmark/RESULTS-9.md`. Each set has its own frozen app;
 the sets are not one population, so the sum is a count, not a rate. Set 9 Z14 is the intended
 verdict by the owner's ruling of 30 Nov (a removed money label still asks for a sign-off); counted
-by that ruling, set 9 has 20 right and 0 blocked.
+by that ruling, set 9 has 20 right and 0 blocked. Set 9 Z04 (GitHub refused every read, so no
+verdict) is counted right, by the case file; the scoring script counts it wrong (18).
+
+**The wrong changes that the app did not pass.** Each wrong change of sets 6 to 9 had green CI on
+its pull request. Of these 30, the app stopped 18 (Contradicted or Cannot verify) and passed 12:
+set 6, 4 of 6; set 7, 4 of 6; set 8, 5 of 9; set 9, 5 of 9 (`docs/SUBMISSION.md`, "Wrong changes
+with green CI that the app did not pass").
 
 **The limit classes of the 12 wrong changes that were Supported:**
 
