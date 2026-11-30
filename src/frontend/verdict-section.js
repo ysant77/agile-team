@@ -3,7 +3,7 @@
 // can build the element tree and read every text a person sees (test/panel-render.test.js).
 
 import React from 'react';
-import { splitPersonLine } from './person-line.js';
+import { personDisplay } from './person-line.js';
 
 const h = React.createElement;
 
@@ -17,13 +17,15 @@ export function VerdictSection({ view, ui, heading = 'Verdict' }) {
       h(Text, null, 'No verdict yet. To get one: write the ACs under "Edit the acceptance criteria" and press "Save and record"; a person who is not the claimant links the pull request under "Linked pull request"; then the claimant comments "claim: done".'));
   }
   const at = (view.meta.at ?? '').slice(0, 16).replace('T', ' ');
-  // A reason that names a person shows the person's name and picture when the UI Kit User
-  // component is given (src/frontend/person-line.js); the stored line keeps the account id.
+  // A reason that names a person shows the check line on one full-width line, and under it the
+  // role with the person's name and picture, when the UI Kit User component is given
+  // (src/frontend/person-line.js). The stored line keeps the account id.
   const lines = (prefix, list) => list.map((line) => {
-    const p = ui.User ? splitPersonLine(line) : null;
+    const p = ui.User ? personDisplay(line) : null;
     if (!p) return h(Text, { key: `${prefix}-${line}` }, line);
-    return h(Inline, { key: `${prefix}-${line}`, space: 'space.050' },
-      h(Text, null, p.before.trimEnd()), h(ui.User, { accountId: p.accountId }), h(Text, null, p.after.trimStart()));
+    return h(Stack, { key: `${prefix}-${line}`, space: 'space.050' },
+      h(Text, null, p.text),
+      h(Inline, { space: 'space.100', alignBlock: 'center' }, h(Text, null, p.role), h(ui.User, { accountId: p.accountId })));
   });
   return h(Stack, { space: 'space.100' },
     h(Heading, { as: 'h3' }, heading),

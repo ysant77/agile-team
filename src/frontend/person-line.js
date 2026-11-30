@@ -23,3 +23,25 @@ export function splitPersonLine(line) {
   }
   return null;
 }
+
+// The panel's layout of such a line (review of 30 Nov, development 5.21.0: three narrow columns
+// read badly at about 280 px). The check line without the person comes first, on one full-width
+// line; the next line is the role and the person. The stored line does not change.
+//   "acs_recorded: the ACs match the audited record (audit seq 31)"   then "Recorded by" <person>
+//   "pr_link: PR #17 (audit seq 1)"                                    then "Linked by" <person>
+//   "human_signoff: money_semantics: signed off at <time> (audit seq 9)" then "Signed off by" <person>
+const ROLES = [
+  { re: /^acs_recorded: the ACs match the audited record \(audit seq (\d+), by ([A-Za-z0-9:_-]+)\)$/, text: (m) => `acs_recorded: the ACs match the audited record (audit seq ${m[1]})`, role: 'Recorded by', id: 2 },
+  { re: /^pr_link: PR #(\d+) linked by ([A-Za-z0-9:_-]+) \(audit seq (\d+)\)$/, text: (m) => `pr_link: PR #${m[1]} (audit seq ${m[3]})`, role: 'Linked by', id: 2 },
+  { re: /^(human_signoff: .*): signed off by ([A-Za-z0-9:_-]+) at (\S+) \(audit seq (\d+)\)$/, text: (m) => `${m[1]}: signed off at ${m[3]} (audit seq ${m[4]})`, role: 'Signed off by', id: 2 },
+];
+
+// { text, role, accountId } for a line of a fixed form; null for any other line.
+export function personDisplay(line) {
+  if (!splitPersonLine(line)) return null;
+  for (const r of ROLES) {
+    const m = r.re.exec(line);
+    if (m) return { text: r.text(m), role: r.role, accountId: m[r.id] };
+  }
+  return null;
+}

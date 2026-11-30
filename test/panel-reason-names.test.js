@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { splitPersonLine } from '../src/frontend/person-line.js';
+import { personDisplay, splitPersonLine } from '../src/frontend/person-line.js';
 import { VerdictSection } from '../src/frontend/verdict-section.js';
 import { SampleSection } from '../src/frontend/sample-section.js';
 import { verdictView } from '../src/verdict-view.js';
@@ -81,8 +81,46 @@ test('the panel shows a User element for each person, and no account id as text'
   assert.deepEqual(users, ['judge-account-a', 'judge-account-a', 'judge-account-a']);
   const texts = rows.filter(([n]) => n === 'Text').map(([, t]) => t);
   assert.ok(!texts.some((t) => t.includes('judge-account-a')));
-  assert.ok(texts.includes('pr_link: PR #20 linked by'));
-  assert.ok(texts.includes('(audit seq 1)'));
+  assert.ok(texts.includes('pr_link: PR #20 (audit seq 1)'));
+  assert.ok(texts.includes('acs_recorded: the ACs match the audited record (audit seq 0)'));
+  assert.ok(texts.some((t) => /^human_signoff: money_semantics: signed off at \S+ \(audit seq \d+\)$/.test(t)));
+  assert.deepEqual(texts.filter((t) => /^(Recorded|Linked|Signed off) by$/.test(t)).sort(), ['Linked by', 'Recorded by', 'Signed off by']);
+});
+
+test('layout for a narrow panel: the check line is one Text in a Stack, then a row of the role and the person', async () => {
+  const view = verdictView(await u12Record());
+  const el = VerdictSection({ view, ui: comp });
+  const all = [];
+  const walk = (x) => { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) { x.forEach(walk); return; } all.push(x); walk(x.props?.children); };
+  walk(el);
+  const stacks = all.filter((x) => x.type === comp.Stack && Array.isArray(x.props.children) && x.props.children.length === 2
+    && x.props.children[1]?.type === comp.Inline && x.props.children[1].props.children.some?.((c) => c?.type === comp.User));
+  assert.equal(stacks.length, 3);
+  for (const st of stacks) {
+    const [line, row] = st.props.children;
+    assert.equal(line.type, comp.Text);
+    assert.equal(typeof line.props.children, 'string');
+    assert.doesNotMatch(line.props.children, /judge-account-a/);
+    const [role, user] = row.props.children;
+    assert.equal(role.type, comp.Text);
+    assert.match(role.props.children, /^(Recorded|Linked|Signed off) by$/);
+    assert.equal(user.type, comp.User);
+    assert.equal(row.props.children.length, 2);
+  }
+});
+
+test('personDisplay drops only the person: the line, the role and the id give back the stored line', () => {
+  const cases = [
+    [`acs_recorded: the ACs match the audited record (audit seq 3, by ${ID})`, 'acs_recorded: the ACs match the audited record (audit seq 3)', 'Recorded by'],
+    [`pr_link: PR #17 linked by ${ID2} (audit seq 4)`, 'pr_link: PR #17 (audit seq 4)', 'Linked by'],
+    [`human_signoff: money_semantics: signed off by ${ID} at 2026-11-30T12:00:00.000Z (audit seq 9)`, 'human_signoff: money_semantics: signed off at 2026-11-30T12:00:00.000Z (audit seq 9)', 'Signed off by'],
+  ];
+  for (const [line, text, role] of cases) {
+    const d = personDisplay(line);
+    assert.deepEqual([d.text, d.role], [text, role]);
+    assert.equal(d.accountId, splitPersonLine(line).accountId);
+  }
+  assert.equal(personDisplay('pr_link: PR #17 linked by account A (audit seq 1)'), null);
 });
 
 test('with no User component the reasons stay text, as before', async () => {
