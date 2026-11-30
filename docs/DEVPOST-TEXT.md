@@ -1,0 +1,136 @@
+# Devpost form text (30 Nov 2026)
+
+Text to paste into the Devpost form. Every figure is copied from `docs/SUBMISSION.md` and its
+sources; every sentence is allowed by `docs/CLAIM-REGISTER.md`. Do not round the figures and do not
+drop the misses.
+
+**Field limits.** We have not seen the form. Where Devpost has a usual limit, it is given and marked
+"not confirmed on this form"; check each field in the form before you paste. An unknown limit is
+marked "unknown".
+
+## Project name
+
+Limit: unknown.
+
+> Agile team verifier for Jira
+
+## Elevator pitch (tagline)
+
+Limit: 200 characters (the usual Devpost limit; not confirmed on this form). This text: 175
+characters.
+
+> Code checks a "done" claim on a Jira work item against the pull request, the CI report and the
+> criteria, and answers Supported, Contradicted or Cannot verify, with the reason.
+
+## About the project (description)
+
+Limit: unknown (Devpost usually has no limit on this field; not confirmed on this form). About 560
+words.
+
+> **The problem.** A person or an AI agent writes "done" on a Jira work item. The reviewer sees a
+> merged pull request and green CI, and accepts it. Green CI does not show that the change does
+> what the acceptance criterion asks: the new test can pass on the old code too, an old test can be
+> made weaker, or the report can be for another commit. On our blind case sets 6 to 9, every one
+> of the 30 wrong changes had green CI.
+>
+> **The user.** The reviewer or team lead who accepts "done", and the product owner who writes the
+> criteria.
+>
+> **What it does.** The claimant comments `claim: done`. Code (not a model) checks the claim
+> against the linked pull request, the CI report of the merge commit and the work item, and answers
+> **Supported**, **Contradicted** or **Cannot verify**, with the reason. The checks include: the
+> named test fails on the old code by an assertion and passes on the new code; old tests still
+> hold; changed lines are covered; the report is from the pinned workflow on the right commit. The
+> acceptance criteria and the pull request link count only when a person who is not the claimant
+> made them. A work item with a money rule stays at Cannot verify until a second person signs off
+> the merged commit; the claimant is refused. Every verdict, link and sign-off is an event in a
+> hash chain that a Jira page checks.
+>
+> **What "Supported" means.** The named test passes for the reasons the panel lists. It is not a
+> claim that the work is correct. The panel lists what was not checked, and what the code checks
+> never check, for example the text of the criterion.
+>
+> **What we measured.** A separate writer, who saw no code, wrote each blind case set: 24 claims
+> about changes to a demo bank, each with the right answer. We ran them locally with a simulated
+> GitHub and Jira. On blind set 9, 19 of 24 were right, all with the reason; 4 wrong changes were
+> Supported; 1 correct change was blocked by the money rule, which the owner ruled to be the
+> intended answer. Across sets 6 to 9, the app stopped 18 of the 30 wrong changes with green CI and
+> passed 12. Weak tests, and harmful changes that no test exercises, still pass.
+>
+> **Agents.** Three Rovo agents help: the Agile PM drafts a ticket whose criteria a pipeline can
+> check; the Agile Code Reviewer gives advice that is shown and not counted; the Agile Team Lead
+> gives an opinion when pull requests compete. No agent decides a verdict. As a gate, a model
+> reviewer caught 0 of 4 unsafe cases, so it gives advice only.
+>
+> **On a real site.** The app is on production. Three production claims gave the expected
+> verdicts (Supported, Contradicted, Supported); this is three claims, not a measurement.
+>
+> **How it differs from Atlassian's own check.** Rovo Dev Code Reviewer uses a model to compare the
+> pull request with the text of the criteria and gives advice. This app does not read that text;
+> fixed code checks on the evidence give the verdict, and a person decides.
+>
+> **What's next.** A sample button for a judge with one account (in review, not yet deployed), a
+> per-site repository setting, and a workflow rule that blocks "Done" without a Supported verdict.
+
+Owner check before you paste: the sentence about the sample button is true only as long as it is
+"in review, not yet deployed"; change it when it is deployed (`docs/CLAIM-REGISTER.md`, row 27).
+
+## How the project meets the technology requirement
+
+Limit: unknown. We were not given the exact text of the requirement; check this answer against the
+rules page. About 125 words.
+
+> The app is a Forge app for Jira Cloud (runtime `nodejs24.x`), with no server of its own. A
+> `trigger` on comment events takes a `claim: done` comment; a Forge queue and `consumer` run the
+> checks; the verdict, the records and the hash-chained audit log are in Forge storage. The UI is
+> UI Kit with native render: a `jira:issuePanel` (the verdict, the setup steps and the sign-off) and
+> a `jira:globalPage` (the audit chain check). The only outside call is a read of GitHub, through
+> the declared egress `api.github.com`. Rovo: three `rovo:agent` modules, 13 `rovo:action` and 3
+> `rovo:skill` modules, and a `rovo:mcp` module with three read-only tools. The app's own code
+> calls no model; the agents run on Rovo. Scopes: `read:jira-work`, `write:jira-work`,
+> `read:jira-user`, `read:project:jira`, `read:board-scope:jira-software`,
+> `read:board-scope.admin:jira-software`, `storage:app`.
+
+## Configuration steps for a judge
+
+Limit: unknown. About 240 words. The full route, with the AC line of each case, is in
+`docs/JUDGE-PATH.md`, "A judge on a fresh site"; give its link with these steps.
+
+> **You need:** a Jira Cloud site and two accounts on it. Account A records the criteria and links
+> the pull requests; account B makes the claims. The app counts a record and a link only when a
+> person who is not the claimant made them. With one account every claim is Cannot verify.
+>
+> 1. **Install.** Open the installation link, pick your site, and approve the scopes. There is no
+>    other setting: the app reads the public demo cases repository with its own read-only token.
+> 2. **Work items.** Make a project with any key. Make one work item for each case: U01, U04, U20
+>    and U12 are of the type Bug, T08 is a Story. Add the label `money_semantics` to U12.
+> 3. **Criteria (account A).** In the **Agile team verifier** panel of each work item, paste the AC
+>    line of the case (in `docs/JUDGE-PATH.md`) under "1. Edit the acceptance criteria" and press
+>    **Save and record**.
+> 4. **Pull request (account A).** Under "2. Linked pull request", type the case's pull request
+>    (U01: 17, U04: 18, U20: 19, U12: 20, T08: 21) and a reason, and press **Link PR**.
+> 5. **Claim (account B).** Comment `claim: done`. The verdict comes in about 15 s.
+> 6. **Sign-off (U12).** The first U12 claim is Cannot verify. Account A presses **Sign off the
+>    merged change** with a reason; account B claims again; the verdict is Supported.
+>
+> Expected: U01 Supported; U04 Contradicted; U20 Contradicted; U12 Cannot verify, then Supported;
+> T08 Supported.
+
+Owner check before you paste: the claim in step 1 ("no other setting") is true for production on
+30 Nov: `GITHUB_REPO` and `GITHUB_TOKEN` are set for the production environment
+(`docs/OWNER-HELD-STEPS.md`, section 3).
+
+## Bonus prizes
+
+Owner decision. The draft write-ups are in `docs/BONUS-PRIZES-2026-11-30.md`.
+
+## Built with
+
+Limit: tags. Forge, JavaScript, Node.js, Jira, Rovo, UI Kit, GitHub Actions, Python (the demo
+bank).
+
+## Links
+
+- Code: the public repository of the app.
+- Installation link: in the form only, not in this repository.
+- Video: the YouTube link (public, less than 5 minutes).
