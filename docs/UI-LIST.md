@@ -20,7 +20,7 @@ an open PR, and are not on the site yet.
 | Discovery finding | Show a stored finding by its id (investigator, or a person who can browse a linked work item) | 5.14.0 |
 | Drafts waiting for you | The viewer's stored ticket drafts that state a number or money, beside the request; Create and Reject | next deploy, after `feat/ticket-draft-confirmation` merges |
 
-## Design changes of 30 Nov (on `main` after this PR; not on a site until a deploy)
+## Design changes of 30 Nov (on development since 5.18.0, `main` 9ee9eb1; not on production)
 
 Presentation only: no verdict, check, scorer or manifest change. Tests: `test/panel-design.test.js`.
 

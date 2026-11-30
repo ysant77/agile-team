@@ -40,7 +40,17 @@ the deploy returned 0. So production now holds PR 117 (the high-stake mark kept 
 PR 118 (a removed test is read only in the modules of the PR) and PR 126 (a ticket draft waits only
 for an amount of money, a currency or a money label), in addition to the PRs before them. **Not yet
 verified by a live claim** on production. The line of 24 Nov below is kept as the record of the
-earlier version.
+earlier version. (30 Nov, later: one live claim was made on 2.1.0; see the next paragraph.)
+
+**Production live claim (30 Nov 2026).** On 2.1.0 (`main` 02d411f), on a fresh site: work item
+JT-2, case U04, cases PR 18. Verdict **Contradicted**, as expected: "test_transfer_accepts_a_typed_account_number
+passes on base, so it does not reproduce the problem" (9 verified, 1 contradicted, 1 unknown). Log:
+10 calls, 0 retries, rate remaining 4906, `"authenticated":true`. Production live claims so far: 2 of
+2 as expected (U01 on 24 Nov, U04 on 30 Nov). This claim does not exercise PR 117, PR 118 or PR 126.
+
+**Development (30 Nov 2026).** Development was deployed: 5.18.0 from `main` 9ee9eb1, with the panel
+design changes of PR 129 (`docs/UI-LIST.md`, "Design changes of 30 Nov"). The bundle built with no
+error, so the build checked the JSX of the panel.
 
 **Production (24 Nov, done by the owner).** Production was deployed on 24 Nov (12:45 UTC) by the owner, and distribution is set to sharing. A fresh-site install from the install link and one U01 claim gave **Supported** (live, n = 1): a work item on a new site, 11 checks verified. The production log has the verdict line with `"authenticated":true` and a rate limit of the 5,000 class (written by the queue consumer, about 9 s after the trigger's "claim queued" line). The install link is given in the submission form, not in this repository. Of the list below, the production deploy
 (step 1), the install link (step 2), the fresh-site U01 claim (step 3) and the log read (step 4;
