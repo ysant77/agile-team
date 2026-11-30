@@ -32,14 +32,14 @@ video and this text show; the entry gives all configuration steps (`docs/JUDGE-P
 on a fresh site"; README, "Judge path"). The video is less than 5 minutes, shows the
 project functioning, and is public on YouTube.
 
-**Bonus prizes: owner decision (not decided in this file).** The rules define the bonus prizes
-by modules: Best Agents for an app with `rovo:agent`, `rovo:agentConnector`, or reusable
-`rovo:skill` and `rovo:action` modules that other agents can invoke; Best app with Atlassian MCP
-for an app that exposes tools with `rovo:mcp`. One entry can win one grand prize and one bonus
-prize, and the entry selects its bonus prizes with a write-up for each. The facts and draft
-write-ups are in `docs/BONUS-PRIZES-2026-11-30.md`. What did not meet its bar stays stated: the
-reviewer as a gate caught 0 of 4 unsafe cases, and the discovery agent is not met as a defect
-finder; code gives the verdict, and the agents give advice only.
+**Bonus prizes (owner decision, 30 Nov 2026).** The entry selects **Best Agents**, with the
+write-up of `docs/BONUS-PRIZES-2026-11-30.md`. **Best app with Atlassian MCP** is selected only
+after one call from an MCP client is seen on a live site. Neither write-up says more than
+`docs/CLAIM-REGISTER.md`. The rules define the bonus prizes by modules (Best Agents: `rovo:agent`,
+`rovo:agentConnector`, or reusable `rovo:skill` and `rovo:action`; Best app with Atlassian MCP:
+`rovo:mcp`); one entry can win one grand prize and one bonus prize. What did not meet its bar
+stays stated: the reviewer as a gate caught 0 of 4 unsafe cases, and the discovery agent is not
+met as a defect finder; code gives the verdict, and the agents give advice only.
 
 ## What it does
 
@@ -134,7 +134,7 @@ verdict.
 **Discovery (a model looks for a defect): not met** in two rounds. We present it as a grounded,
 unconfirmed lead that a person classifies, not as a defect finder.
 
-**On a real Jira site.** Production runs version 2.3.0 (30 Nov). Three production claims gave the
+**On a real Jira site.** Production runs version 2.4.0 (30 Nov). Three production claims gave the
 expected verdicts (U01 Supported on 24 Nov; U04 Contradicted on 2.1.0 and U01 Supported on 2.3.0,
 both on 30 Nov); this is three claims, not a measurement of accuracy. Not exercised live on 2.3.0:
 U20, U12 and T08. The dated log is in Appendix B.
@@ -214,6 +214,13 @@ removed-test reason on one set 9 case (Z03); on the same evidence the set 8 app 
 Supported on Z08 and a false block on Z03.
 
 ## Appendix B: live claims and production log
+
+**Production 2.4.0 (30 Nov):** deployed from `main` 1614a2f on the owner's word, with no change of
+`manifest.yml`. It adds the sample button ("Sample results (recorded)"). On a production work item
+with a real Supported verdict, the three "Show sample" buttons are shown and the real verdict is
+still shown; no sample was opened on production. The owner also installed the app on a new free
+site from the install link; the install screen showed no message about Rovo or a paid plan. No
+claim was made on that site, so "works on a site without Rovo" is not verified.
 
 **Production 2.3.0 (30 Nov):** deployed from `main` 30b4747, with no change of `manifest.yml`. It
 adds the first-contact panel: the setup steps first and numbered, each action message under its
