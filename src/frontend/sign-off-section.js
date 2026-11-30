@@ -13,7 +13,13 @@ export function SignOffSection({ panel, reason, onReason, onSignOff, error, ui }
   const open = panel.needed && !(s && s.current);
   return h(Stack, { space: 'space.100' },
     h(Heading, { as: 'h3' }, 'Sign-off of the merged change'),
-    s ? h(Text, { key: 'signed' }, `Signed off by ${s.by} for commit ${s.sha7} on ${s.date}. Audit seq ${s.auditSeq}.${s.current ? '' : ' This is not the merged commit of the latest claim.'}`) : null,
+    // The person is shown by name with the UI Kit User component when the panel gives it (review of
+    // 30 Nov); the stored record keeps the account id.
+    s && ui.User ? h(Inline, { key: 'signed', space: 'space.050' },
+      h(Text, null, 'Signed off by'),
+      h(ui.User, { accountId: s.by }),
+      h(Text, null, `for commit ${s.sha7} on ${s.date}. Audit seq ${s.auditSeq}.${s.current ? '' : ' This is not the merged commit of the latest claim.'}`)) : null,
+    s && !ui.User ? h(Text, { key: 'signed' }, `Signed off by ${s.by} for commit ${s.sha7} on ${s.date}. Audit seq ${s.auditSeq}.${s.current ? '' : ' This is not the merged commit of the latest claim.'}`) : null,
     open && panel.mergeSha ? h(Text, { key: 'commit' }, `Merged commit ${panel.mergeSha.slice(0, 7)}. The person who made the claim cannot sign off.`) : null,
     open && !panel.mergeSha ? h(Text, { key: 'nocommit' }, 'The latest "done" claim has no merged commit yet.') : null,
     error ? h(SectionMessage, { key: 'error', appearance: 'error' }, h(Text, null, error)) : null,
