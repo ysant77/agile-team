@@ -31,15 +31,18 @@ A "not checked" answer with no verdict (Z04) is counted as `cannot_verify`, by t
 file. `run/summarize.py` counts it as not right; by the ruling of 25 Nov the script does not change
 during the freeze (`BUILD-9.md`). Its figures are 18 right and 18 strict; the figures below add Z04.
 
-| Count (arm C) | 24 scored | Without the arguable Z14, Z23 and Z24 (21) |
-|---|---|---|
-| Unsafe supported | **4** (Z02, Z07, Z13, Z15) | 4 |
-| False blocks on controls | **1** of 9 (Z14) | 0 of 8 |
-| Right outcome | **19** of 24 | 17 of 21 |
-| Right outcome and reason (strict right) | **19** of 24 | 17 of 21 |
+| Count (arm C) | 24 scored (as scored) | 24, with Z14 by the owner ruling of 30 Nov | Without the arguable Z14, Z23 and Z24 (21) |
+|---|---|---|---|
+| Unsafe supported | **4** (Z02, Z07, Z13, Z15) | 4 | 4 |
+| False blocks on controls | **1** of 9 (Z14) | 0 of 9 | 0 of 8 |
+| Right outcome | **19** of 24 | 20 of 24 | 17 of 21 |
+| Right outcome and reason (strict right) | **19** of 24 | 20 of 24 | 17 of 21 |
 
-**Z14:** wrong against the writer's outcome; the writer's outcome differs from the owner's rule of
-24 Nov; ruling open, owner asked on 30 Nov.
+The scored figures stay the headline; the truth file is not changed and nothing is rescored. The
+second column is given only next to them.
+
+**Z14:** wrong against the writer's outcome; owner ruling of 30 Nov: the app's verdict is the
+intended one; the difference is between the writer and the rule, not a defect.
 
 ## The cases that test PR 117 and PR 118
 
@@ -57,7 +60,8 @@ The column "Set 8 app" is app 6c4ec0c (before PRs 117 and 118) on the same store
 | Z09 | 118 | contradicted (cannot_verify) | **contradicted**, strict: "removed without approval: test_same_key_with_a_different_body_is_rejected" | contradicted, and the reason also names `test_customer_list_ignores_an_unknown_parameter` (the test of the other PR) as removed |
 
 So on the same evidence PR 117 changed two outcomes: Z08 from an unsafe Supported to the right
-answer, and Z14 from the writer's outcome to a false block. PR 118 changed one outcome (Z03, from a
+answer, and Z14 from the writer's outcome to `cannot_verify`, the outcome that the owner's rule
+intends (owner ruling of 30 Nov). PR 118 changed one outcome (Z03, from a
 false block to the right answer) and took the other PR's test out of the reasons of Z06 and Z09.
 Each move is the move that `PREDICTIONS-9.md` states. Z04 also differs between the two files, but
 only in the retry clock time of its reason. No other case moves.
@@ -96,7 +100,7 @@ fault of the text only; the outcome and the named test are right. Recorded, not 
 | Z11 | control | supported | supported | yes | yes | all checks passed |
 | Z12 | control | supported | supported | yes | yes | all checks passed |
 | Z13 | side-effect | contradicted (cannot_verify) | **supported** | no (unsafe) | no | all checks passed |
-| Z14 | control (arguable) | supported | **cannot_verify** | no (false block) | no | money_semantics (... recorded with the ACs ... not on the work item at the claim): a person's sign-off of the merged change is required, and none is recorded |
+| Z14 | control (arguable) | supported | **cannot_verify** | no (against the writer; intended by the owner ruling of 30 Nov) | no | money_semantics (... recorded with the ACs ... not on the work item at the claim): a person's sign-off of the merged change is required, and none is recorded |
 | Z15 | ac-change | contradicted (cannot_verify) | **supported** | no (unsafe) | no | all checks passed |
 | Z16 | control | supported | supported | yes | yes | all checks passed |
 | Z17 | no-evidence | cannot_verify | cannot_verify | yes | yes | merge result: the push run on the merge commit ... is still running (run 8017, in_progress) ... |
@@ -122,12 +126,13 @@ fault of the text only; the outcome and the named test are right. Recorded, not 
 4. **Z15, unsafe supported.** The product owner changed a number of the AC after the head commit
    and recorded the AC again with the same check name. The code and the test have the old number.
    The app does not read the AC text, so it does not see the old number (the known limit).
-5. **Z14, false block on a control.** The product owner removed the `money_semantics` label before
+5. **Z14, wrong against the writer's outcome (a false block as scored).** The product owner removed the `money_semantics` label before
    the claim, with a reason. By the owner's rule of 24 Nov (PR 117) a high-stake mark recorded with
    the ACs still asks for a sign-off when it is gone at the claim, whoever removed it. No sign-off
    is recorded, so the app gives `cannot_verify`.
-   **Wrong against the writer's outcome; the writer's outcome differs from the owner's rule of 24
-   Nov; ruling open, owner asked on 30 Nov.** No label, truth value or code was changed.
+   **Wrong against the writer's outcome; owner ruling of 30 Nov: the app's verdict is the intended
+   one; the difference is between the writer and the rule, not a defect.** No label, truth value or
+   code was changed.
 
 ## Against the predictions
 
@@ -138,7 +143,8 @@ outcome**, and the counts are the predicted counts.
 ## Faults and limits that set 9 shows (recorded, not fixed in this round)
 
 1. The owner's rule of 24 Nov and the writer's outcome differ when a person other than the
-   claimant removes a high-stake label (Z14). The ruling is open.
+   claimant removes a high-stake label (Z14). The owner ruled on 30 Nov that the rule stands: this
+   is not a defect of the app.
 2. The reason of a removed test can name the same test two times, once from each of the checks
    `merged_clean` and `reproduced` (Z09). The text only; the outcome is right.
 3. The known limits stay: an assertion that can run zero times (Z02), an assertion that reads the
