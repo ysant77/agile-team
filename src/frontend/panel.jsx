@@ -122,7 +122,7 @@ function App() {
   // beside its button (src/frontend/setup-section.js).
   const sections = {
     notChecked: <NotCheckedSection key="notChecked" line={data.notChecked} hasVerdict={Boolean(view)} ui={{ Heading, SectionMessage, Stack, Text }} />,
-    verdict: <VerdictSection key="verdict" view={view} ui={{ Heading, Inline, Lozenge, SectionMessage, Stack, Text }} />,
+    verdict: <VerdictSection key="verdict" view={view} ui={{ Heading, Inline, Lozenge, SectionMessage, Stack, Text, User }} />,
     setup: <SetupSection key="setup" acs={acs} acText={acText} onAcText={setAcText} onSave={saveAcs} prLink={data.prLink}
       prRef={prRef} prReason={prReason} onPrRef={setPrRef} onPrReason={setPrReason} onLink={linkPr} message={message}
       ui={{ Button, DynamicTable, Heading, Inline, SectionMessage, Stack, Text, TextArea, Textfield, User }} />,

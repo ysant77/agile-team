@@ -18,6 +18,7 @@ on production 2.3.0 (both `main` 30b4747), deployed on 30 Nov. The column
 | Reviews (not verified) | The reviewer agent's stored reviews, marked "review, not verified"; adopt a proposed check with a reason | 5.14.0 |
 | Verdicts | The last 10 verdicts with time and reason | 5.14.0 |
 | Sample results (recorded) | Buttons that show a recorded result of a real run on the demo cases (U01 Supported, U04 Contradicted, U12 Cannot verify), with a banner above and below: "It is not a verdict on this work item". Display only: it writes nothing, and the work item's own verdict stays above it. "Close the sample" returns to the real state. Made by `scripts/sample-cases.mjs` from `fixtures/judge-live/` | development 5.20.0 (30 Nov, PR 141; panel checked: three buttons, banner above and end line below, close returns, own verdict stays above); not on production (2.3.0) |
+| Verdict reasons with a person | "acs_recorded: ... by", "pr_link: PR #N linked by" and "human_signoff: ... signed off by" show the person's name and picture (UI Kit `User`) in place of the account id. Display only: the stored verdict line and the verdict comment keep the account id (`src/frontend/person-line.js`) | not deployed |
 | Discovery finding | Show a stored finding by its id (investigator, or a person who can browse a linked work item) | 5.14.0 |
 | Drafts waiting for you | The viewer's stored ticket drafts that state an amount of money, a number in a money context, a currency or a money label, beside the request; Create and Reject | 5.15.0 (the money rules: 2.2.0 and 5.18.0) |
 
