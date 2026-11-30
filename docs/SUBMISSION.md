@@ -124,7 +124,9 @@ unconfirmed lead that a person classifies, not as a defect finder.
 
 **Production (30 Nov):** production was deployed again on the owner's word: version 2.1.0 from
 `main` 02d411f, with no change of `manifest.yml`. It holds the fixes made after set 8 (PRs 117 and 118) and
-the money-only ticket draft rule (PR 126). No live claim has verified this version yet.
+the money-only ticket draft rule (PR 126). On a fresh site, one U04 claim on 2.1.0 gave the
+expected Contradicted, with the GitHub token accepted (live, n = 1 on this version; 2 of 2
+production claims as expected in all). That claim does not exercise PRs 117, 118 or 126.
 
 **Production, fresh site (24 Nov):** the app was deployed to production and installed from its
 install link on a site that had never had it. One U01 claim gave Supported, with the GitHub token
