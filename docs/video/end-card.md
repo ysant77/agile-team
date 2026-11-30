@@ -16,3 +16,5 @@ Install link: in the submission
 ---
 
 Source: `docs/CLAIM-REGISTER.md`, rows 1 and 2.
+
+Image: `docs/video/cards/end-card.png` (1920x1080), made by `node scripts/render-cards.mjs`.

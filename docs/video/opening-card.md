@@ -19,3 +19,5 @@ On our blind case sets 6 to 9, **every one of the 30 wrong changes had green CI*
 
 Source: `docs/SUBMISSION.md`, "Wrong changes with green CI that the app did not pass" (sets 6 to 9);
 `docs/CLAIM-REGISTER.md`, row 24.
+
+Image: `docs/video/cards/opening-card.png` (1920x1080), made by `node scripts/render-cards.mjs`.

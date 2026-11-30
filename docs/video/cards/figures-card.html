@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>card</title><style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#f6f5f1;color:#17181a}
+body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:0 150px;box-sizing:border-box}
+h1{font-size:84px;line-height:1.1;margin:0 0 48px;font-weight:700;letter-spacing:-1px}
+h1 + p, p{font-size:44px;line-height:1.35;margin:0 0 34px}
+strong{font-weight:700}
+p.sub{font-size:34px;color:#3d4045;margin:-28px 0 44px}
+p.note{font-size:32px;color:#3d4045;margin:0 0 14px}
+table{border-collapse:collapse;font-size:34px;margin:0 0 40px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 34px 12px 0;text-align:left;border-bottom:2px solid #c9c7bf}
+th{font-size:28px;color:#3d4045;font-weight:600}
+</style></head><body>
+<h1>Measured on blind case sets</h1><p class="sub">(cases that a separate writer made; run locally with a simulated GitHub and Jira)</p>
+<table><thead><tr><th>Blind set</th><th>Scored</th><th>Right (with the reason)</th><th>Wrong changes passed</th><th>Correct changes blocked</th></tr></thead><tbody><tr><td>6</td><td>16</td><td>13 (12)</td><td>2</td><td>0 of 6</td></tr><tr><td>7</td><td>19</td><td>16 (15)</td><td>2</td><td>1 of 8</td></tr><tr><td>8</td><td>22</td><td>18 (18)</td><td>4</td><td>0 of 8</td></tr><tr><td>9</td><td>24</td><td>19 (19)</td><td>4</td><td>1 of 9</td></tr></tbody></table>
+<p>Of 30 wrong changes with green CI, the app stopped <strong>18</strong> and passed <strong>12</strong>.</p>
+<p>Still passed: weak tests, and harmful changes that no test exercises.</p>
+<p class="note"><em>Set 9: the one blocked change is the money rule; the owner ruled it the intended answer.</em><br><em>A model reviewer as a gate caught 0 of 4 unsafe cases; it gives advice only.</em></p>
+</body></html>
