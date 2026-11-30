@@ -41,6 +41,9 @@ Status words:
 | 23 | "A test that passes on the old code too does not show the fix, so the claim is Contradicted." | built; live, n = 2 (development 24 Nov; production 2.1.0, 30 Nov) | `src/verifier/checks.js` (reproduced); U04 on the development site, 24 Nov (`docs/FIRST-JUDGE-CLAIM.md`); U04 on production, 30 Nov (`docs/OWNER-HELD-STEPS.md`); set 4 U04 |
 | 24 | "On blind sets 6 to 9, every one of the 30 wrong changes had green CI; the app stopped 18 of them and passed 12." | measured (blind) | `docs/SUBMISSION.md`, "Wrong changes with green CI that the app did not pass" (computed from `benchmark/run/evidence/setN-*/results.json` and `benchmark/run/truth-N.json`); a count over four sets, not a rate |
 | 25 | "The acceptance criteria count only when a person other than the claimant recorded them in the panel." | built; measured (blind) | `src/verifier/checks.js` (acs_recorded); set 9 Z18 (`benchmark/RESULTS-9.md`) |
+| 26 | "This app is for the reviewer who accepts done, and for the product owner who writes the criteria." | built (the users the panel is made for; not a measurement of use) | `README.md`, "The problem"; `docs/IMPACT.md` |
+| 27 | "With one account, the panel shows a recorded result of a real run on the demo cases; a sample is not a verdict on the work item." | not built (on `feat/panel-sample-case`, not merged on 30 Nov); becomes "built" when it merges, and is said in the video only on a deployed version that has it | `src/frontend/sample-section.js`; `test/panel-sample.test.js` (on that branch) |
+| 28 | "The input is an acceptance criterion with its named test, and the pull request." | built | `src/ticket-spec.js` (the AC line "AC1 \| statement \| test_passes(test_name)"); `src/pr-link.js`; `docs/JUDGE-PATH.md` |
 
 ## Sentences we do not say
 
