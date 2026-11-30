@@ -104,5 +104,30 @@ person can compare them.
   "a number".
 - Limit: a money value with no currency and no money label (for example "a transfer above
   10000") does not wait. The grounding check still asks that the number is in the request.
+  (Made narrower on 30 Nov; see the next section.)
 - No manifest change.
+
+## A number in a money context (30 Nov 2026, owner request)
+
+- A draft also waits when one sentence of its summary or description, or one AC line, has a money
+  word and a number of two or more digits (with `,` or `.` as separators: `10000`, `1,250`,
+  `10.000`, `2.50`). The reason that the panel shows is "a number in a money context".
+- The money words are one constant, `MONEY_WORDS` in `src/ticket-draft.js`: transfer, payment, pay,
+  amount, balance, fee, charge, refund, deposit, withdraw and withdrawal, limit, overdraft,
+  interest, price, cost, salary, invoice, credit, debit, each as a whole word with its plain
+  inflections. It is a word list, not a parser.
+- "limit" is kept. A number directly before a count or time word ("50 requests", "30 seconds",
+  "20 customers": `NOT_MONEY_AFTER`) is not money, so "a limit of 50 requests per minute" does not
+  wait and "the overdraft limit is 2000" waits. A number directly after an id word ("PR 21",
+  "HTTP 404", "version 2", "page 2": `NOT_MONEY_BEFORE`) is not money either. A date (`2026-12-01`),
+  a time (`02:15`), a version (`2.4.1`), a work item key (`BANK-14`) and `#21` do not have the
+  number shape.
+- What still does not wait: a money value with no money word in its sentence and no currency (for
+  example "a cap of 10000 per day"); a one-digit number ("a fee of 5"); a money word in one sentence
+  and the number in the next sentence or AC line; a money word that is not in the list ("tariff",
+  "wage", "budget"). Each of these is still checked by the grounding rule (the number must be in
+  the request).
+- A word of the list in a sense that is not money ("an interest in 20 topics") makes a draft wait.
+  That costs one more click; it does not create a wrong work item.
+- No manifest change; `decide()` does not change.
 
