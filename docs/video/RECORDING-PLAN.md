@@ -57,7 +57,7 @@ is Supported at once.
 
 ## Frame check (each frame of the cut)
 
-- **Account ids.** On development 5.21.0 (names in the verdict reasons) the panel shows names in these
+- **Account ids.** On development 5.22.0 (names in the verdict reasons) the panel shows names in these
   lines and only the verdict comment keeps the ids. On production 2.4.0 and older versions the
   verdict lines show account ids: "acs_recorded: ... (audit seq N, by
   ...)", "pr_link: PR #N linked by ...", "human_signoff: ... signed off by ...". Frame the verdict
