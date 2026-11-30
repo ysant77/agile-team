@@ -1,6 +1,7 @@
 // Narrow ticket confirmation (owner decision 24 Nov; docs/DESIGN-TICKET-CONFIRMATION.md, middle
-// way). Rovo does not tell the code that a person confirmed a CREATE action. So a draft that states
-// a number, a currency or a money label is stored, not created; the person who drafted it creates
+// way; narrowed to money by the owner decision of 30 Nov). Rovo does not tell the code that a person
+// confirmed a CREATE action. So a draft that states an amount of money, a currency or a money label
+// is stored, not created; the person who drafted it creates
 // exactly the stored draft from the panel. Other drafts are created at once, as before. Pure logic
 // with injected dependencies: { store, appendAudit, create(draft, by), now() }.
 
@@ -11,7 +12,12 @@ export const DRAFT_TTL_MS = 30 * 60 * 1000;
 const MAX_PER_PERSON = 20;
 const draftKey = (id) => `ticket-draft:${id}`;
 const byKey = (accountId) => `ticket-drafts-by:${accountId}`;
-const CURRENCY = /\b(EUR|USD|GBP|SGD|JPY|KRW|BHD|KWD|CHF|INR|CNY|AUD|CAD)\b|[€$£¥₹]/;
+const CODES = 'EUR|USD|GBP|SGD|JPY|KRW|BHD|KWD|CHF|INR|CNY|AUD|CAD';
+const SYMBOLS = '[€$£¥₹]';
+const CURRENCY = new RegExp(`\\b(?:${CODES})\\b|${SYMBOLS}`);
+// An amount of money: a number directly before or after a currency code or symbol, with at most
+// one space between them ("10000 EUR", "EUR 2.50", "€5", "5 €", "$1,234.50").
+const AMOUNT = new RegExp(`(?:\\b(?:${CODES})|${SYMBOLS})\\s?[-+]?\\d|\\d[\\d,.]*\\s?(?:(?:${CODES})\\b|${SYMBOLS})`);
 const MONEY_LABELS = ['money_semantics'];
 
 // Why this draft needs a person's confirmation in the app; empty when it does not. Only the text
@@ -21,7 +27,9 @@ export function needsConfirmation(draft) {
   const text = [draft?.summary, draft?.description, ...(Array.isArray(draft?.acceptanceCriteria) ? draft.acceptanceCriteria.map((a) => a?.text) : [])]
     .map((t) => String(t ?? '')).join('\n');
   const why = [];
-  if (/[0-9]/.test(text)) why.push('a number');
+  // Owner decision 30 Nov: a plain number (a count, a date, a time, a version) does not hold a
+  // draft; only an amount of money, a currency or a money label does.
+  if (AMOUNT.test(text)) why.push('an amount of money');
   if (CURRENCY.test(text)) why.push('a currency');
   for (const label of MONEY_LABELS) if ((draft?.labels ?? []).includes(label)) why.push(`the label ${label}`);
   return why;

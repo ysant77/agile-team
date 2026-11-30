@@ -58,8 +58,8 @@ export async function createTicket(payload) {
     acceptanceCriteria: normaliseAcs(parseAcLines(payload.acceptanceCriteria), projectKey),
     ...(finding ? { findingId: finding.findingId, labels: ['unconfirmed'] } : {}),
   };
-  // Owner decision 24 Nov (docs/DESIGN-TICKET-CONFIRMATION.md, middle way): a draft that states a
-  // number, a currency or a money label is stored, not created. The person creates exactly the
+  // Owner decisions 24 and 30 Nov (docs/DESIGN-TICKET-CONFIRMATION.md, middle way): a draft that
+  // states an amount of money, a currency or a money label is stored, not created. The person creates exactly the
   // stored draft from the issue panel (src/ticket-draft.js). The check reads the text that was
   // passed in, not the finding note that the app adds.
   const why = needsConfirmation({ ...draft, description });

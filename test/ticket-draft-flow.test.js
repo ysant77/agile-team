@@ -1,5 +1,5 @@
 // The narrow ticket confirmation end to end, with the Forge modules mocked: createTicket stores a
-// draft with a number and posts nothing; Create of the stored draft posts exactly its fields, once,
+// draft with an amount of money and posts nothing; Create of the stored draft posts exactly its fields, once,
 // and the ticket.created event names the draft hash. A draft with no number is created at once.
 
 import assert from 'node:assert/strict';
@@ -39,12 +39,12 @@ const numeric = { request: 'Refuse a transfer above 10000 EUR', projectKey: 'BAN
   description: 'A transfer above the limit is refused.', storyPoints: 3, issueType: 'Story', acceptanceCriteria: 'an amount above 10000 EUR gives 422' };
 const deps = { store: kvs, appendAudit, now: () => Date.now(), create: (draft, by) => createFromDraft(by, draft, undefined, { draftHash: sha256(canonical(draft)) }) };
 
-test('a draft with a number is stored, not created; Create posts exactly the stored draft once', async (t) => {
+test('a draft with an amount of money is stored, not created; Create posts exactly the stored draft once', async (t) => {
   const store = mockKvs(t);
   const posts = mockUser(t);
   const r = await createTicket(numeric);
   assert.deepEqual([r.ok, r.pending, r.created], [true, true, false], r.error);
-  assert.match(r.note, /a number/);
+  assert.match(r.note, /an amount of money/);
   assert.equal(posts.length, 0);
   const [d] = await listDrafts('pm-1', deps);
   assert.equal(d.draftId, r.draftId);
@@ -58,6 +58,16 @@ test('a draft with a number is stored, not created; Create posts exactly the sto
   assert.equal(created.data.draftHash, sha256(canonical(d.draft)));
   assert.ok(events.some((e) => e.event === 'ticket.drafted'));
   assert.equal((await confirmDraft({ draftId: r.draftId, accountId: 'pm-1' }, deps)).duplicate, true);
+  assert.equal(posts.length, 1);
+});
+
+test('a draft with only a plain count and a date is created at once (owner decision 30 Nov)', async (t) => {
+  mockKvs(t);
+  const posts = mockUser(t);
+  const r = await createTicket({ ...numeric, request: 'Show the last 20 customers from 2026-12-01', summary: 'Show the last 20 customers',
+    description: 'From 2026-12-01 the list shows the last 20 customers.', acceptanceCriteria: 'the list has 20 rows' });
+  assert.equal(r.ok, true, r.error);
+  assert.equal(r.pending, undefined);
   assert.equal(posts.length, 1);
 });
 
