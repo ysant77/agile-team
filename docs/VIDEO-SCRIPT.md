@@ -18,6 +18,12 @@ production 2.1.0 (`main` 02d411f) and of development 5.17.0 (`main` 4bb45fb): th
 check names and test names on the screen are the same as in the replay. Times, audit sequence
 numbers and account names are different on the site.
 
+**Panel layout (design change of 30 Nov, `feat/panel-wording`).** On a version with this change,
+"Human decision" is directly under "Why", and "What was proved" starts with the AC test and the
+reproduction line; the bookkeeping lines (sub-tasks, blockers, evidence record) are last. The texts
+of the lines do not change. Production 2.1.0 and development 5.17.0 do not have this change; it
+needs a deploy. Record the version in the run notes.
+
 If a text on the screen is different from the text in this file, stop the recording and write the
 difference in the run notes. Do not record over a different result.
 
