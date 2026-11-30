@@ -46,7 +46,7 @@ const STATES = {
 const HUMAN = {
   supported: 'A person decides to merge or close the work item. No agent can do this.',
   contradicted: 'Fix the change or the test, then claim again. If the evidence is wrong, a person records a decision with a reason.',
-  cannot_verify: 'Supply the missing evidence (see "Not checked"), or a person signs off with a reason where the ticket allows it.',
+  cannot_verify: 'Supply the missing evidence (see "What was not checked"), then claim again. For a money rule, a person who is not the claimant signs off under "Sign-off of the merged change".',
 };
 
 const clip = (text, max = REASON_MAX) => {

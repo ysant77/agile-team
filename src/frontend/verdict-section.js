@@ -11,7 +11,7 @@ export function VerdictSection({ view, ui }) {
   if (!view) {
     return h(Stack, { space: 'space.100' },
       h(Heading, { as: 'h3' }, 'Verdict'),
-      h(Text, null, 'No verdict yet. To get one: write the ACs under "Edit the acceptance criteria" and press "Save and record"; a person who is not the claimant links the pull request under "Linked pull request"; then comment "claim: done" (or "claim: fixed" for a bug).'));
+      h(Text, null, 'No verdict yet. To get one: write the ACs under "Edit the acceptance criteria" and press "Save and record"; a person who is not the claimant links the pull request under "Linked pull request"; then the claimant comments "claim: done".'));
   }
   const at = (view.meta.at ?? '').slice(0, 16).replace('T', ' ');
   const lines = (prefix, list) => list.map((line) => h(Text, { key: `${prefix}-${line}` }, line));
