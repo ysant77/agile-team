@@ -14,7 +14,9 @@ Design: `docs/DESIGN-FRESH-SITE.md`.
 
 **What the judge needs:** a Jira Cloud site, and two accounts on it. Account A records the ACs
 and links the PRs; account B makes the claims. The app counts an AC record and a PR link only when
-they come from a person other than the claimant.
+they come from a person other than the claimant. With one account, the panel section "Sample
+results (recorded)" shows a recorded result of a real run on the demo cases for each of the three
+answers; it is not a verdict on the work item, and it writes nothing.
 
 1. **Install.** Open the install link in the Devpost entry, pick the site, approve the scopes.
 2. **Project.** Make a Jira project with any key (for example `KAN`). Make five work items, one
