@@ -18,9 +18,10 @@ export const PANEL_HELP = '"Save and record" saves the AC lines in this box and 
 const AC_EXAMPLE = 'Example: AC1 | GET /api/customers returns the customers sorted by name | test_passes(test_customers_are_sorted_by_name)';
 
 // The order of the panel sections. With no verdict, the setup steps come first; the approval, the
-// old-test approval and the discovery finding are always last.
+// old-test approval and the discovery finding are always last. The recorded samples come after the
+// setup, so the work item's own verdict, when there is one, stays above them and is never hidden.
 export function panelSections(hasVerdict) {
-  return ['notChecked', ...(hasVerdict ? ['verdict'] : []), 'setup', 'signoff', 'verdicts', 'drafts', 'reviews', 'approval', 'oldTest', 'finding'];
+  return ['notChecked', ...(hasVerdict ? ['verdict'] : []), 'setup', 'sample', 'signoff', 'verdicts', 'drafts', 'reviews', 'approval', 'oldTest', 'finding'];
 }
 
 // The message of an action, shown beside the button that made it. `source` names the button.

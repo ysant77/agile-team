@@ -6,7 +6,9 @@ import React from 'react';
 
 const h = React.createElement;
 
-export function VerdictSection({ view, ui }) {
+// `heading` is "Verdict" for the work item's own verdict; the sample section (sample-section.js)
+// gives its own heading, so a recorded sample is never titled as this work item's verdict.
+export function VerdictSection({ view, ui, heading = 'Verdict' }) {
   const { Heading, Inline, Lozenge, SectionMessage, Stack, Text } = ui;
   if (!view) {
     return h(Stack, { space: 'space.100' },
@@ -16,7 +18,7 @@ export function VerdictSection({ view, ui }) {
   const at = (view.meta.at ?? '').slice(0, 16).replace('T', ' ');
   const lines = (prefix, list) => list.map((line) => h(Text, { key: `${prefix}-${line}` }, line));
   return h(Stack, { space: 'space.100' },
-    h(Heading, { as: 'h3' }, 'Verdict'),
+    h(Heading, { as: 'h3' }, heading),
     h(Inline, { space: 'space.100' },
       h(Lozenge, { appearance: view.tone, isBold: true }, view.label),
       h(Text, null, `${view.meta.claim ?? 'claim'} · head ${view.meta.head ?? 'unknown'} · ${at}`)),
