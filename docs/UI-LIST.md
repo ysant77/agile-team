@@ -20,6 +20,18 @@ an open PR, and are not on the site yet.
 | Discovery finding | Show a stored finding by its id (investigator, or a person who can browse a linked work item) | 5.14.0 |
 | Drafts waiting for you | The viewer's stored ticket drafts that state a number or money, beside the request; Create and Reject | next deploy, after `feat/ticket-draft-confirmation` merges |
 
+## Design changes of 30 Nov (on `main` after this PR; not on a site until a deploy)
+
+Presentation only: no verdict, check, scorer or manifest change. Tests: `test/panel-design.test.js`.
+
+| Section | Before | After |
+|---|---|---|
+| Verdict | "Human decision" at the end, after the lists and the meaning of "supported" | "Human decision" directly under "Why", so the next step is visible without a scroll |
+| Verdict, "What was proved", "What failed", "What was not checked" | lines in the stored order of the checks: sub-tasks and blockers first | the AC test lines first, then the reproduction, sign-off, merge, coverage, old tests, report source, AC record, PR link and code scanning; sub-tasks, blockers and the evidence record last. The texts do not change; the coverage line stays the last line of "What was not checked" |
+| Verdict, no verdict yet | "No verdict yet. Comment "claim: fixed" or "claim: done" to verify." | the three steps before a claim: the ACs ("Edit the acceptance criteria", "Save and record"), a PR link by a person who is not the claimant, then the claim comment |
+| A claim that was not checked | one warning line above the verdict; the older verdict below looks like the answer to the last claim | a warning section with the heading "Not checked", the line, and "The verdict below is from an earlier claim." when an older verdict exists |
+| Drafts waiting for you | an error of Create or Reject is hidden when no draft is left | the section and its error stay visible; with no draft and no error the section is not shown |
+
 ## Monitor page (`aat-monitor`, `src/frontend/monitor.jsx`)
 
 | Section | What it shows | Version |

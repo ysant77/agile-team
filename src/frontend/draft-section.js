@@ -9,12 +9,14 @@ const h = React.createElement;
 
 export function DraftSection({ drafts, onCreate, onReject, error, ui }) {
   const { Box, Button, Heading, Inline, SectionMessage, Stack, Text } = ui;
-  if (!Array.isArray(drafts) || drafts.length === 0) return null;
+  const list = Array.isArray(drafts) ? drafts : [];
+  // With no draft left, an error of the last Create or Reject is still shown (design change of 30 Nov).
+  if (list.length === 0 && !error) return null;
   return h(Stack, { space: 'space.100' },
     h(Heading, { as: 'h3' }, 'Drafts waiting for you'),
     h(Text, null, 'The agent drafted these work items. A draft with an amount of money, a currency or a money label is created only when you press Create here. Check each value against the request.'),
     error ? h(SectionMessage, { key: 'error', appearance: 'error' }, h(Text, null, error)) : null,
-    ...drafts.map((d) => h(Box, { key: d.draftId },
+    ...list.map((d) => h(Box, { key: d.draftId },
       h(Text, { key: 'title' }, `${d.draft.projectKey} ${d.draft.issueType}: ${d.draft.summary}`),
       h(Text, { key: 'request' }, `Request: ${d.request}`),
       d.draft.description ? h(Text, { key: 'desc' }, `Description: ${d.draft.description}`) : null,
