@@ -69,11 +69,11 @@ words.
 > pull request with the text of the criteria and gives advice. This app does not read that text;
 > fixed code checks on the evidence give the verdict, and a person decides.
 >
-> **What's next.** A sample button for a judge with one account (in review, not yet deployed), a
+> **What's next.** A sample button for a judge with one account (on development, not yet on production), a
 > per-site repository setting, and a workflow rule that blocks "Done" without a Supported verdict.
 
 Owner check before you paste: the sentence about the sample button is true only as long as it is
-"in review, not yet deployed"; change it when it is deployed (`docs/CLAIM-REGISTER.md`, row 27).
+"on development, not yet on production"; change it when it is deployed (`docs/CLAIM-REGISTER.md`, row 27).
 
 ## How the project meets the technology requirement
 

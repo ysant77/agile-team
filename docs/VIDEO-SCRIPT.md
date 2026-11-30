@@ -23,7 +23,7 @@ same as in the replay. Times, audit sequence numbers and people are different on
 
 **Version.** The texts are those of the first-contact panel (`docs/UI-LIST.md`), which is on
 development 5.19.0 and on production 2.3.0 (`main` 30b4747). Shot 13 needs the sample button
-(`feat/panel-sample-case`), which is not deployed on 30 Nov; record shot 13 only on a version that
+(PR 141), which is on development 5.20.0 and not on production 2.3.0 on 30 Nov; record shot 13 only on a version that
 has it. Write the version in the run notes. At the panel width the name after "linked by" and
 "Signed off by" is on its own line, with its avatar; that is the expected layout.
 
