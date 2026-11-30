@@ -48,6 +48,14 @@ passes on base, so it does not reproduce the problem" (9 verified, 1 contradicte
 10 calls, 0 retries, rate remaining 4906, `"authenticated":true`. Production live claims so far: 2 of
 2 as expected (U01 on 24 Nov, U04 on 30 Nov). This claim does not exercise PR 117, PR 118 or PR 126.
 
+**Production version (dated line, 30 Nov 2026, later).** On the owner's word, the lead deployed
+production again: version **2.2.0**, built from `main` 2d4fbfd. `manifest.yml` did not change; 1114
+tests passed with 0 failures, and the deploy returned 0. 2.2.0 adds the panel design changes (PR 129)
+and the money-context rule for ticket drafts (PR 132). Check done: on the fresh site the panel of
+JT-2 loads on 2.2.0, shows Contradicted, and "Human decision" is directly under "Why". **No new
+claim was made on 2.2.0**, and the money-context draft rule is not yet exercised live. From this
+deploy, the verdict logic and the ticket-draft rule are frozen.
+
 **Development (30 Nov 2026).** Development was deployed: 5.18.0 from `main` 9ee9eb1, with the panel
 design changes of PR 129 (`docs/UI-LIST.md`, "Design changes of 30 Nov"). The bundle built with no
 error, so the build checked the JSX of the panel.

@@ -21,8 +21,8 @@ numbers and account names are different on the site.
 **Panel layout (design change of 30 Nov, `feat/panel-wording`).** On a version with this change,
 "Human decision" is directly under "Why", and "What was proved" starts with the AC test and the
 reproduction line; the bookkeeping lines (sub-tasks, blockers, evidence record) are last. The texts
-of the lines do not change. Production 2.1.0 and development 5.17.0 do not have this change; it
-needs a deploy. Record the version in the run notes.
+of the lines do not change. Production 2.2.0 (`main` 2d4fbfd) and development 5.18.0 (`main`
+9ee9eb1) have this change. Record the version in the run notes.
 
 If a text on the screen is different from the text in this file, stop the recording and write the
 difference in the run notes. Do not record over a different result.

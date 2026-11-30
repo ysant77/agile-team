@@ -126,7 +126,12 @@ unconfirmed lead that a person classifies, not as a defect finder.
 `main` 02d411f, with no change of `manifest.yml`. It holds the fixes made after set 8 (PRs 117 and 118) and
 the money-only ticket draft rule (PR 126). On a fresh site, one U04 claim on 2.1.0 gave the
 expected Contradicted, with the GitHub token accepted (live, n = 1 on this version; 2 of 2
-production claims as expected in all). That claim does not exercise PRs 117, 118 or 126.
+production claims as expected in all). That claim does not exercise PRs 117, 118 or 126. Later on
+30 Nov production was deployed again: version 2.2.0 from `main` 2d4fbfd, with no change of
+`manifest.yml`. It adds the panel design changes and the money-context rule for ticket drafts (a
+money word and a number of two or more digits in one sentence). On 2.2.0 the panel of the U04 work
+item loads and shows its verdict; no new claim was made on 2.2.0, and the money-context rule is
+not yet tried live.
 
 **Production, fresh site (24 Nov):** the app was deployed to production and installed from its
 install link on a site that had never had it. One U01 claim gave Supported, with the GitHub token
