@@ -56,8 +56,8 @@ write-ups. It does not decide.
 
 > Three Rovo agents work around a verdict that code decides. The Agile PM drafts a ticket whose
 > acceptance criteria a pipeline can check; a draft that states money waits for the person who
-> asked. The Agile Code Reviewer reads the patch hunks with the criteria and gives advice that the
-> panel shows as not counted. The Agile Team Lead gives an opinion when pull requests compete for
+> asked. The Agile Code Reviewer reads the patch hunks and gives advice that is shown and not
+> counted. The Agile Team Lead gives an opinion when pull requests compete for
 > one ticket; a person decides. Thirteen `rovo:action` and three `rovo:skill` modules are
 > reusable. What did not meet its bar: as a gate, the model reviewer caught 0 of 4 unsafe cases,
 > so it is advice only; the discovery agent is not a defect finder. Live, the reviewer's advice was
