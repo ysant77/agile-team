@@ -117,6 +117,32 @@ Two different things. They have different answers.
 | Estimate | 8 to 12 hours, plus a live check on development. |
 | What I would cut | Ship it as an optional setup step, off by default, with a document; do not add it to the judge path. |
 
+## Extra shots (the video limit is less than 5 minutes)
+
+The official rules (read by the owner on 30 Nov 2026) give a limit of less than 5 minutes; the
+shot list (`docs/VIDEO-SCRIPT.md`) is 2:55. That leaves about 2 minutes; keep 15 s or more as a
+margin. The rules also say that the video must show the project functioning. A voice sentence is
+said only when it is a row of `docs/CLAIM-REGISTER.md`; a shot marked "needs a row" needs a new row
+first. A shot of something that was not verified live is recorded only after it works live.
+
+The five criteria are taken as: technological implementation, design, potential impact, quality of
+the idea (innovation), and presentation.
+
+| Order | Shot | Length | Criterion it helps | Register row | Verified live? |
+|---|---|---|---|---|---|
+| 1 | Install from the installation link on a fresh site, the scope consent, and the panel on a new work item. Frame the browser content only, not the address bar. | 20 s | Technological implementation (the rules ask that the app installs and functions in a judge's test environment) | 19 | Yes (fresh-site installs on 24 and 30 Nov; on production 2.3.0, U01 gave Supported on 30 Nov) |
+| 2 | The person check: account B links the pull request itself, claims, and gets Cannot verify ("the link ... was made by the claimant, so it does not count"). | 20 s | Quality of the idea (the claimant cannot supply its own evidence) | 12, 25 | Built and measured on blind sets; this exact screen: not verified live |
+| 3 | The optional T08 shot: Supported, then "Advice from a model, not counted". | 20 s | Quality of the idea; the bonus write-ups if selected | 1, 9 | Yes, n = 1 (development, 22 Nov); not on production |
+| 4 | The monitor page: the audit chain check. | 15 s | Technological implementation | 15 | Not verified live in this note; check before recording |
+| 5 | The PM agent in Rovo chat: a ticket draft with "a transfer above 10000 EUR" waits for the person who asked. | 25 s | Design and potential impact; Best Agents if selected | 17 | **Not verified live** (the money-context rule is not exercised live) |
+| 6 | An MCP client calls `get-verdicts` and gets the verdict of the U01 work item. | 15 s | Best app with Atlassian MCP if selected | needs a row | **Not verified live** |
+
+**My pick for the 2 minutes:** shots 1, 2 and 3 (60 s) first, because each is verified or close to
+it, and each shows the product function that the rules and the criteria ask for. Then shot 4
+(15 s) after a check on the site. Shots 5 and 6 only if the owner selects the bonus prize that
+they support and each works live before the recording. Total with all six: about 4:50, which is
+too close to the limit; with shots 1 to 4: about 4:10.
+
 ## Recommended order, and do or do not before 9 Dec
 
 1. **(b2) "Load a sample case" button: do.** It removes the largest judge problem (one account
