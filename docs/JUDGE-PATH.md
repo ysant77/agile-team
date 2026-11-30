@@ -8,7 +8,7 @@ copied from the result files. The video (`docs/VIDEO-SCRIPT.md`) is a shorter cu
 ## A judge on a fresh site (about 10 minutes for the five cases)
 
 This route needs no REST console and no help from the owner after the install. The app is on
-production (2.3.0), the five judge pull requests (17 to 21) are merged on the demo cases
+production (2.4.0), the five judge pull requests (17 to 21) are merged on the demo cases
 repository, and the install link is in the Devpost entry. The app reads only that repository.
 Design: `docs/DESIGN-FRESH-SITE.md`.
 

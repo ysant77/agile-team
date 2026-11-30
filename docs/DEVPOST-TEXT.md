@@ -69,11 +69,7 @@ words.
 > pull request with the text of the criteria and gives advice. This app does not read that text;
 > fixed code checks on the evidence give the verdict, and a person decides.
 >
-> **What's next.** A sample button for a judge with one account (on development, not yet on production), a
-> per-site repository setting, and a workflow rule that blocks "Done" without a Supported verdict.
-
-Owner check before you paste: the sentence about the sample button is true only as long as it is
-"on development, not yet on production"; change it when it is deployed (`docs/CLAIM-REGISTER.md`, row 27).
+> **What's next.** A per-site repository setting, and a workflow rule that blocks "Done" without a Supported verdict.
 
 ## How the project meets the technology requirement
 
@@ -98,7 +94,9 @@ Limit: unknown. About 240 words. The full route, with the AC line of each case, 
 
 > **You need:** a Jira Cloud site and two accounts on it. Account A records the criteria and links
 > the pull requests; account B makes the claims. The app counts a record and a link only when a
-> person who is not the claimant made them. With one account every claim is Cannot verify.
+> person who is not the claimant made them. With one account every claim is Cannot verify; the
+> panel section "Sample results (recorded)" still shows a recorded result of a real run on the demo
+> cases for each answer (it is not a verdict on your work item, and it writes nothing).
 >
 > 1. **Install.** Open the installation link, pick your site, and approve the scopes. There is no
 >    other setting: the app reads the public demo cases repository with its own read-only token.
@@ -122,7 +120,20 @@ Owner check before you paste: the claim in step 1 ("no other setting") is true f
 
 ## Bonus prizes
 
-Owner decision. The draft write-ups are in `docs/BONUS-PRIZES-2026-11-30.md`.
+Owner decision of 30 Nov 2026: select **Best Agents** with its write-up (below, copied from
+`docs/BONUS-PRIZES-2026-11-30.md`; at most 120 words). Select **Best app with Atlassian MCP** only
+after one call from an MCP client is seen on a live site; then use the MCP write-up of that note.
+
+Best Agents write-up:
+
+> Three Rovo agents work around a verdict that code decides. The Agile PM drafts a ticket with
+> checkable criteria; a draft that states money waits for the person who asked. The Agile Code
+> Reviewer gives advice that is shown and not counted. The Agile Team Lead gives an opinion on
+> competing pull requests; a person decides. Thirteen `rovo:action` and three `rovo:skill` modules
+> are declared for reuse by other agents; that reuse is not verified. What did not meet its bar:
+> as a gate, the model reviewer caught 0 of 4 unsafe cases, so it is advice only; the discovery
+> agent is not a defect finder. Live, the reviewer's advice was shown beside a verdict once, on
+> development.
 
 ## Built with
 

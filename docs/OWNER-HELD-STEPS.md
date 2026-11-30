@@ -1,7 +1,7 @@
 # Steps held for the owner: a judge on a fresh site (23 Nov 2026; state updated 24 Nov)
 
-**State on 30 Nov 2026.** Every step of the fresh-site route is done: production runs 2.3.0
-(`main` 30b4747), the install link is in the submission form, and three production claims gave
+**State on 30 Nov 2026.** Every step of the fresh-site route is done: production runs 2.4.0
+(`main` 1614a2f), the install link is in the submission form, and three production claims gave
 the expected verdicts (3 of 3). The text below is the dated record of the steps; lines such as
 "not deployed" are true of their date only.
 
@@ -69,8 +69,28 @@ and function as the video and the text show; the entry gives all configuration s
 prizes are defined by modules (Best Agents: `rovo:agent`, `rovo:agentConnector`, or reusable
 `rovo:skill` and `rovo:action`; Best app with Atlassian MCP: `rovo:mcp`; Best Marketplace app:
 published or submitted for listing). One entry can win one grand prize and one bonus prize; the
-entry selects its bonus prizes with a write-up for each. **Open owner decision:** which bonus
-prizes to select (`docs/BONUS-PRIZES-2026-11-30.md`).
+entry selects its bonus prizes with a write-up for each. **Decided on 30 Nov:** see "Bonus prizes" below.
+
+**Production 2.4.0 (30 Nov 2026).** On the owner's word ("go ahead with prod deploy of the sample
+button"), the lead deployed production **2.4.0** from `main` 1614a2f; `manifest.yml` did not change.
+On a production work item with a real Supported verdict, the three "Show sample" buttons are shown
+and the real verdict is still shown. No sample was opened on production. The owner installed the app
+on a new free site from the install link; the install screen showed no message about Rovo or a paid
+plan. No claim was made on that site yet, so "works on a site without Rovo" stays not verified.
+
+**Bonus prizes (owner decision, 30 Nov 2026).** The owner's words: "if it helps us improve project
+- yes then approved". As read by the lead and told to the owner: the entry selects **Best Agents**
+with the write-up of `docs/BONUS-PRIZES-2026-11-30.md`; **Best app with Atlassian MCP** is selected
+only after one call from an MCP client is seen on a live site; neither write-up says more than the
+claim register. The branch `docs/drop-best-agents-claim` stays unmerged. The four checks of the
+note stay open:
+
+| Check | Who | State |
+|---|---|---|
+| The Agile Code Reviewer reviews pull request 21 before a T08 claim, and the advice shows beside the verdict on production | the lead, as account A, in the lead's browser | open |
+| The Agile PM drafts a ticket with "refuse a transfer above 10000 EUR", and the draft waits under "Drafts waiting for you" | the lead, as account A, in the lead's browser | open |
+| An MCP client connected to the site calls `get-verdicts` for a work item with a verdict | the owner or the lead | open; Best app with Atlassian MCP waits for it |
+| One claim on the new free site (no Rovo message at install) | waits for a second user on that site | open |
 
 **Production live claim on 2.3.0 (30 Nov 2026).** Case U01, type Bug, pull request 17. A person who
 is not the claimant recorded the criterion and linked the pull request in the 2.3.0 first-contact

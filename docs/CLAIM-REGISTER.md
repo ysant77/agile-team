@@ -42,8 +42,9 @@ Status words:
 | 24 | "On blind sets 6 to 9, every one of the 30 wrong changes had green CI; the app stopped 18 of them and passed 12." | measured (blind) | `docs/SUBMISSION.md`, "Wrong changes with green CI that the app did not pass" (computed from `benchmark/run/evidence/setN-*/results.json` and `benchmark/run/truth-N.json`); a count over four sets, not a rate |
 | 25 | "The acceptance criteria count only when a person other than the claimant recorded them in the panel." | built; measured (blind) | `src/verifier/checks.js` (acs_recorded); set 9 Z18 (`benchmark/RESULTS-9.md`) |
 | 26 | "This app is for the reviewer who accepts done, and for the product owner who writes the criteria." | built (the users the panel is made for; not a measurement of use) | `README.md`, "The problem"; `docs/IMPACT.md` |
-| 27 | "With one account, the panel shows a recorded result of a real run on the demo cases; a sample is not a verdict on the work item." | built (PR 141); on development 5.20.0, not on production 2.3.0 on 30 Nov; said in the video only on a deployed version that has it | `src/frontend/sample-section.js`; `test/panel-sample.test.js` |
+| 27 | "With one account, the panel shows a recorded result of a real run on the demo cases; a sample is not a verdict on the work item." | built (PR 141); on development 5.20.0 and production 2.4.0 (30 Nov); on production the buttons were seen, and no sample was opened | `src/frontend/sample-section.js`; `test/panel-sample.test.js` |
 | 28 | "The input is an acceptance criterion with its named test, and the pull request." | built | `src/ticket-spec.js` (the AC line "AC1 \| statement \| test_passes(test_name)"); `src/pr-link.js`; `docs/JUDGE-PATH.md` |
+| 29 | "Thirteen `rovo:action` and three `rovo:skill` modules are declared for reuse by other agents; that reuse is not verified." | built (declared in `manifest.yml`); reuse by another agent not verified | `manifest.yml`; `docs/BONUS-PRIZES-2026-11-30.md` |
 
 ## Sentences we do not say
 

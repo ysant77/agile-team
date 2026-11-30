@@ -1,7 +1,13 @@
 # Bonus prizes: facts for the owner's decision (30 Nov 2026)
 
 The owner decides which bonus prizes the entry selects. This note gives the facts and two draft
-write-ups. It does not decide.
+write-ups.
+
+**Decision (owner, 30 Nov 2026).** The owner's words: "if it helps us improve project - yes then
+approved". As read by the lead and told to the owner: the entry selects **Best Agents** with the
+write-up below; **Best app with Atlassian MCP** is selected only after one call from an MCP client is
+seen on a live site; neither write-up says more than `docs/CLAIM-REGISTER.md`. The checks at the end
+of this note stay open (who does each: `docs/OWNER-HELD-STEPS.md`, "Bonus prizes").
 
 ## What the rules say (official rules, read by the owner on 30 Nov 2026)
 
@@ -27,8 +33,10 @@ write-ups. It does not decide.
   agent, the verdict is the same and the advice section is absent (`docs/JUDGE-PATH.md`). **Not
   verified:** that the panel and the trigger work on a site that has no Rovo. No record says
   whether Rovo was on the fresh sites of the production claims.
-- **Production.** Production runs 2.3.0 (`main` 30b4747). The `manifest.yml` of that commit has
-  all the modules below, so they are installed with production 2.3.0.
+- **Production.** Production runs 2.4.0 (`main` 1614a2f, 30 Nov; `manifest.yml` unchanged since
+  2.3.0). The manifest has all the modules below, so they are installed with production 2.4.0.
+- **A site without Rovo.** The owner installed the app on a new free site on 30 Nov; the install
+  screen showed no message about Rovo or a paid plan. No claim was made there: still not verified.
 
 ## Best Agents
 
@@ -42,26 +50,26 @@ write-ups. It does not decide.
 
 `rovo:agentConnector` is not used.
 
-### What each does on production 2.3.0, and what was verified live
+### What each does on production 2.4.0, and what was verified live
 
 | Module | What it does | Verified live | Never verified live |
 |---|---|---|---|
 | `pm-agent` | Drafts a ticket with checkable acceptance criteria and story points, after the user confirms; a draft that states money waits for the person who asked (row 17). With the discovery actions, it investigates a symptom and records an unconfirmed finding. | 13 Nov 2026: one `lint-requirement` answer in Rovo chat, kept as a test fixture (`test/fixtures-style/live-2026-11-13.json`, `live-pm-1`). The answer invented numbers; the prompt rule against invented numbers was added after it. Environment not recorded. | `create-ticket` from chat; the money-context draft rule (rows 17; `docs/OWNER-HELD-STEPS.md`); the discovery actions with Rovo (`docs/DISCOVERY.md`: "Live runs with Rovo ... wait for the owner"). The discovery variables are not confirmed on production. |
 | `lead-agent` | Explains verdicts; opens a case when two or three pull requests compete for one ticket, and records an opinion that a person reviews. It never changes a ticket and never decides. | 13 Nov 2026: one `get-verdicts` answer in Rovo chat, kept as a test fixture (`live-lead-1`). Environment not recorded. | `open-case` and `record-opinion` (no live record). |
-| `reviewer-agent` | Reads the patch hunks of a pull request with the criteria and records review advice; the panel shows it as "Advice from a model, not counted". | 22 Nov 2026, development: attempt 1 (5.1.0) rejected by the number guard; attempt 2 (5.3.0, after a prompt fix) accepted; in a third run (5.6.0) the advice was shown beside a Supported verdict, once (n = 1). | Any run on production; any run on 2.3.0. |
+| `reviewer-agent` | Reads the patch hunks of a pull request with the criteria and records review advice; the panel shows it as "Advice from a model, not counted". | 22 Nov 2026, development: attempt 1 (5.1.0) rejected by the number guard; attempt 2 (5.3.0, after a prompt fix) accepted; in a third run (5.6.0) the advice was shown beside a Supported verdict, once (n = 1). | Any run on production (2.1.0 to 2.4.0). |
 | `rovo:action` (13) | The actions above; the state-changing ones check that the caller can see the work item and are audited. | Only through the agent runs above. | **Not verified:** that an agent other than our three can invoke them. |
 | `rovo:skill` (3) | Instructions that tie an agent to the actions above. | No record that names a skill. | **Not verified:** that a skill was used in any live run, or by another agent. |
 
 ### Draft write-up (at most 120 words)
 
-> Three Rovo agents work around a verdict that code decides. The Agile PM drafts a ticket whose
-> acceptance criteria a pipeline can check; a draft that states money waits for the person who
-> asked. The Agile Code Reviewer reads the patch hunks and gives advice that is shown and not
-> counted. The Agile Team Lead gives an opinion when pull requests compete for
-> one ticket; a person decides. Thirteen `rovo:action` and three `rovo:skill` modules are
-> reusable. What did not meet its bar: as a gate, the model reviewer caught 0 of 4 unsafe cases,
-> so it is advice only; the discovery agent is not a defect finder. Live, the reviewer's advice was
-> shown beside a verdict once, on development.
+> Three Rovo agents work around a verdict that code decides. The Agile PM drafts a ticket with
+> checkable criteria; a draft that states money waits for the person who asked. The Agile Code
+> Reviewer gives advice that is shown and not counted. The Agile Team Lead gives an opinion on
+> competing pull requests; a person decides. Thirteen `rovo:action` and three `rovo:skill` modules
+> are declared for reuse by other agents; that reuse is not verified. What did not meet its bar:
+> as a gate, the model reviewer caught 0 of 4 unsafe cases, so it is advice only; the discovery
+> agent is not a defect finder. Live, the reviewer's advice was shown beside a verdict once, on
+> development.
 
 ## Best app with Atlassian MCP
 
@@ -74,7 +82,7 @@ write-ups. It does not decide.
 All three tools only read (`actionVerb: GET`; `docs/SYSTEM-SCENARIOS.md`, scenario 24). None writes
 to Jira or changes a verdict.
 
-### What each does on production 2.3.0, and what was verified live
+### What each does on production 2.4.0, and what was verified live
 
 | Tool | What it does | Verified live | Never verified live |
 |---|---|---|---|
@@ -94,7 +102,7 @@ clients a judge's site connects, or whether the site needs Rovo for it.
 > on a work item is Supported, and why. The tools only read: none writes to Jira or changes a
 > verdict. Not verified: no call from an MCP client was made on a live site.
 
-## Checks that would change "not verified" (owner's steps, not done)
+## Checks that would change "not verified" (open on 30 Nov; who does each: `docs/OWNER-HELD-STEPS.md`)
 
 1. On production, ask the Agile Code Reviewer for a review of pull request 21 before a T08 claim,
    and see the advice beside the verdict.

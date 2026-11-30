@@ -1,7 +1,7 @@
 # UI list (24 Nov 2026; versions updated 30 Nov)
 
-Every screen that a person sees and where it is. Every section below is on development 5.19.0 and
-on production 2.3.0 (both `main` 30b4747), deployed on 30 Nov. The column
+Every screen that a person sees and where it is. Every section below is on development 5.22.0 (with PR 147) and on
+production 2.4.0 (`main` 1614a2f), deployed on 30 Nov, except where a row says otherwise. The column
 "Version" gives the first development version that showed the section.
 
 ## Jira issue panel (`aat-issue-panel`, `src/frontend/panel.jsx`)
@@ -17,8 +17,8 @@ on production 2.3.0 (both `main` 30b4747), deployed on 30 Nov. The column
 | Approve an old test change | Approve the removal or change of one old test, with a reason | 5.14.0 |
 | Reviews (not verified) | The reviewer agent's stored reviews, marked "review, not verified"; adopt a proposed check with a reason | 5.14.0 |
 | Verdicts | The last 10 verdicts with time and reason | 5.14.0 |
-| Sample results (recorded) | Buttons that show a recorded result of a real run on the demo cases (U01 Supported, U04 Contradicted, U12 Cannot verify), with a banner above and below: "It is not a verdict on this work item". Display only: it writes nothing, and the work item's own verdict stays above it. "Close the sample" returns to the real state. Made by `scripts/sample-cases.mjs` from `fixtures/judge-live/` | development 5.20.0 (30 Nov, PR 141; panel checked: three buttons, banner above and end line below, close returns, own verdict stays above); not on production (2.3.0) |
-| Verdict reasons with a person | The lines of acs_recorded, pr_link and human_signoff show the check line without the account id, and under it "Recorded by", "Linked by" or "Signed off by" with the person's name and picture (UI Kit `User`). Display only: the stored verdict line and the verdict comment keep the account id (`src/frontend/person-line.js`) | development 5.21.0 (30 Nov; names shown, three narrow columns); the two-line layout is not deployed |
+| Sample results (recorded) | Buttons that show a recorded result of a real run on the demo cases (U01 Supported, U04 Contradicted, U12 Cannot verify), with a banner above and below: "It is not a verdict on this work item". Display only: it writes nothing, and the work item's own verdict stays above it. "Close the sample" returns to the real state. Made by `scripts/sample-cases.mjs` from `fixtures/judge-live/` | development 5.20.0 (30 Nov, PR 141; panel checked: three buttons, banner above and end line below, close returns, own verdict stays above); production 2.4.0 (30 Nov; the three buttons seen beside a real Supported verdict, which stays shown; no sample opened on production) |
+| Verdict reasons with a person | The lines of acs_recorded, pr_link and human_signoff show the check line without the account id, and under it "Recorded by", "Linked by" or "Signed off by" with the person's name and picture (UI Kit `User`). Display only: the stored verdict line and the verdict comment keep the account id (`src/frontend/person-line.js`) | development 5.21.0 (30 Nov; names in three narrow columns); the two-row layout on development 5.22.0 (30 Nov, PR 147; checked in the panel); not on production 2.4.0 |
 | Discovery finding | Show a stored finding by its id (investigator, or a person who can browse a linked work item) | 5.14.0 |
 | Drafts waiting for you | The viewer's stored ticket drafts that state an amount of money, a number in a money context, a currency or a money label, beside the request; Create and Reject | 5.15.0 (the money rules: 2.2.0 and 5.18.0) |
 
