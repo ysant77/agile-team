@@ -14,7 +14,7 @@ export function DraftSection({ drafts, onCreate, onReject, error, ui }) {
   if (list.length === 0 && !error) return null;
   return h(Stack, { space: 'space.100' },
     h(Heading, { as: 'h3' }, 'Drafts waiting for you'),
-    h(Text, null, 'The agent drafted these work items. A draft with an amount of money, a currency or a money label is created only when you press Create here. Check each value against the request.'),
+    h(Text, null, 'The agent drafted these work items. A draft with an amount of money, a number in a money context, a currency or a money label is created only when you press Create here. Check each value against the request.'),
     error ? h(SectionMessage, { key: 'error', appearance: 'error' }, h(Text, null, error)) : null,
     ...list.map((d) => h(Box, { key: d.draftId },
       h(Text, { key: 'title' }, `${d.draft.projectKey} ${d.draft.issueType}: ${d.draft.summary}`),
