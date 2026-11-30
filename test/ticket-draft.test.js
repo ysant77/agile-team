@@ -53,6 +53,28 @@ test('a draft with an amount of money or a money label waits', () => {
   assert.deepEqual(needsConfirmation({ ...plain, summary: 'Show 20 customers', labels: ['money_semantics'] }), ['the label money_semantics']);
 });
 
+// Owner request of 30 Nov: a number in a money context waits too, with no currency. The rule is a
+// word list and a number shape (src/ticket-draft.js, MONEY_WORDS), not a parser.
+test('a number of two or more digits in a sentence with a money word waits', () => {
+  for (const text of ['Refuse a transfer above 10000', 'The fee is 2.50', 'A payment of 1,250 is refused', 'Refunds above 500 need a second check',
+    'The overdraft limit is 2000', 'Deposits of 10.000 are reported', 'A withdrawal above 300 per day is refused', 'Charge 15 percent interest',
+    'The price is 99.', 'Invoices over 1,000,000 go to finance']) {
+    assert.ok(needsConfirmation({ ...plain, description: text }).includes('a number in a money context'), text);
+  }
+  assert.ok(needsConfirmation({ ...plain, acceptanceCriteria: [{ acId: 'AC1', text: 'a transfer above 10000 gives 422' }] }).includes('a number in a money context'));
+});
+
+test('a number with no money word in its sentence, a date, a time, a version, a key or a PR number does not wait', () => {
+  for (const text of ['Retry 3 times, then wait 30 s', 'Answer within 30 seconds', 'Show page 2 of 10', 'An unknown account gives HTTP 404',
+    'From 2026-12-01 the list has 20 rows', 'Run the transfer job at 02:15 each day', 'Upgrade the payment client to version 2.4.1',
+    'The refund screen of BANK-14 is fixed', 'The transfer fix is in PR 21', 'The transfer fix is in PR #21', 'A limit of 50 requests per minute',
+    'Show the balance of the last 20 customers', 'The fee page loads. It shows 25 rows']) {
+    assert.ok(!needsConfirmation({ ...plain, description: text }).includes('a number in a money context'), text);
+  }
+  // A money word in one AC line and a number in another line is not a money context.
+  assert.deepEqual(needsConfirmation({ ...plain, acceptanceCriteria: [{ acId: 'AC1', text: 'the transfer form has a note' }, { acId: 'AC2', text: 'the list has 50 rows' }] }), []);
+});
+
 test('a stored draft creates nothing and writes a ticket.drafted event with its hash', async () => {
   const d = deps();
   const r = await storeDraft({ by: 'pm-1', draft: withNumber, request: 'refuse transfers above 10000 EUR' }, d);
