@@ -1,28 +1,54 @@
 # Agile team verifier for Jira
 
-A Forge app for Jira in which AI agents do agile work, and code decides whether the work is done.
+**The problem.** A person or an AI agent writes "done" on a Jira work item. The reviewer then sees a
+merged pull request and green CI, and accepts it. But green CI does not show that the change does
+what the acceptance criterion asks: the new test can pass on the old code too, an old test can be
+made weaker or removed, or the report can be for another commit. **The user** is the reviewer or
+team lead who accepts "done", and the product owner who writes the criteria. **Why it matters:**
+when agents write more of the code and also write "done", the reviewer needs a check that does not
+rest on the claimant's words. **What the app does:** code (not a model) checks the claim against
+the pull request, the CI report and the work item, and answers Supported, Contradicted or Cannot
+verify, with the reason. **Result on the newest blind set** (24 cases that a separate writer made,
+run locally): 19 right, all 19 for the right reason; 4 wrong changes passed; 1 correct change was
+blocked by the money rule, which the owner ruled to be the intended answer. "Supported" means that
+the named tests pass for the reasons the panel lists; it is not a claim that the work is correct.
 
-- The **Agile PM** agent turns a request into a ticket whose acceptance criteria a machine can
-  check. It may not invent numbers that are not in the request.
-- A comment such as `claim: fixed` starts the **verifier**. The verifier is code, not a model. It
+**How it differs from Atlassian's own check.** Rovo Dev Code Reviewer uses a model to read the
+pull request against the text of the criteria, and gives advice. This app does not read the text
+of the criteria; code runs fixed checks on the evidence (the named test must fail on the old code
+and pass on the new code, old tests must still hold, a money rule needs a second person), and that
+result is the verdict (`docs/COMPARISON-PLAN.md`).
+
+**What a judge can and cannot test.** The app reads one GitHub repository: the public demo cases
+repository [`ysant77/yms-bank-demo-cases`](https://github.com/ysant77/yms-bank-demo-cases), with
+a read-only token that the app's owner sets. A judge can run the five prepared cases on that
+repository (pull requests 17 to 21) on their own Jira site. A judge cannot point the app at another
+repository: the repository and the token are set by the app's owner for each environment, not by
+the site.
+
+The parts of the app:
+
+- The **verifier** starts on a comment `claim: done` on a work item. It is code, not a model. It
   checks the linked pull request, the CI report and Jira, and returns `supported`,
   `contradicted` or `cannot_verify`, with each check and its reason.
-- When two pull requests compete for one ticket, a fixed rule decides where it can. The **Agile
-  Team Lead** agent may add an opinion, marked "not verified". A person makes the final decision
-  with a `decision:` comment.
-- Every verdict, case, opinion and decision goes into an append-only, hash-chained audit log. A
-  Jira page shows the log check and the team's assignment statistics.
+- The **Agile team verifier** panel on each work item shows the verdict, records the acceptance
+  criteria, links the pull request, and takes the sign-off of a money rule by a second person.
+- Three Rovo agents give help and advice; none of them decides a verdict. The **Agile PM** agent
+  drafts a ticket whose criteria a machine can check (a draft with money waits for the person who
+  asked). The **Agile Code Reviewer** gives review advice that is shown and not counted. The
+  **Agile Team Lead** agent may add an opinion when two pull requests compete for one ticket; a
+  person decides.
+- Every verdict, record, link, sign-off and decision goes into an append-only, hash-chained audit
+  log. A Jira page shows the log check.
 - Read-only tools are also available to other agents through MCP.
 
-The demo bank that the scenarios run against is a separate public repository,
+The demo bank that the cases change is a separate public repository,
 [`ysant77/yms-bank-demo`](https://github.com/ysant77/yms-bank-demo).
 
 ## Judge path
 
-What this entry claims, in one line: code checks a `done` claim against the pull request, the CI
-report and the work item. "Supported" is a claim about the named test, not a claim that the work
-is correct. The submission text is in [`docs/SUBMISSION.md`](docs/SUBMISSION.md), and the
-architecture is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+The submission text is in [`docs/SUBMISSION.md`](docs/SUBMISSION.md), and the architecture is in
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 **1. See the five cases without a site (2 minutes).** You need Node.js 24.
 
@@ -43,19 +69,38 @@ site, no account and no network.
 | U12 | Cannot verify, then Supported | A money rule needs a sign-off by a person other than the claimant |
 | T08 | Supported, with advice | A weak test passes the code checks; the reviewer's advice names the gap and is not counted |
 
-On 22 Nov the five cases also ran on a real Jira site with the deployed app; the results are in
-[`docs/claims.md`](docs/claims.md) ("Live run on a Jira site").
+The case names (U01, T08, ...) are the names of the cases in the benchmark files.
 
-The demo pull requests of the five cases are in
-[`ysant77/yms-bank-demo-cases`](https://github.com/ysant77/yms-bank-demo-cases) (PRs 1, 2, 3, 6
-and 4). The full route with the reasons is in [`docs/JUDGE-PATH.md`](docs/JUDGE-PATH.md).
+**2. The first verdict on your own Jira site (about 10 minutes).**
 
-**2. Install on your Jira site.** Open the install link in the Devpost entry, pick your site and
-approve the scopes. The app reads the public demo repository with a read-only GitHub token that
-the app owner sets; the judge does not need one. Without a token GitHub allows 60 calls an hour
-for each outgoing address, shared with other apps, which is about five claims. Open a
-work item, then the **Agile team verifier** panel. The steps to run a case on your own site are
-in [`docs/JUDGE-PATH.md`](docs/JUDGE-PATH.md) ("Demo site").
+You need **two accounts** on the site. The app counts an AC record and a pull request link only
+when a person other than the claimant made them. With one account, every claim is Cannot verify.
+
+1. **Install.** Open the install link in the Devpost entry, pick your site and approve the
+   scopes.
+2. **Add the second user.** As a site admin, invite a second person (Jira settings, then User
+   management, then Invite users) and give them access to Jira. Below, **account A** is you and
+   **account B** is the second person.
+3. **Make a work item.** In any project, make a work item of the type Bug.
+4. **Open the panel (account A).** Open the work item. Open the **Agile team verifier** panel (in
+   the work item view, under the apps of the work item). On the first open the app can ask you to
+   allow access; allow it.
+5. **Record the ACs (account A).** Under "Edit the acceptance criteria", paste this line as it is,
+   then press **Save and record**:
+
+   ```text
+   AC1 | for the id 9223372036854775808, (1) GET /api/accounts/{id} gives 404; (2) GET /api/accounts/{id}/statement gives 404; (3) POST /api/transfers with that value as from_account_id gives 404 and moves no money. | test_passes(test_a_huge_account_id_is_404)
+   ```
+
+6. **Link the pull request (account A).** Under "Linked pull request", type `17`, a reason of 5
+   characters or more (for example `judge case U01`), and press **Link PR**.
+7. **Claim (account B).** As account B, add the comment `claim: done` on the work item.
+8. **Verdict.** In about 15 s the app adds a verdict comment, and the panel shows **Supported**.
+
+The other four cases use the same steps with their own AC line and pull request (18 to 21):
+[`docs/JUDGE-PATH.md`](docs/JUDGE-PATH.md), "A judge on a fresh site". The app reads GitHub with
+the owner's token; the judge needs no token. If GitHub refuses the reads (a rate limit), the panel
+says "Not checked" and when to claim again; no verdict is recorded.
 
 **3. The figures.** "What we measured" in [`docs/SUBMISSION.md`](docs/SUBMISSION.md) gives the
 blind-set results with the misses. The detail is in [`docs/claims.md`](docs/claims.md)
