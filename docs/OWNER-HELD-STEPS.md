@@ -61,6 +61,12 @@ JT-2 loads on 2.2.0, shows Contradicted, and "Human decision" is directly under 
 claim was made on 2.2.0**, and the money-context draft rule is not yet exercised live. From this
 deploy, the verdict logic and the ticket-draft rule are frozen.
 
+**Owner decision (30 Nov 2026): no Best Agents claim.** The owner dropped the claim of the Best
+Agents bonus category. The entry is in Apps for Software Teams only. The documents keep the true
+statement: the agents did not meet their bars (the reviewer as a gate caught 0 of 4 unsafe cases;
+the discovery agent is not met as a defect finder), code gives the verdict, and the model gives
+advice only.
+
 **Development and production (30 Nov 2026, latest).** Development was deployed: 5.19.0 from `main`
 30b4747; the bundle built. On the U12 work item of the development site the panel renders: the
 setup shows as steps 1 to 3 with the help line, "linked by" and "Signed off by" show the person's

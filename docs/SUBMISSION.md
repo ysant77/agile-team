@@ -25,14 +25,9 @@ is the verdict.
 
 **Category:** Apps for Software Teams.
 
-**Bonus category: owner decision (not decided in this file).** Best Agents asks for agents. What
-the pack supports: three `rovo:agent` modules with 13 reusable `rovo:action` and 3 `rovo:skill`
-modules (`manifest.yml`); the PM agent's ticket drafts with money wait for the person who asked
-(built, not yet tried live); the Code Reviewer's advice was shown beside a verdict on a live site
-once (n = 1). What it cannot support: the reviewer as a gate caught 0 of 4 unsafe cases (not met),
-the discovery agent is not met as a defect finder, and by design no agent decides a verdict. A claim
-for the bonus therefore rests on reusable agent modules and shown advice, not on a measured agent
-result.
+**Bonus category: none** (owner decision, 30 Nov 2026). The agents did not meet their bars: the
+reviewer as a gate caught 0 of 4 unsafe cases, and the discovery agent is not met as a defect
+finder. Code gives the verdict; the model gives advice only, which is shown and not counted.
 
 ## What it does
 

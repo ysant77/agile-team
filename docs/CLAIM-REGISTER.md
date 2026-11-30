@@ -50,3 +50,5 @@ Status words:
 - Any claim about code repair: the repair harness is development work (0 of 6 repaired, 0 of 3
   defects invented on the control, `bakeoff/repair/RESULTS-DEV-1.md`). It is not in the product.
 - A figure without its denominator (24 made; buildable or undisputed; scored).
+- Any claim for the Best Agents bonus category, or that the agents are a measured result (owner
+  decision, 30 Nov 2026: the claim is dropped; rows 9 and 10 say the agents did not meet their bars).
