@@ -1,5 +1,5 @@
 // Narrow ticket confirmation (owner decision 24 Nov; docs/DESIGN-TICKET-CONFIRMATION.md, middle
-// way): a draft with a number, a currency or a money label is stored, not created. The person who
+// way; narrowed to money on 30 Nov): a draft with an amount of money, a currency or a money label is stored, not created. The person who
 // drafted it creates it from the panel; the resolver checks the person, the time limit and the
 // stored hash. Other drafts are created at once, as before.
 
@@ -24,7 +24,7 @@ function deps(now = 1_000_000) {
 const plain = { projectKey: 'BANK', summary: 'Show the customer name on the statement', description: 'The statement header shows the name.', issueType: 'Story', storyPoints: 3, acceptanceCriteria: [{ acId: 'AC1', text: 'the header has the customer name' }] };
 const withNumber = { ...plain, summary: 'Refuse a transfer above 10000 EUR', acceptanceCriteria: [{ acId: 'AC1', text: 'an amount above 10000 gives 422' }] };
 
-test('only a draft with a number, a currency or a money label needs confirmation', () => {
+test('only a draft with an amount of money, a currency or a money label needs confirmation', () => {
   assert.deepEqual(needsConfirmation(plain), []);
   assert.ok(needsConfirmation(withNumber).length > 0);
   assert.ok(needsConfirmation({ ...plain, description: 'Fees are charged in EUR.' }).includes('a currency'));

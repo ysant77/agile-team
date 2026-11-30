@@ -56,7 +56,7 @@ Three checks for the owner, after the production deploy and the install link
    line also has `"retried"`: for each of the first five retries, its kind, status and path. Write
    them in the run notes; they show the cause of the retries of 24 Nov, which was not found
    locally.
-3. **Drafts waiting for you.** Ask the PM agent for a ticket with a number. Expected: no work item
+3. **Drafts waiting for you.** Ask the PM agent for a ticket with an amount of money (for example "refuse a transfer above 10000 EUR"). Expected: no work item
    yet; the panel shows the draft beside the request; **Create** makes it once; a second **Create**
    says it was already created.
 

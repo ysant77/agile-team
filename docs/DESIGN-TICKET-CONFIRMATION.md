@@ -70,9 +70,9 @@ person can compare them.
 ## What is built (24 Nov 2026, owner decision: the middle way)
 
 - `src/ticket-draft.js`. A draft needs a person's confirmation when its summary, description or
-  AC lines have a digit, a currency code (EUR, USD, JPY, ...) or a currency symbol, or when it
-  carries the label `money_semantics`. The story points and the finding note that the app adds are
-  not read for this.
+  AC lines have a digit (narrowed to an amount of money on 30 Nov, see below), a currency code
+  (EUR, USD, JPY, ...) or a currency symbol, or when it carries the label `money_semantics`. The
+  story points and the finding note that the app adds are not read for this.
 - `create-ticket` (`src/index.js`): such a draft is stored as `ticket-draft:<id>` with the caller
   (`currentAccountId`), its hash, the request text, a 30-minute limit and the state `pending`, with
   the audit event `ticket.drafted`. Nothing is created; the result says `pending: true` and tells
@@ -91,4 +91,18 @@ person can compare them.
   work item"; the result of a stored draft says that it is not created yet, and the agent passes
   that on. Changing the description is a manifest change.
 - Tests: `test/ticket-draft.test.js`, `test/ticket-draft-flow.test.js`, `test/panel-drafts.test.js`.
+
+## Narrowed to money (30 Nov 2026, owner decision)
+
+- A digit alone no longer holds a draft. A plain number (a count, a date, a time, a version) is
+  created at once, as any other draft. The grounding check still refuses a number that is not in
+  the request.
+- A draft waits when its summary, description or AC lines have an amount of money (a number
+  directly before or after a currency code or symbol, with at most one space: `10000 EUR`,
+  `EUR 2.50`, `€5`, `5 €`, `$1,234.50`), a currency code or symbol, or when it carries the label
+  `money_semantics`. The reason that the panel shows is "an amount of money" in place of
+  "a number".
+- Limit: a money value with no currency and no money label (for example "a transfer above
+  10000") does not wait. The grounding check still asks that the number is in the request.
+- No manifest change.
 

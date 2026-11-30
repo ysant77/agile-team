@@ -38,7 +38,7 @@ an open PR, and are not on the site yet.
 
 | Agent | What a person does with it | Writes |
 |---|---|---|
-| PM agent | Lints a requirement and drafts a checkable ticket (`create-ticket`); investigates a symptom (discovery actions) and records an unconfirmed finding | a work item, or (next deploy) a stored draft for a draft with a number or money; a finding |
+| PM agent | Lints a requirement and drafts a checkable ticket (`create-ticket`); investigates a symptom (discovery actions) and records an unconfirmed finding | a work item, or (next deploy) a stored draft for a draft with an amount of money, a currency or a money label; a finding |
 | Lead agent | Opens an arbitration case and records an opinion; reads verdicts | case and opinion records |
 | Reviewer agent | Reads a PR diff and records a review, shown as advice | a review record |
 

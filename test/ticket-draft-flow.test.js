@@ -1,5 +1,5 @@
 // The narrow ticket confirmation end to end, with the Forge modules mocked: createTicket stores a
-// draft with a number and posts nothing; Create of the stored draft posts exactly its fields, once,
+// draft with an amount of money and posts nothing; Create of the stored draft posts exactly its fields, once,
 // and the ticket.created event names the draft hash. A draft with no number is created at once.
 
 import assert from 'node:assert/strict';
@@ -39,7 +39,7 @@ const numeric = { request: 'Refuse a transfer above 10000 EUR', projectKey: 'BAN
   description: 'A transfer above the limit is refused.', storyPoints: 3, issueType: 'Story', acceptanceCriteria: 'an amount above 10000 EUR gives 422' };
 const deps = { store: kvs, appendAudit, now: () => Date.now(), create: (draft, by) => createFromDraft(by, draft, undefined, { draftHash: sha256(canonical(draft)) }) };
 
-test('a draft with a number is stored, not created; Create posts exactly the stored draft once', async (t) => {
+test('a draft with an amount of money is stored, not created; Create posts exactly the stored draft once', async (t) => {
   const store = mockKvs(t);
   const posts = mockUser(t);
   const r = await createTicket(numeric);
