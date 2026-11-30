@@ -1,8 +1,10 @@
 # Demo video: shot list (30 Nov 2026, second version)
 
-One person records this in one sitting. The cut is **under 3 minutes**. The limit is **not
-confirmed**: the rules page was not read for this file. If the rules page gives another limit, use
-that limit and cut the optional shot first.
+One person records this in one sitting. The cut is **less than 5 minutes** (official rules, read
+by the owner on 30 Nov 2026). The video shows the project functioning, and it is **public on
+YouTube**. It has no third-party trademarks and no copyrighted music without permission. The shot
+list below is 2:55; the time that is left is for the optional shot, or for shots that the owner
+adds (`docs/OPTIONAL-ITEMS-2026-11-30.md`, "Extra shots").
 
 Each sentence of the voice is a row of `docs/CLAIM-REGISTER.md` (the column "Row"). A sentence that
 is not in the register is not said. Do not say "proves the work is correct".
@@ -69,6 +71,8 @@ each frame of the cut:
   account id; then cover it in the edit.
 - No frame shows an email address, a token, a site name that is not the demo site, or a browser
   profile name.
+- No third-party trademark (other than the Jira and GitHub screens that the app runs on) and no
+  music unless it is free to use or we have permission.
 
 ## Shot list
 
@@ -89,7 +93,7 @@ to the verdict; do not record the wait.
 | 10 | 2:12-2:42 | scripted, then live | The figures card (`docs/video/figures-card.md`), then the U01 panel at "Never checked by the code checks". | The card text; then the five lines of "Never checked by the code checks", for example "The text of the acceptance criteria: only the named tests and the mechanical checks are run." | "On blind set 9, 19 of 24 cases were right, all with the reason; 4 wrong changes were Supported and 1 correct change was blocked by the money rule. Weak tests and harmful changes that no test exercises still pass." | 22, 7, 8 |
 | 11 | 2:42-2:55 | scripted | The end card (`docs/video/end-card.md`) | The card text | "Code gives the verdict with its reason; a person decides." | 1 |
 
-Optional, only if the limit allows it (about 20 s, after shot 9): **T08** (pull request 21),
+Optional (about 20 s, after shot 9; the 5-minute limit allows it): **T08** (pull request 21),
 Supported, then "Advice from a model, not counted". It needs a review of pull request 21 by the
 Agile Code Reviewer before the claim; without a review the advice section is absent. Voice: "The
 model's advice is shown and never counted." (row 1).
@@ -97,5 +101,7 @@ model's advice is shown and never counted." (row 1).
 ## After the recording
 
 - Write the version of the site, the work item keys, and each verdict in the run notes.
+- Check the length (less than 5 minutes), upload to YouTube as public, and put the link in
+  `docs/SUBMISSION.md`, "Links".
 - Write any text that was different from this file, with the shot number.
 - Do the frame check above on the cut.
