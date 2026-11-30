@@ -127,7 +127,7 @@ verdict.
 **Discovery (a model looks for a defect): not met** in two rounds. We present it as a grounded,
 unconfirmed lead that a person classifies, not as a defect finder.
 
-**On a real Jira site.** Production runs version 2.2.0 (30 Nov). On fresh sites, two production
+**On a real Jira site.** Production runs version 2.3.0 (30 Nov). On fresh sites, two production
 claims gave the expected verdicts (Supported on 24 Nov, Contradicted on 30 Nov); this is two
 claims, not a measurement of accuracy. The dated log is in Appendix B.
 
@@ -206,6 +206,12 @@ removed-test reason on one set 9 case (Z03); on the same evidence the set 8 app 
 Supported on Z08 and a false block on Z03.
 
 ## Appendix B: live claims and production log
+
+**Production 2.3.0 (30 Nov):** deployed from `main` 30b4747, with no change of `manifest.yml`. It
+adds the first-contact panel: the setup steps first and numbered, each action message under its
+button, and names in place of account ids. Development 5.19.0 runs the same commit, and its panel
+was checked on one work item. The production panel was not opened after this deploy, and no claim
+was made on 2.3.0.
 
 **Production 2.2.0 (30 Nov):** deployed from `main` 2d4fbfd, with no change of `manifest.yml`. It
 adds the panel design changes and the money-context rule for ticket drafts (a money word and a

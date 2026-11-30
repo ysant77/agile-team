@@ -1,7 +1,7 @@
 # The first claim on a judge branch (owner steps, 23 Nov 2026; updated 24 Nov)
 
-**State on 30 Nov 2026.** Development runs 5.18.0 (`main` 9ee9eb1) and production runs 2.2.0
-(`main` 2d4fbfd). The version numbers below are those of the dates that they name.
+**State on 30 Nov 2026.** Development runs 5.19.0 and production runs 2.3.0 (both `main`
+30b4747). The version numbers below are those of the dates that they name.
 
 These are the steps the owner does in Jira for the first claim through the fresh-site path
 (`docs/JUDGE-PATH.md`, "A judge on a fresh site"). The app work for this path is on `main`, and
