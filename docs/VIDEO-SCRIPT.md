@@ -15,12 +15,11 @@ requests, recorded on 24 Nov (`fixtures/judge-live/`), replayed through the pane
 the verdicts). Commit hashes, coverage figures, check names and test names on the screen are the
 same as in the replay. Times, audit sequence numbers and people are different on the site.
 
-**Version.** The texts are those of `main` after the first-contact panel change
-(`feat/panel-first-contact`; `docs/UI-LIST.md`, "First-contact changes"). Record on a version that
-has it, and write the version in the run notes. On production 2.2.0, which does not have it, two
-texts differ: the Cannot verify advice reads "Supply the missing evidence (see "Not checked"), or a
-person signs off with a reason where the ticket allows it.", and "Signed off by" shows the account
-id as text.
+**Version.** The texts are those of the first-contact panel (`docs/UI-LIST.md`, "First-contact
+changes"), which is on development 5.19.0 and on production 2.3.0 (`main` 30b4747, 30 Nov). Record
+on one of these versions, or a later one, and write the version in the run notes. At the panel
+width the name after "linked by" and after "Signed off by" is on its own line, with its avatar;
+that is the expected layout.
 
 If a text on the screen is different from the text in this file, stop the recording and write the
 difference in the run notes. Do not record over a different result.
@@ -65,8 +64,9 @@ each frame of the cut:
   show the whole comment; show only its first line ("Team lead verifier: claim "done" on ... is
   ...").
 - "linked by" in "2. Linked pull request" and "Signed off by" in the sign-off section show the
-  person's name with the first-contact change. On a version without it they show the account id;
-  then cover it in the edit.
+  person's name and avatar on development 5.19.0 and production 2.3.0. A name is a real person's
+  name: use demo accounts whose names may be shown. On an older version these lines show the
+  account id; then cover it in the edit.
 - No frame shows an email address, a token, a site name that is not the demo site, or a browser
   profile name.
 

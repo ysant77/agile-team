@@ -1,7 +1,7 @@
 # UI list (24 Nov 2026; versions updated 30 Nov)
 
-Every screen that a person sees and where it is. Every section below is on development 5.18.0
-(`main` 9ee9eb1) and on production 2.2.0 (`main` 2d4fbfd), deployed on 30 Nov. The column
+Every screen that a person sees and where it is. Every section below is on development 5.19.0 and
+on production 2.3.0 (both `main` 30b4747), deployed on 30 Nov. The column
 "Version" gives the first development version that showed the section.
 
 ## Jira issue panel (`aat-issue-panel`, `src/frontend/panel.jsx`)
@@ -32,7 +32,7 @@ Presentation only: no verdict, check, scorer or manifest change. Tests: `test/pa
 | A claim that was not checked | one warning line above the verdict; the older verdict below looks like the answer to the last claim | a warning section with the heading "Not checked", the line, and "The verdict below is from an earlier claim." when an older verdict exists |
 | Drafts waiting for you | an error of Create or Reject is hidden when no draft is left | the section and its error stay visible; with no draft and no error the section is not shown |
 
-## First-contact changes (review of 30 Nov; on `main` after this PR, not on a site until a deploy)
+## First-contact changes (review of 30 Nov; on development since 5.19.0 and on production since 2.3.0, `main` 30b4747)
 
 Presentation only: no verdict, check, stored verdict line, scorer or manifest change. Tests:
 `test/panel-first-contact.test.js`. Code: `src/frontend/setup-section.js`.
