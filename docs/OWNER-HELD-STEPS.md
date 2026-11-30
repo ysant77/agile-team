@@ -34,6 +34,14 @@ or PR 118 (a later test of another module is not read as removed). PR 108 is doc
 production deploy by the owner is needed to bring PR 117 and PR 118; the manifest has not changed
 since 520811a, so no prompt is expected, and if one comes, stop and decide.
 
+**Production version (dated line, 30 Nov 2026).** On the owner's word, the lead deployed
+production on 30 Nov: version **2.1.0**, built from `main` 02d411f. `manifest.yml` did not change, and
+the deploy returned 0. So production now holds PR 117 (the high-stake mark kept with the AC record),
+PR 118 (a removed test is read only in the modules of the PR) and PR 126 (a ticket draft waits only
+for an amount of money, a currency or a money label), in addition to the PRs before them. **Not yet
+verified by a live claim** on production. The line of 24 Nov below is kept as the record of the
+earlier version.
+
 **Production (24 Nov, done by the owner).** Production was deployed on 24 Nov (12:45 UTC) by the owner, and distribution is set to sharing. A fresh-site install from the install link and one U01 claim gave **Supported** (live, n = 1): a work item on a new site, 11 checks verified. The production log has the verdict line with `"authenticated":true` and a rate limit of the 5,000 class (written by the queue consumer, about 9 s after the trigger's "claim queued" line). The install link is given in the submission form, not in this repository. Of the list below, the production deploy
 (step 1), the install link (step 2), the fresh-site U01 claim (step 3) and the log read (step 4;
 `retries` was 0) are done. Not confirmed here: the discovery variables of production. Open: step 5
@@ -48,6 +56,7 @@ ticket draft with a number or money waits for the person who asked). 5.17.0 adds
 for a claim that was not checked (a GitHub rate limit, PR 106), the high-stake mark kept with the
 AC record (PR 117) and the removed-test reason that reads only the modules of the PR (PR 118).
 PR 106 is also on production (if production is e1bcb72); PR 117 and PR 118 are on development only.
+(30 Nov: superseded. Production 2.1.0 from 02d411f holds PR 106, PR 117, PR 118 and PR 126.)
 
 On return, in this order (each step needs the owner's word; details in the sections below and in
 `docs/FIRST-JUDGE-CLAIM.md`):
