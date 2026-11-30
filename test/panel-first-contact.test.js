@@ -45,8 +45,8 @@ test('the setup steps are numbered 1 to 3', () => {
 });
 
 test('with no verdict the setup comes first; approval, old-test approval and discovery come last', () => {
-  assert.deepEqual(panelSections(false), ['notChecked', 'setup', 'signoff', 'verdicts', 'drafts', 'reviews', 'approval', 'oldTest', 'finding']);
-  assert.deepEqual(panelSections(true), ['notChecked', 'verdict', 'setup', 'signoff', 'verdicts', 'drafts', 'reviews', 'approval', 'oldTest', 'finding']);
+  assert.deepEqual(panelSections(false), ['notChecked', 'setup', 'sample', 'signoff', 'verdicts', 'drafts', 'reviews', 'approval', 'oldTest', 'finding']);
+  assert.deepEqual(panelSections(true), ['notChecked', 'verdict', 'setup', 'sample', 'signoff', 'verdicts', 'drafts', 'reviews', 'approval', 'oldTest', 'finding']);
 });
 
 test('one help line tells "Save and record" from "Record these ACs" and "Approve requirement"', () => {

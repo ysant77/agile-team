@@ -75,6 +75,9 @@ The case names (U01, T08, ...) are the names of the cases in the benchmark files
 
 You need **two accounts** on the site. The app counts an AC record and a pull request link only
 when a person other than the claimant made them. With one account, every claim is Cannot verify.
+With one account you can still see the three answers: under "Sample results (recorded)" in the
+panel, a button shows a recorded result of a real run on the demo cases. A sample is not a verdict
+on your work item, and it writes nothing.
 
 1. **Install.** Open the install link in the Devpost entry, pick your site and approve the
    scopes.
