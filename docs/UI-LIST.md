@@ -32,6 +32,21 @@ Presentation only: no verdict, check, scorer or manifest change. Tests: `test/pa
 | A claim that was not checked | one warning line above the verdict; the older verdict below looks like the answer to the last claim | a warning section with the heading "Not checked", the line, and "The verdict below is from an earlier claim." when an older verdict exists |
 | Drafts waiting for you | an error of Create or Reject is hidden when no draft is left | the section and its error stay visible; with no draft and no error the section is not shown |
 
+## First-contact changes (review of 30 Nov; on `main` after this PR, not on a site until a deploy)
+
+Presentation only: no verdict, check, stored verdict line, scorer or manifest change. Tests:
+`test/panel-first-contact.test.js`. Code: `src/frontend/setup-section.js`.
+
+| Item | Before | After |
+|---|---|---|
+| Order with no verdict | the empty verdict, then the ACs, the PR link, the approval, the old-test approval, the reviews, the verdicts, the drafts, the discovery finding | the setup steps first, numbered "1. Edit the acceptance criteria", "2. Linked pull request", "3. Claim"; then sign-off, verdicts, drafts, reviews; approval, old-test approval and discovery last. With a verdict, the verdict comes first and the same order follows |
+| First hint | "No claims yet. Comment "claim: fixed" or "claim: done" to verify." | "No claims yet. Comment "claim: done" to verify." (and no `claim: fixed` in the empty verdict text) |
+| Action messages | one message box in the middle of the panel for every button | each message under the button that made it |
+| "linked by", "Signed off by" | the account id as text | the person's name and picture (UI Kit `User` component; it takes the account id; no new scope, the app already has `read:jira-user`); the stored records keep the account id |
+| Help line | none for the three record buttons | one line under step 1 that tells "Save and record" from "Record these ACs" and "Approve requirement" |
+| AC box | empty | an example line as the placeholder |
+| Cannot verify advice | "Supply the missing evidence (see "Not checked"), or a person signs off ..." | names "What was not checked" and "Sign-off of the merged change" |
+
 ## Monitor page (`aat-monitor`, `src/frontend/monitor.jsx`)
 
 | Section | What it shows | Version |
