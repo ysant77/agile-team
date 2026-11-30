@@ -7,6 +7,7 @@ import { NotCheckedSection, VerdictSection } from './verdict-section.js';
 import { SignOffSection } from './sign-off-section.js';
 import { FindingSection } from './finding-section.js';
 import { DraftSection } from './draft-section.js';
+import { SampleSection } from './sample-section.js';
 import { ActionMessage, NO_CLAIMS_TEXT, SetupSection, panelSections } from './setup-section.js';
 import { acEditorText } from '../ticket-spec.js';
 
@@ -27,6 +28,10 @@ function App() {
   const [findingRef, setFindingRef] = useState('');
   const [finding, setFinding] = useState(null);
   const [findingError, setFindingError] = useState(null);
+
+  // The recorded sample that is open, or null (src/frontend/sample-section.js). Display only:
+  // opening or closing a sample sets this state and nothing else; it calls no resolver.
+  const [sampleId, setSampleId] = useState(null);
 
   const [drafts, setDrafts] = useState([]);
   const [draftError, setDraftError] = useState(null);
@@ -121,6 +126,8 @@ function App() {
     setup: <SetupSection key="setup" acs={acs} acText={acText} onAcText={setAcText} onSave={saveAcs} prLink={data.prLink}
       prRef={prRef} prReason={prReason} onPrRef={setPrRef} onPrReason={setPrReason} onLink={linkPr} message={message}
       ui={{ Button, DynamicTable, Heading, Inline, SectionMessage, Stack, Text, TextArea, Textfield, User }} />,
+    sample: <SampleSection key="sample" sampleId={sampleId} onShow={setSampleId} onClose={() => setSampleId(null)}
+      ui={{ Button, Heading, Inline, Lozenge, SectionMessage, Stack, Text }} />,
     signoff: (
       <Stack key="signoff" space="space.100">
         <SignOffSection panel={data.signoff} reason={signReason} onReason={setSignReason} onSignOff={signOff} error={signError}
