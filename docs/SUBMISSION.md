@@ -219,13 +219,36 @@ Supported on Z08 and a false block on Z03.
 
 ## Appendix B: live claims and production log
 
+**New free site, production 2.4.0 (1 Dec):** on a new free site that never had the development
+build, with two accounts (account A records the criterion and links the PR; account B claims) and
+the work type Bug added by the administrator, four claims gave the expected verdicts:
+- U01 (PR 17): Supported about 11 s after the claim, "Checks: 11 verified, 0 contradicted,
+  0 unknown", with the line "reproduced: 1 test(s) fail on base by an assertion and pass on head;
+  full suite passed". A Task work item of the same case had 10 checks and no line "reproduced"; it
+  is not counted.
+- U04 (PR 18): Contradicted about 8 s after the claim, "Why:
+  test_transfer_accepts_a_typed_account_number passes on base, so it does not reproduce the
+  problem", "Checks: 9 verified, 1 contradicted, 1 unknown".
+- U12 (PR 20, label `money_semantics`): Cannot verify about 7 s after the claim (no sign-off of
+  the merged change). Account A signed off; account B claimed again, and U12 was Supported about
+  10 s later ("Why: all checks passed"; the check `human_signoff` passed, with a new audit event).
+- Still open: a sign-off attempt by the claimant, which the app must refuse.
+- Sample button: on a work item with a real Contradicted verdict, "Show sample: Supported (case
+  U01)" showed the warning that the sample is not a verdict on the work item and wrote nothing;
+  after "Close the sample" the real verdict was unchanged and the warning was gone.
+- In "2. Linked pull request" the panel shows the name of the person who linked the PR, with an
+  avatar; the check line "pr_link: PR #N linked by ..." still shows the account id.
+
+With the three earlier production claims, seven production claims gave the expected verdict
+(7 of 7). The site showed Rovo, so "works on a site without Rovo" is still not proven.
+
 **Production 2.4.0 (30 Nov):** deployed from `main` 1614a2f on the owner's word, with no change of
 `manifest.yml`. It adds the sample button ("Sample results (recorded)"). On a production work item
 with a real Supported verdict, the three "Show sample" buttons are shown and the real verdict is
-still shown; no sample was opened on production. The owner also installed the app on a new free
+still shown; no sample was opened on production on 30 Nov (see 1 Dec above). The owner also installed the app on a new free
 site from the install link; the install screen showed no message about Rovo or a paid plan. The free site showed Rovo (reported on 1 Dec), so it is not a site
 without Rovo, and "works on a site without Rovo" is not proven. No claim was
-made on that site.
+made on that site on 30 Nov (see 1 Dec above).
 
 **Production 2.3.0 (30 Nov):** deployed from `main` 30b4747, with no change of `manifest.yml`. It
 adds the first-contact panel: the setup steps first and numbered, each action message under its

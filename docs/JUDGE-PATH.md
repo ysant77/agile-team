@@ -23,8 +23,10 @@ test_transfer_accepts_a_typed_account_number passes on base, so it does not repr
 problem"; "Checks: 9 verified, 1 contradicted, 1 unknown"). U12 (PR 20, label `money_semantics`)
 was Cannot verify about 7 s after the claim ("Why: money_semantics: a person's sign-off of the
 merged change is required, and none is recorded"); account A then signed off, and the panel showed
-the sign-off with its audit sequence and "Comment the claim again to verify." Still open on that
-site: the claimant's refused sign-off and the second U12 claim (expected Supported).
+the sign-off with its audit sequence and "Comment the claim again to verify." Account B then
+claimed again, and U12 was Supported about 10 s later ("Why: all checks passed"; the check line
+"human_signoff: money_semantics: signed off by ..." passed, with a new audit event). Still open on
+that site: a sign-off attempt by the claimant, which the app must refuse.
 On a work item of that site with a real Contradicted verdict, "Show sample: Supported (case U01)"
 showed the warning that the sample is not a verdict on the work item and that showing it wrote
 nothing; after "Close the sample" the real verdict was unchanged and the warning was gone.
