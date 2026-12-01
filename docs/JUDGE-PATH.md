@@ -17,7 +17,19 @@ accounts), the administrator added the work type Bug. A Bug work item for U01 (c
 and PR 17 linked by account A, claim by account B) was Supported about 11 s after the claim, with
 "Checks: 11 verified, 0 contradicted, 0 unknown" and the line "reproduced: 1 test(s) fail on base
 by an assertion and pass on head; full suite passed". A Task work item for the same case on that
-site had 10 checks and no line "reproduced".
+site had 10 checks and no line "reproduced". On the same site, with type Bug and the same two
+accounts: U04 (PR 18) was Contradicted about 8 s after the claim ("Why:
+test_transfer_accepts_a_typed_account_number passes on base, so it does not reproduce the
+problem"; "Checks: 9 verified, 1 contradicted, 1 unknown"). U12 (PR 20, label `money_semantics`)
+was Cannot verify about 7 s after the claim ("Why: money_semantics: a person's sign-off of the
+merged change is required, and none is recorded"); account A then signed off, and the panel showed
+the sign-off with its audit sequence and "Comment the claim again to verify." Still open on that
+site: the claimant's refused sign-off and the second U12 claim (expected Supported).
+On a work item of that site with a real Contradicted verdict, "Show sample: Supported (case U01)"
+showed the warning that the sample is not a verdict on the work item and that showing it wrote
+nothing; after "Close the sample" the real verdict was unchanged and the warning was gone.
+In "2. Linked pull request" the panel shows the name of the person who linked the PR, with an
+avatar; the check line "pr_link: PR #N linked by ..." still shows the account id.
 
 **What the judge needs:** a Jira Cloud site, and two accounts on it. Account A records the ACs
 and links the PRs; account B makes the claims. The app counts an AC record and a PR link only when
