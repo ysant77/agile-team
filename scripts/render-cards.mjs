@@ -84,7 +84,7 @@ h1{font-size:96px;line-height:1.05;margin:0 0 44px;font-weight:800;letter-spacin
 p{font-size:42px;line-height:1.36;margin:0 0 30px;color:#26282c}
 strong{font-weight:700;color:#1d4ed8}
 p.sub{font-size:32px;color:#5b5f66;margin:-24px 0 48px}
-p.note{font-size:30px;color:#5b5f66;margin:0 0 12px;font-style:italic}
+p.note{font-size:34px;color:#3f4349;margin:0 0 12px;font-style:italic}
 p.note em{font-style:italic}
 table{border-collapse:collapse;font-size:34px;margin:0 0 36px;font-variant-numeric:tabular-nums}
 th,td{padding:11px 56px 11px 0;text-align:left;border-bottom:2px solid #d9d6cc}

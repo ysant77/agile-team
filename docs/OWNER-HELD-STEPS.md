@@ -76,7 +76,8 @@ button"), the lead deployed production **2.4.0** from `main` 1614a2f; `manifest.
 On a production work item with a real Supported verdict, the three "Show sample" buttons are shown
 and the real verdict is still shown. No sample was opened on production. The owner installed the app
 on a new free site from the install link; the install screen showed no message about Rovo or a paid
-plan. No claim was made on that site yet, so "works on a site without Rovo" stays not verified.
+plan. The free site showed Rovo (reported on 1 Dec), so it is not a site
+without Rovo, and "works on a site without Rovo" is not proven. No claim was made on that site yet.
 
 **Bonus prizes (owner decision, 30 Nov 2026).** The owner's words: "if it helps us improve project
 - yes then approved". As read by the lead and told to the owner: the entry selects **Best Agents**
@@ -90,7 +91,7 @@ note stay open:
 | The Agile Code Reviewer reviews pull request 21 before a T08 claim, and the advice shows beside the verdict on production | the lead, as account A, in the lead's browser | open |
 | The Agile PM drafts a ticket with "refuse a transfer above 10000 EUR", and the draft waits under "Drafts waiting for you" | the lead, as account A, in the lead's browser | open |
 | An MCP client connected to the site calls `get-verdicts` for a work item with a verdict | the owner or the lead | open; Best app with Atlassian MCP waits for it |
-| One claim on the new free site (no Rovo message at install) | waits for a second user on that site | open |
+| One claim on the new free site (the site has Rovo; a site without Rovo is a separate check) | waits for a second user on that site | open |
 
 **Production live claim on 2.3.0 (30 Nov 2026).** Case U01, type Bug, pull request 17. A person who
 is not the claimant recorded the criterion and linked the pull request in the 2.3.0 first-contact
