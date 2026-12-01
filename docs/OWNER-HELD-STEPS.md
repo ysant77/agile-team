@@ -2,10 +2,10 @@
 
 **State on 30 Nov 2026.** Every step of the fresh-site route is done: production runs 2.4.0
 (`main` 1614a2f), the install link is in the submission form, and three production claims gave
-the expected verdicts (3 of 3). **Update 1 Dec:** six production claims gave the expected verdicts
-(6 of 6: Supported, Contradicted, Supported, Supported, Contradicted, Cannot verify); 3 of them are
-on a new free site that never had the development build (U01, U04, U12, type Bug); the second U12
-claim there is open (`docs/JUDGE-PATH.md`). The text below is the dated record of the steps; lines such as
+the expected verdicts (3 of 3). **Update 1 Dec:** seven production claims gave the expected verdicts
+(7 of 7: Supported, Contradicted, Supported, Supported, Contradicted, Cannot verify, Supported); 4 of
+them are on a new free site that never had the development build (U01, U04, U12 twice, type Bug);
+a sign-off attempt by the claimant there is still open (`docs/JUDGE-PATH.md`). The text below is the dated record of the steps; lines such as
 "not deployed" are true of their date only.
 
 These steps finish the fresh-site route (`docs/JUDGE-PATH.md`, "A judge on a fresh site"). The
