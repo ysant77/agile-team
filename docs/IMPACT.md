@@ -41,10 +41,12 @@ verdict by the owner's ruling of 30 Nov (a removed money label still asks for a 
 by that ruling, set 9 has 20 right and 0 blocked. Set 9 Z04 (GitHub refused every read, so no
 verdict) is counted right, by the case file; the scoring script counts it wrong (18).
 
-**The wrong changes that the app did not pass.** Each wrong change of sets 6 to 9 had green CI on
-its pull request. Of these 30, the app stopped 18 (Contradicted or Cannot verify) and passed 12:
-set 6, 4 of 6; set 7, 4 of 6; set 8, 5 of 9; set 9, 5 of 9 (`docs/SUBMISSION.md`, "Wrong changes
-with green CI that the app did not pass").
+**Selected green-CI cases that did not get Supported.** Each wrong change of sets 6 to 9 had green
+CI on its pull request. Of these 30, 18 did not get Supported (Contradicted or Cannot verify) and
+12 did:
+set 6, 4 of 6; set 7, 4 of 6; set 8, 5 of 9; set 9, 5 of 9 (`docs/SUBMISSION.md`, "Selected
+cases with green CI that did not get Supported"). The app checks after the merge; it does not block
+a merge, and the sum is a count, not a pooled rate.
 
 **The limit classes of the 12 wrong changes that were Supported:**
 
