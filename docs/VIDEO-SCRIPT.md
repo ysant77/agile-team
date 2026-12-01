@@ -8,7 +8,8 @@ fallback for each is at the end of the table.
 
 **Voice rule.** Each sentence of the voice is a row of `docs/CLAIM-REGISTER.md` (the column
 "Row"). A sentence that is not in the register is not said. Do not say "proves the work is
-correct".
+correct", "stopped", "prevented", "tamper-proof" or "safe" (see "Sentences we do not say"
+in the register).
 
 **How to record.** `docs/video/RECORDING-PLAN.md` gives the work items, who does each click, what
 to cut and the frame check, for one sitting.
@@ -45,7 +46,7 @@ to the verdict; do not record the wait.
 
 | # | Time | Source | Work item and click path | Expected text on the screen | Voice | Row |
 |---|---|---|---|---|---|---|
-| 1 | 0:00-0:20 | scripted | The opening card (`docs/video/cards/opening-card.png`) | The card text | "A person or an AI agent writes done on a work item, and the reviewer sees green CI; on our blind sets 6 to 9, every one of the 30 wrong changes had green CI. This app is for the reviewer who accepts done, and for the product owner who writes the criteria." | 24, 26 |
+| 1 | 0:00-0:20 | scripted | The opening card (`docs/video/cards/opening-card.png`) | The card text | "A person or an AI agent writes done on a work item, and the reviewer sees green CI. In our selected cases, a green CI was not sufficient: 30 selected cases had green CI, and the right answer was not Supported. This app is for the reviewer who accepts done, and for the product owner who writes the criteria." | 30, 26 |
 | 2 | 0:20-0:40 | live | A Jira site that does not have the app: open the installation link, pick the site, approve the scopes; then open a new work item and show the panel **Agile team verifier**. | The consent screen with the app's scopes; then the panel with "1. Edit the acceptance criteria", "2. Linked pull request", "3. Claim". | "The app is deployed to production and installs from its installation link." | 19 |
 | 3 | 0:40-1:05 | live | Work item U01, account A. In the other tab, pull request 17 of the demo cases repository: its title and the test `test_a_huge_account_id_is_404`. Back in the panel: paste the AC line under "1. Edit the acceptance criteria", press **Save and record**; under "2. Linked pull request" type 17 and a reason, press **Link PR**. | "1 AC(s) saved and recorded. Audit seq N."; "PR #17, linked by", the name of account A | "The input is an acceptance criterion with its named test, and the pull request; a person who is not the claimant records the criteria and links the pull request." | 28, 25, 12 |
 | 4 | 1:05-1:15 | live | Work item U01, account B: add the comment `claim: done`. | The comment `claim: done` | "Each claim gets one of three answers: Supported, Contradicted or Cannot verify." | 2 |
@@ -55,11 +56,11 @@ to the verdict; do not record the wait.
 | 8 | 2:30-2:42 | live | U12, account B. "Sign-off of the merged change": type a reason, press **Sign off the merged change**. | "Merged commit b601a06. The person who made the claim cannot sign off." Then: "You made the latest "done" claim on this work item, so you cannot sign it off. Another person must sign off." | "The claimant is refused." | 11 |
 | 9 | 2:42-2:55 | live | U12, account A. Type a reason, press **Sign off the merged change**. | "Signed off by", the name of account A, "for commit b601a06 on <date>. Audit seq <N>." | "A second person signs off the merged commit." | 11 |
 | 10 | 2:55-3:07 | live | U12, account B: `claim: done` again; cut to the panel at "Verdict". Do not show the "human_signoff" line. | Lozenge **Supported**. "Why: all checks passed". | "With the sign-off of the merged commit, the claim is Supported." | 11 |
-| 11 | 3:07-3:27 | live, **conditional** | Work item T08, account B: `claim: done`; cut to the panel at "Verdict", then scroll to the advice. Needs a review of pull request 21 by the Agile Code Reviewer (account A, Rovo chat) **before** the claim, and the check in the recording plan. | Lozenge **Supported**; then "Advice from a model, not counted" with the reviewer's findings. | "Code decides the verdict; the model's advice is shown and never counted. As a gate, a model reviewer caught 0 of 4 unsafe cases, so it is advice only." | 1, 9 |
+| 11 | 3:07-3:27 | live, **conditional** | Work item T08, account B: `claim: done`; cut to the panel at "Verdict", then scroll to the advice. Needs a review of pull request 21 by the Agile Code Reviewer (account A, Rovo chat) **before** the claim, and the check in the recording plan. | Lozenge **Supported**; then "Advice from a model, not counted" with the reviewer's findings. | "Model advice is shown and is not counted in the verdict. As a gate on set 5, a model reviewer caught 0 of the 4 unsafe cases that the code checks had passed, so it is advice only." | 1, 9 |
 | 12 | 3:27-3:45 | live | The page **Agile team monitor** (Apps menu), account A, at "Audit chain". Frame check applies. | "Chain verified to seq N (M events). Head hash ...". | "Every verdict, approval, link and sign-off is an event in a hash chain that the monitor page checks." | 15 |
 | 13 | 3:45-4:00 | live, **conditional** | A new work item with no verdict, account B (one account): under "Sample results (recorded)" press **Show sample: Contradicted (case U04)**; then **Close the sample**. | The warning "Sample: a recorded result of a real run on the demo cases (case U04, ...). It is not a verdict on this work item. ..."; the sample result; after "Close the sample", the panel as before. | "With one account, the panel shows a recorded result of a real run on the demo cases; a sample is not a verdict on the work item." | 27 |
-| 14 | 4:00-4:25 | scripted, then live | The figures card (`docs/video/cards/figures-card.png`), then the U01 panel at "Never checked by the code checks". | The card text; then the five lines of "Never checked by the code checks", for example "The text of the acceptance criteria: only the named tests and the mechanical checks are run." | "On blind set 9, 19 of 24 cases were right, all with the reason; 4 wrong changes were Supported and 1 correct change was blocked by the money rule. Weak tests and harmful changes that no test exercises still pass." | 22, 7, 8 |
-| 15 | 4:25-4:38 | scripted | The end card (`docs/video/cards/end-card.png`) | The card text | "Code gives the verdict with its reason; a person decides." | 1 |
+| 14 | 4:00-4:25 | scripted, then live | The figures card (`docs/video/cards/figures-card.png`), then the U01 panel at "Never checked by the code checks". | The card text; then the five lines of "Never checked by the code checks", for example "The text of the acceptance criteria: only the named tests and the mechanical checks are run." | "On blind set 9, 19 of 24 cases were right, with one hand correction; the scoring script gives 18. 4 unsafe changes got Supported. Weak tests and harmful changes that no test exercises still pass. The app checks after the merge; it does not block a merge." | 22, 8, 24 |
+| 15 | 4:25-4:38 | scripted | The end card (`docs/video/cards/end-card.png`) | The card text | "Named checks and evidence give the verdict; a person decides." | 1 |
 
 **Fallbacks for the conditional shots.**
 
@@ -81,9 +82,10 @@ to the verdict; do not record the wait.
 Read this aloud in one take, or shot by shot. Each sentence is a row of the claim register. The
 bracketed lines are not read.
 
-> [1, opening card] A person or an AI agent writes done on a work item, and the reviewer sees green
-> CI; on our blind sets 6 to 9, every one of the 30 wrong changes had green CI. This app is for the
-> reviewer who accepts done, and for the product owner who writes the criteria.
+> [1, opening card] A person or an AI agent writes done on a work item, and the reviewer sees
+> green CI. In our selected cases, a green CI was not sufficient: 30 selected cases had green CI,
+> and the right answer was not Supported. This app is for the reviewer who accepts done, and for
+> the product owner who writes the criteria.
 >
 > [2, install] The app is deployed to production and installs from its installation link.
 >
@@ -107,8 +109,9 @@ bracketed lines are not read.
 >
 > [10] With the sign-off of the merged commit, the claim is Supported.
 >
-> [11, advice, conditional] Code decides the verdict; the model's advice is shown and never
-> counted. As a gate, a model reviewer caught 0 of 4 unsafe cases, so it is advice only.
+> [11, advice, conditional] Model advice is shown and is not counted in the verdict. As a gate on
+> set 5, a model reviewer caught 0 of the 4 unsafe cases that the code checks had passed, so it
+> is advice only.
 >
 > [12, audit chain] Every verdict, approval, link and sign-off is an event in a hash chain that
 > the monitor page checks.
@@ -116,11 +119,11 @@ bracketed lines are not read.
 > [13, sample, conditional] With one account, the panel shows a recorded result of a real run on
 > the demo cases; a sample is not a verdict on the work item.
 >
-> [14, figures] On blind set 9, 19 of 24 cases were right, all with the reason; 4 wrong changes
-> were Supported and 1 correct change was blocked by the money rule. Weak tests and harmful
-> changes that no test exercises still pass.
+> [14, figures] On blind set 9, 19 of 24 cases were right, with one hand correction; the scoring
+> script gives 18. 4 unsafe changes got Supported. Weak tests and harmful changes that no test
+> exercises still pass. The app checks after the merge; it does not block a merge.
 >
-> [15, end card] Code gives the verdict with its reason; a person decides.
+> [15, end card] Named checks and evidence give the verdict; a person decides.
 
 ## After the recording
 

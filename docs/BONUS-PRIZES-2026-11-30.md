@@ -23,10 +23,11 @@ of this note stay open (who does each: `docs/OWNER-HELD-STEPS.md`, "Bonus prizes
 
 ## Facts that apply to both
 
-- **Code gives the verdict.** No agent and no model decides Supported, Contradicted or Cannot
+- **Named checks and evidence give the verdict.** No agent and no model decides Supported, Contradicted or Cannot
   verify (`docs/CLAIM-REGISTER.md`, row 1). The agents give advice only.
-- **What did not meet its bar.** The model reviewer as a gate caught 0 of 4 unsafe cases, so it is
-  advice only (row 9, not met). The discovery agent gives an unconfirmed lead that a person
+- **What did not meet its bar.** The model reviewer as a gate on set 5 caught 0 of the 4 unsafe
+  cases that the code checks had passed, so it is advice only (row 9, not met; a result on four
+  cases). The discovery agent gives an unconfirmed lead that a person
   classifies; it is not a defect finder (row 10, not met).
 - **Rovo.** The agents run on Rovo; the app's own code calls no model (`docs/PRIVACY.md`). The
   verdict path (the comment trigger, the panel, the checks) does not use Rovo: without the reviewer
@@ -36,7 +37,8 @@ of this note stay open (who does each: `docs/OWNER-HELD-STEPS.md`, "Bonus prizes
 - **Production.** Production runs 2.4.0 (`main` 1614a2f, 30 Nov; `manifest.yml` unchanged since
   2.3.0). The manifest has all the modules below, so they are installed with production 2.4.0.
 - **A site without Rovo.** The owner installed the app on a new free site on 30 Nov; the install
-  screen showed no message about Rovo or a paid plan. No claim was made there: still not verified.
+  screen showed no message about Rovo or a paid plan. The free site showed Rovo (reported on 1 Dec), so it is not a site
+without Rovo, and "works on a site without Rovo" is not proven. No claim was made there.
 
 ## Best Agents
 
@@ -62,12 +64,12 @@ of this note stay open (who does each: `docs/OWNER-HELD-STEPS.md`, "Bonus prizes
 
 ### Draft write-up (at most 120 words)
 
-> Three Rovo agents work around a verdict that code decides. The Agile PM drafts a ticket with
+> Three Rovo agents work around a verdict that named checks give. The Agile PM drafts a ticket with
 > checkable criteria; a draft that states money waits for the person who asked. The Agile Code
 > Reviewer gives advice that is shown and not counted. The Agile Team Lead gives an opinion on
 > competing pull requests; a person decides. Thirteen `rovo:action` and three `rovo:skill` modules
 > are declared for reuse by other agents; that reuse is not verified. What did not meet its bar:
-> as a gate, the model reviewer caught 0 of 4 unsafe cases, so it is advice only; the discovery
+> as a gate on four unsafe cases, the model reviewer caught none, so it is advice only; the discovery
 > agent is not a defect finder. Live, the reviewer's advice was shown beside a verdict once, on
 > development.
 
