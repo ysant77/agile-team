@@ -7,17 +7,17 @@ as it is; do not add other figures.
 
 **"Done." Is it?**
 
-A person or an AI agent writes **done** on a Jira work item.
-The reviewer sees a merged pull request and **green CI**.
+A person or an AI agent writes **done**. The reviewer sees **green CI**.
 
-Green CI does not show that the change does what the criterion asks.
-On our blind case sets 6 to 9, **every one of the 30 wrong changes had green CI**.
+**In our selected cases, a green CI was not sufficient.**
+
+*30 selected cases had green CI, and the right answer was not Supported.*
 
 *For the reviewer who accepts "done", and the product owner who writes the criteria.*
 
 ---
 
-Source: `docs/SUBMISSION.md`, "Wrong changes with green CI that the app did not pass" (sets 6 to 9);
-`docs/CLAIM-REGISTER.md`, row 24.
+Source: `docs/SUBMISSION.md`, "Selected cases with green CI that did not get Supported" (sets 6 to 9);
+`docs/CLAIM-REGISTER.md`, rows 24, 26 and 30.
 
 Image: `docs/video/cards/opening-card.png` (1920x1080), made by `node scripts/render-cards.mjs`.

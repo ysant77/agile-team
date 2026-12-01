@@ -6,7 +6,7 @@ Text for one image, 16:9.
 
 **Agile team verifier for Jira**
 
-Code gives the verdict, with its reason. A person decides.
+Named checks and evidence give the verdict. A person decides.
 
 Supported · Contradicted · Cannot verify
 

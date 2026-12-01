@@ -52,3 +52,19 @@ test('one accent colour: the bold words, the top rule and the title bar share it
   assert.equal(colours.size, 1);
   assert.match(html, /strong\{[^}]*color:#1d4ed8/);
 });
+
+test('the card texts make no claim of a stop, a prevention, tamper-proofing or a guarantee', () => {
+  for (const name of CARDS) {
+    const text = cardText(read(`docs/video/${name}.md`));
+    assert.doesNotMatch(text, /stopped|prevent|tamper|guarantee|proves|\bsafe\b/i, name);
+  }
+});
+
+test('the figures card keeps the misses and the qualifications on the screen', () => {
+  const text = cardText(read('docs/video/figures-card.md'));
+  assert.match(text, /19 of 24 right\*\* \(one hand correction/);
+  assert.match(text, /4 unsafe changes got Supported/);
+  assert.match(text, /18 of 30 selected green-CI cases did not get Supported; 12 did/);
+  assert.match(text, /does not block a merge/);
+  assert.match(text, /no pooled rate/);
+});

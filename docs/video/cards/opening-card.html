@@ -6,7 +6,7 @@ h1{font-size:96px;line-height:1.05;margin:0 0 44px;font-weight:800;letter-spacin
 p{font-size:42px;line-height:1.36;margin:0 0 30px;color:#26282c}
 strong{font-weight:700;color:#1d4ed8}
 p.sub{font-size:32px;color:#5b5f66;margin:-24px 0 48px}
-p.note{font-size:30px;color:#5b5f66;margin:0 0 12px;font-style:italic}
+p.note{font-size:34px;color:#3f4349;margin:0 0 12px;font-style:italic}
 p.note em{font-style:italic}
 table{border-collapse:collapse;font-size:34px;margin:0 0 36px;font-variant-numeric:tabular-nums}
 th,td{padding:11px 56px 11px 0;text-align:left;border-bottom:2px solid #d9d6cc}
@@ -20,9 +20,10 @@ footer{position:absolute;left:150px;right:150px;bottom:48px;font-size:22px;color
 </style></head><body>
 <main>
 <h1>"Done." Is it?</h1>
-<p>A person or an AI agent writes <strong>done</strong> on a Jira work item.<br>The reviewer sees a merged pull request and <strong>green CI</strong>.</p>
-<p>Green CI does not show that the change does what the criterion asks.<br>On our blind case sets 6 to 9, <strong>every one of the 30 wrong changes had green CI</strong>.</p>
+<p>A person or an AI agent writes <strong>done</strong>. The reviewer sees <strong>green CI</strong>.</p>
+<p><strong>In our selected cases, a green CI was not sufficient.</strong></p>
+<p class="note"><em>30 selected cases had green CI, and the right answer was not Supported.</em></p>
 <p class="note"><em>For the reviewer who accepts "done", and the product owner who writes the criteria.</em></p>
 </main>
-<footer>Source: docs/SUBMISSION.md, "Wrong changes with green CI that the app did not pass" (sets 6 to 9); docs/CLAIM-REGISTER.md, row 24.</footer>
+<footer>Source: docs/SUBMISSION.md, "Selected cases with green CI that did not get Supported" (sets 6 to 9); docs/CLAIM-REGISTER.md, rows 24, 26 and 30.</footer>
 </body></html>
