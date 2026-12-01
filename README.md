@@ -84,7 +84,9 @@ on your work item, and it writes nothing.
 2. **Add the second user.** As a site admin, invite a second person (Jira settings, then User
    management, then Invite users) and give them access to Jira. Below, **account A** is you and
    **account B** is the second person.
-3. **Make a work item.** In any project, make a work item of the type Bug.
+3. **Make a work item.** In any project, make a work item of the type Bug. If the project has no
+   type Bug, add it in the project settings (work types); do not use Task, because the app does
+   not run the reproduction check for a Task.
 4. **Open the panel (account A).** Open the work item. Open the **Agile team verifier** panel (in
    the work item view, under the apps of the work item). On the first open the app can ask you to
    allow access; allow it.

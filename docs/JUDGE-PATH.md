@@ -10,7 +10,8 @@ copied from the result files. The video (`docs/VIDEO-SCRIPT.md`) is a shorter cu
 This route needs no REST console and no help from the owner after the install. The app is on
 production (2.4.0), the five judge pull requests (17 to 21) are merged on the demo cases
 repository, and the install link is in the Devpost entry. The app reads only that repository.
-Design: `docs/DESIGN-FRESH-SITE.md`.
+Design: `docs/DESIGN-FRESH-SITE.md`. The verdict path does not call Rovo, but a claim on a site
+without Rovo was not made: the free test site showed Rovo, so "works without Rovo" is not proven.
 
 **What the judge needs:** a Jira Cloud site, and two accounts on it. Account A records the ACs
 and links the PRs; account B makes the claims. The app counts an AC record and a PR link only when
@@ -21,6 +22,12 @@ answers; it is not a verdict on the work item, and it writes nothing.
 1. **Install.** Open the install link in the Devpost entry, pick the site, approve the scopes.
 2. **Project.** Make a Jira project with any key (for example `KAN`). Make five work items, one
    for each case below, of the type shown. On the U12 work item, add the label `money_semantics`.
+   **No Bug type?** A new Jira project can have no work type Bug (for example a team-managed
+   project with only Task). Add the type Bug in the project settings (work types). Do not use
+   Task in place of Bug: the app does not run the reproduction check for a Task
+   (`needsRepro` in `src/verifier/checks.js`). In the recorded replay, U04 as a Task gives
+   Cannot verify (coverage missing), not Contradicted, and U01 as a Task is Supported without
+   the line "reproduced".
 3. **ACs (account A).** On each work item, open the **Agile team verifier** panel. In "Edit the
    acceptance criteria", paste the line of the case and press **Save and record**. The panel shows
    the AC and the audit sequence of the record.
@@ -111,9 +118,12 @@ Show the line "Not checked: whether the test covers every case of the criterion.
 - On the newest blind set (set 9: 24 cases that a separate writer made), the code checks were
   right on 19 and passed 4 wrong changes: weak tests, an unsafe output that no test exercises, and
   a criterion number that changed while the check name stayed.
-- Across sets 6 to 9, green CI passed all 30 wrong changes; the app stopped 18 and passed 12
-  (`docs/SUBMISSION.md`, "Wrong changes with green CI that the app did not pass").
-- The model reviewer as a gate caught 0 of 4 unsafe cases on set 5, so it is advice only.
+- Across sets 6 to 9, 18 of 30 selected green-CI cases did not get Supported; 12 did. The app
+  checks after the merge and does not block a merge (`docs/SUBMISSION.md`, "Selected cases with
+  green CI that did not get Supported").
+- Model advice is not counted in the verdict. As a gate on set 5, a model reviewer caught 0 of
+  the 4 unsafe cases that the code checks had passed; this is one result on four cases, not a
+  statement about model review in general.
 - So "supported" is a precise claim about the test, not a claim that the work is correct. A
   person decides to merge.
 

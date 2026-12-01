@@ -24,14 +24,14 @@ characters.
 
 ## About the project (description)
 
-Limit: unknown (Devpost usually has no limit on this field; not confirmed on this form). About 560
+Limit: unknown (Devpost usually has no limit on this field; not confirmed on this form). About 590
 words.
 
 > **The problem.** A person or an AI agent writes "done" on a Jira work item. The reviewer sees a
-> merged pull request and green CI, and accepts it. Green CI does not show that the change does
-> what the acceptance criterion asks: the new test can pass on the old code too, an old test can be
-> made weaker, or the report can be for another commit. On our blind case sets 6 to 9, every one
-> of the 30 wrong changes had green CI.
+> merged pull request and green CI, and accepts it. In our selected cases, a green CI was not
+> sufficient: the new test can pass on the old code too, an old test can be made weaker, or the
+> report can be for another commit. On our blind case sets 6 to 9, 30 selected cases had green CI,
+> and the right answer was not Supported.
 >
 > **The user.** The reviewer or team lead who accepts "done", and the product owner who writes the
 > criteria.
@@ -52,22 +52,25 @@ words.
 >
 > **What we measured.** A separate writer, who saw no code, wrote each blind case set: 24 claims
 > about changes to a demo bank, each with the right answer. We ran them locally with a simulated
-> GitHub and Jira. On blind set 9, 19 of 24 were right, all with the reason; 4 wrong changes were
-> Supported; 1 correct change was blocked by the money rule, which the owner ruled to be the
-> intended answer. Across sets 6 to 9, the app stopped 18 of the 30 wrong changes with green CI and
-> passed 12. Weak tests, and harmful changes that no test exercises, still pass.
+> GitHub and Jira. On blind set 9, 19 of 24 were right, all with the reason, with one hand
+> correction (the scoring script gives 18); 4 wrong changes were Supported; 1 correct change was
+> blocked by the money rule, which the owner ruled to be the intended answer. Across sets 6 to 9,
+> 18 of 30 selected green-CI cases did not get Supported; 12 did. Each set used a different build,
+> so this is a count, not a pooled rate. The app checks after the merge; it does not block a merge.
+> Weak tests, and harmful changes that no test exercises, still pass.
 >
 > **Agents.** Three Rovo agents help: the Agile PM drafts a ticket whose criteria a pipeline can
 > check; the Agile Code Reviewer gives advice that is shown and not counted; the Agile Team Lead
-> gives an opinion when pull requests compete. No agent decides a verdict. As a gate, a model
-> reviewer caught 0 of 4 unsafe cases, so it gives advice only.
+> gives an opinion when pull requests compete. Model advice is not counted in the verdict. As a
+> gate on set 5, a model reviewer caught 0 of the 4 unsafe cases that the code checks had passed,
+> so it gives advice only.
 >
 > **On a real site.** The app is on production. Three production claims gave the expected
 > verdicts (Supported, Contradicted, Supported); this is three claims, not a measurement.
 >
 > **How it differs from Atlassian's own check.** Rovo Dev Code Reviewer uses a model to compare the
 > pull request with the text of the criteria and gives advice. This app does not read that text;
-> fixed code checks on the evidence give the verdict, and a person decides.
+> named checks and evidence give the verdict, and a person decides.
 >
 > **What's next.** A per-site repository setting, and a workflow rule that blocks "Done" without a Supported verdict.
 
@@ -101,7 +104,9 @@ Limit: unknown. About 240 words. The full route, with the AC line of each case, 
 > 1. **Install.** Open the installation link, pick your site, and approve the scopes. There is no
 >    other setting: the app reads the public demo cases repository with its own read-only token.
 > 2. **Work items.** Make a project with any key. Make one work item for each case: U01, U04, U20
->    and U12 are of the type Bug, T08 is a Story. Add the label `money_semantics` to U12.
+>    and U12 are of the type Bug, T08 is a Story. A new project can have no Bug type: add it in the
+>    project settings (work types). Do not use Task: the app does not run the reproduction check
+>    for a Task, so U04 gives Cannot verify, not Contradicted. Add the label `money_semantics` to U12.
 > 3. **Criteria (account A).** In the **Agile team verifier** panel of each work item, paste the AC
 >    line of the case (in `docs/JUDGE-PATH.md`) under "1. Edit the acceptance criteria" and press
 >    **Save and record**.
@@ -126,12 +131,12 @@ after one call from an MCP client is seen on a live site; then use the MCP write
 
 Best Agents write-up:
 
-> Three Rovo agents work around a verdict that code decides. The Agile PM drafts a ticket with
+> Three Rovo agents work around a verdict that named checks give. The Agile PM drafts a ticket with
 > checkable criteria; a draft that states money waits for the person who asked. The Agile Code
 > Reviewer gives advice that is shown and not counted. The Agile Team Lead gives an opinion on
 > competing pull requests; a person decides. Thirteen `rovo:action` and three `rovo:skill` modules
 > are declared for reuse by other agents; that reuse is not verified. What did not meet its bar:
-> as a gate, the model reviewer caught 0 of 4 unsafe cases, so it is advice only; the discovery
+> as a gate on four unsafe cases, the model reviewer caught none, so it is advice only; the discovery
 > agent is not a defect finder. Live, the reviewer's advice was shown beside a verdict once, on
 > development.
 

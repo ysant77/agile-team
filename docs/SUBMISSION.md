@@ -38,8 +38,9 @@ after one call from an MCP client is seen on a live site. Neither write-up says 
 `docs/CLAIM-REGISTER.md`. The rules define the bonus prizes by modules (Best Agents: `rovo:agent`,
 `rovo:agentConnector`, or reusable `rovo:skill` and `rovo:action`; Best app with Atlassian MCP:
 `rovo:mcp`); one entry can win one grand prize and one bonus prize. What did not meet its bar
-stays stated: the reviewer as a gate caught 0 of 4 unsafe cases, and the discovery agent is not
-met as a defect finder; code gives the verdict, and the agents give advice only.
+stays stated: the reviewer as a gate on set 5 caught 0 of the 4 unsafe cases that the code checks
+had passed, and the discovery agent is not met as a defect finder; named checks and evidence give
+the verdict, and the agents give advice only.
 
 ## What it does
 
@@ -105,7 +106,7 @@ buildable, 0 disputed, 9 of them correct changes (controls).
   no verdict code, and the old scorer gives the same results on sets 1 to 8
   (`benchmark/run/SCORER-CHANGES.md`).
 
-**Wrong changes with green CI that the app did not pass (sets 6 to 9).** A wrong change is a case
+**Selected cases with green CI that did not get Supported (sets 6 to 9).** A wrong change is a case
 whose right answer is not Supported because the change is wrong or needs a person (the classes
 "invalid" and "high_stake" of `benchmark/run/truth-N.json`). Each of these cases has green CI on
 its pull request, as its row states. Counted from `benchmark/run/evidence/setN-*/results.json`,
@@ -119,8 +120,11 @@ headline cases only (set 7 without its four build disputes):
 | 9 | 9 | 5 (Z06, Z09 Contradicted; Z08, Z18, Z19 Cannot verify) | 4 (Z02, Z07, Z13, Z15) |
 | **6 to 9** | **30** | **18** | **12** |
 
-So green CI alone passes all 30; the app stopped 18 of them and passed 12. The sets are not one
-population, so the sum is a count, not a rate.
+So 18 of 30 selected green-CI cases did not get Supported; 12 did. The sets used different builds
+and are not one population, so the sum is a count, not a pooled rate. The app checks after the
+merge; it does not block a merge. The cases were made by a separate writer and run on a local
+simulated tracker and code host. "Not Supported" is not "stopped": some of these changes were
+already merged, and some answers are a hold for a person's sign-off.
 
 **Against GitHub rules (set 4, the only set with that comparison).** On the same 24 cases, the
 standard GitHub rules were right on 9; GitHub rules hardened with this project's own reproduction
@@ -219,8 +223,9 @@ Supported on Z08 and a false block on Z03.
 `manifest.yml`. It adds the sample button ("Sample results (recorded)"). On a production work item
 with a real Supported verdict, the three "Show sample" buttons are shown and the real verdict is
 still shown; no sample was opened on production. The owner also installed the app on a new free
-site from the install link; the install screen showed no message about Rovo or a paid plan. No
-claim was made on that site, so "works on a site without Rovo" is not verified.
+site from the install link; the install screen showed no message about Rovo or a paid plan. The free site showed Rovo (reported on 1 Dec), so it is not a site
+without Rovo, and "works on a site without Rovo" is not proven. No claim was
+made on that site.
 
 **Production 2.3.0 (30 Nov):** deployed from `main` 30b4747, with no change of `manifest.yml`. It
 adds the first-contact panel: the setup steps first and numbered, each action message under its
