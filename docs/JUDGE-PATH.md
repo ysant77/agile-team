@@ -12,6 +12,8 @@ production (2.4.0), the five judge pull requests (17 to 21) are merged on the de
 repository, and the install link is in the Devpost entry. The app reads only that repository.
 Design: `docs/DESIGN-FRESH-SITE.md`. The verdict path does not call Rovo, but a claim on a site
 without Rovo was not made: the free test site showed Rovo, so "works without Rovo" is not proven.
+A claim on a Task was Supported on a new free site on 1 Dec; a Task skips the reproduction check,
+so the U01 path there is not yet shown with type Bug.
 
 **What the judge needs:** a Jira Cloud site, and two accounts on it. Account A records the ACs
 and links the PRs; account B makes the claims. The app counts an AC record and a PR link only when
