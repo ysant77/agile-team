@@ -27,7 +27,7 @@ shows the name and the picture after "linked by" and "Signed off by".
 | 9 | Account B, then A, then B | Shots 7 to 10 on U12: claim; B presses sign-off and is refused; A signs off; B claims again. | Shots 7-10 |
 | 10 | Account B | Shot 11 (only if step 6 stored a review): `claim: done` on T08; scroll to the advice. | Shot 11 |
 | 11 | Account A | Shot 12: the Apps menu, **Agile team monitor**, "Audit chain". | Shot 12 |
-| 12 | Account B | Shot 13 (only on a version with the sample button): the sample work item; **Show sample: Contradicted (case U04)**, then **Close the sample**. | Shot 13 |
+| 12 | Account B | Shot 13 (production 2.4.0 has the sample button): the sample work item; **Show sample: Contradicted (case U04)**, then **Close the sample**. | Shot 13 |
 | 13 | Account B | Shot 14 (second half): the U01 panel at "Never checked by the code checks". | Shot 14 |
 | 14 | Owner | Stop the recording. Write the run notes: version, keys, each verdict, any text that was different. | - |
 
@@ -41,7 +41,7 @@ The AC line of each case is in `docs/JUDGE-PATH.md`, "The AC line of each case";
 | U04 | `______` | Bug | none | 18 | Contradicted | 6 |
 | U12 | `______` | Bug | `money_semantics` | 20 | Cannot verify, then Supported after the sign-off | 7-10 |
 | T08 | `______` | Story | none | 21 | Supported, with advice not counted | 11 (conditional) |
-| Sample | `______` | any | none | none (no setup) | no verdict; the sample only | 13 (conditional) |
+| Sample | `______` | any | none | none (no setup) | no verdict; the sample only | 13 |
 | Person check (fallback) | `______` | Bug | none | 18, linked by **account B** | Cannot verify | fallback after shot 4 |
 
 Do not use work items that already have verdicts: a new claim on a work item with an old sign-off
@@ -53,7 +53,7 @@ is Supported at once.
 - Typing: start the cut when the AC line is already in the box, or speed the typing up.
 - Page loads, sign-in screens and any menu that shows a profile or an email address.
 - Any frame from the frame check below that cannot be framed out.
-- Shot 11 and shot 13 when their condition fails (fallbacks in `docs/VIDEO-SCRIPT.md`).
+- Shot 11 when its condition fails, and shot 13 if its take fails (fallbacks in `docs/VIDEO-SCRIPT.md`).
 
 ## Frame check (each frame of the cut)
 

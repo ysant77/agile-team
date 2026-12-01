@@ -1,10 +1,10 @@
-# Demo video: shot list (30 Nov 2026, third version)
+# Demo video: shot list (30 Nov 2026, third version; updated 1 Dec)
 
 **Limit and target.** The official rules (read by the owner on 30 Nov 2026): the video is **less
 than 5 minutes**, shows the project functioning, and is **public on YouTube**, with no third-party
 trademarks and no copyrighted music without permission. Target: **4:15 to 4:40**. The full cut
-below is 4:38. Two shots are conditional (shot 11, T08 advice; shot 13, the sample button); the
-fallback for each is at the end of the table.
+below is 4:38. One shot is conditional (shot 11, T08 advice); the fallback is at the end of the
+table.
 
 **Voice rule.** Each sentence of the voice is a row of `docs/CLAIM-REGISTER.md` (the column
 "Row"). A sentence that is not in the register is not said. Do not say "proves the work is
@@ -24,8 +24,8 @@ same as in the replay. Times, audit sequence numbers and people are different on
 
 **Version.** The texts are those of the first-contact panel (`docs/UI-LIST.md`), which is on
 development 5.19.0 and on production 2.3.0 (`main` 30b4747). Shot 13 needs the sample button
-(PR 141), which is on development 5.20.0 and on production 2.4.0 (30 Nov); record shot 13 only on a
-version that has it. Write the version in the run notes. At the panel width the name after "linked by" and
+(PR 141), which is on development 5.20.0 and on production 2.4.0 (30 Nov); on production 2.4.0 on
+1 Dec a sample was opened and closed, and the real verdict was unchanged. Write the version in the run notes. At the panel width the name after "linked by" and
 "Signed off by" is on its own line, with its avatar; that is the expected layout.
 
 If a text on the screen is different from the text in this file, stop the recording and write the
@@ -58,7 +58,7 @@ to the verdict; do not record the wait.
 | 10 | 2:55-3:07 | live | U12, account B: `claim: done` again; cut to the panel at "Verdict". Do not show the "human_signoff" line. | Lozenge **Supported**. "Why: all checks passed". | "With the sign-off of the merged commit, the claim is Supported." | 11 |
 | 11 | 3:07-3:27 | live, **conditional** | Work item T08, account B: `claim: done`; cut to the panel at "Verdict", then scroll to the advice. Needs a review of pull request 21 by the Agile Code Reviewer (account A, Rovo chat) **before** the claim, and the check in the recording plan. | Lozenge **Supported**; then "Advice from a model, not counted" with the reviewer's findings. | "Model advice is shown and is not counted in the verdict. As a gate on set 5, a model reviewer caught 0 of the 4 unsafe cases that the code checks had passed, so it is advice only." | 1, 9 |
 | 12 | 3:27-3:45 | live | The page **Agile team monitor** (Apps menu), account A, at "Audit chain". Frame check applies. | "Chain verified to seq N (M events). Head hash ...". | "Every verdict, approval, link and sign-off is an event in a hash chain that the monitor page checks." | 15 |
-| 13 | 3:45-4:00 | live, **conditional** | A new work item with no verdict, account B (one account): under "Sample results (recorded)" press **Show sample: Contradicted (case U04)**; then **Close the sample**. | The warning "Sample: a recorded result of a real run on the demo cases (case U04, ...). It is not a verdict on this work item. ..."; the sample result; after "Close the sample", the panel as before. | "With one account, the panel shows a recorded result of a real run on the demo cases; a sample is not a verdict on the work item." | 27 |
+| 13 | 3:45-4:00 | live | A new work item with no verdict, account B (one account): under "Sample results (recorded)" press **Show sample: Contradicted (case U04)**; then **Close the sample**. | The warning "Sample: a recorded result of a real run on the demo cases (case U04, ...). It is not a verdict on this work item. ..."; the sample result; after "Close the sample", the panel as before. | "With one account, the panel shows a recorded result of a real run on the demo cases; a sample is not a verdict on the work item." | 27 |
 | 14 | 4:00-4:25 | scripted, then live | The figures card (`docs/video/cards/figures-card.png`), then the U01 panel at "Never checked by the code checks". | The card text; then the five lines of "Never checked by the code checks", for example "The text of the acceptance criteria: only the named tests and the mechanical checks are run." | "On blind set 9, 19 of 24 cases were right, with one hand correction; the scoring script gives 18. 4 unsafe changes got Supported. Weak tests and harmful changes that no test exercises still pass. The app checks after the merge; it does not block a merge." | 22, 8, 24 |
 | 15 | 4:25-4:38 | scripted | The end card (`docs/video/cards/end-card.png`) | The card text | "Named checks and evidence give the verdict; a person decides." | 1 |
 
@@ -68,8 +68,8 @@ to the verdict; do not record the wait.
   it was never verified on production (`docs/BONUS-PRIZES-2026-11-30.md`). Record it only if the
   check in the recording plan shows the advice on the recording site. Else cut it (-20 s), and say
   row 1 and row 9 over shot 14's figures card instead: no new screen.
-- **Shot 13 (sample button).** Record it only on a version with the sample button. Else cut it
-  (-15 s).
+- **Shot 13 (sample button).** Not conditional since 1 Dec: on production 2.4.0 a sample was
+  opened and closed, and the real verdict was unchanged. If a take fails, cut it (-15 s).
 - **With both cut** the cut is 4:03. To stay in the target, add the person check (20 s, after shot
   4): account B links pull request 18 on a new U04 work item, claims, and gets **Cannot verify**
   with "the link to PR #18 was made by the claimant, so it does not count; another person links the
@@ -116,7 +116,7 @@ bracketed lines are not read.
 > [12, audit chain] Every verdict, approval, link and sign-off is an event in a hash chain that
 > the monitor page checks.
 >
-> [13, sample, conditional] With one account, the panel shows a recorded result of a real run on
+> [13, sample] With one account, the panel shows a recorded result of a real run on
 > the demo cases; a sample is not a verdict on the work item.
 >
 > [14, figures] On blind set 9, 19 of 24 cases were right, with one hand correction; the scoring
