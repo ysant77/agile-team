@@ -10,9 +10,8 @@
 // - no stale progress overwrite: a delivery whose lease was taken over does not replace the
 //   progress record of the delivery that took over.
 //
-// A test marked "KNOWN FAILURE" shows a fault of the current code. It runs as a todo test, so it
-// does not fail CI, and its result is printed. The verdict and lease code is not changed here: the
-// fix waits for review. The queue runs one claim job at a time (concurrency limit 1), so these
+// C02-a and C02-b were found on 1 Dec as known failures; the fix (a fence before every progress
+// write, and a comment search on every attempt) makes them pass. The queue runs one claim job at a time (concurrency limit 1), so these
 // interleavings need the platform to run a second delivery while the first is alive.
 
 import assert from 'node:assert/strict';
@@ -161,7 +160,7 @@ test('a delivery that read no progress before another delivery finished does not
   assertOneVerdict(s, sink, claim);
 });
 
-// Found 1 Dec. The smallest interleaving:
+// Found 1 Dec, fixed on the same day. The smallest interleaving (before the fix):
 //   1. A takes the lease and calls Jira to set the verdict property; the call is slow.
 //   2. The lease of A goes stale. B takes it over and runs the claim to the end (progress done,
 //      one audit event, one comment), then releases its lease.
@@ -170,7 +169,7 @@ test('a delivery that read no progress before another delivery finished does not
 //   4. The queue delivers A's job again. The progress is not done, so the retry runs the steps:
 //      the audit event is reused (appendAuditOnce), but the comment marker is new in A's record,
 //      so the retry posts a second verdict comment without a search for the first one.
-test('KNOWN FAILURE C02-a: a delivery that waits on Jira while its lease is taken over saves its stale progress over the done progress', { todo: 'finding C02-a: save() after a Jira call has no lease check; the retry posts a second verdict comment' }, async () => {
+test('C02-a: a delivery that waits on Jira while its lease is taken over does not save its stale progress', async () => {
   const s = store();
   const claim = { id: 'BANK-1:33', type: 'fixed' };
   const aIn = gate(); const aGo = gate();
@@ -185,7 +184,7 @@ test('KNOWN FAILURE C02-a: a delivery that waits on Jira while its lease is take
   assert.deepEqual(await afterTakeover(s, sink, claim, a, deps, doneByB), EXPECTED);
 });
 
-// Found 1 Dec. The smallest interleaving:
+// Found 1 Dec, fixed on the same day. The smallest interleaving (before the fix):
 //   1. A takes the lease, reads no progress, and starts decide() (collectJira is slow).
 //   2. The lease of A goes stale. B takes it over, decides, and runs the claim to the end.
 //   3. decide() of A returns. A writes a new progress record over B's done record: the write
@@ -193,7 +192,7 @@ test('KNOWN FAILURE C02-a: a delivery that waits on Jira while its lease is take
 //   4. The queue delivers A's job again. It finds A's record (not done) and posts A's verdict as a
 //      second comment; with evidence that changed between the two reads, the two comments can
 //      give different verdicts.
-test('KNOWN FAILURE C02-b: a delivery whose lease is taken over during decide() writes its own verdict over the done progress', { todo: 'finding C02-b: the progress write after decide() has no lease check; the retry posts a second verdict comment' }, async () => {
+test('C02-b: a delivery whose lease is taken over during decide() does not write its own verdict', async () => {
   const s = store();
   const claim = { id: 'BANK-1:34', type: 'fixed' };
   const aIn = gate(); const aGo = gate();
@@ -273,4 +272,29 @@ test('a crash after the audit head write fails: the event is kept and the retry 
   s.hooks.beforeSet = null;
   assert.ok(crashed, 'the crash point was reached');
   assertOneVerdict(s, sink, claim);
+});
+
+test('C02: the retry of the stale delivery after the takeover posts nothing and writes nothing', async () => {
+  const s = store();
+  const claim = { id: 'BANK-1:40', type: 'fixed' };
+  // A stops after its property call; its lease goes stale and B takes over and ends.
+  const pIn = gate(); const pGo = gate();
+  const j = jira(s, { pause: { property: async (n) => { if (n === 1) { pIn.open(); await pGo.p; } } } });
+  const a = quiet(() => verifyClaim({ issueKey: 'BANK-1', claim }, j.deps));
+  await pIn.p;
+  makeStale(s, claim);
+  await deliver(claim, j.deps); // B takes over and ends.
+  const snapshot = structuredClone([...s.map.entries()]);
+  const counts = { comments: j.sink.comments.length, properties: j.sink.properties, decides: j.sink.decides };
+  const writes = [];
+  const set = s.set; const del = s.delete;
+  s.set = async (k, ...rest) => { writes.push(['set', k]); return set(k, ...rest); };
+  s.delete = async (k) => { writes.push(['delete', k]); return del(k); };
+  pGo.open();
+  await assert.rejects(a, /taken over/, 'A stops at its fence');
+  await deliver(claim, j.deps); // the queue delivers the job of A again
+  assert.deepEqual(writes, [], 'no store write and no delete by A or by its retry');
+  assert.deepEqual([...s.map.entries()], snapshot, 'the store is as B left it');
+  assert.deepEqual({ comments: j.sink.comments.length, properties: j.sink.properties, decides: j.sink.decides }, counts, 'no comment, no property, no decide');
+  assertOneVerdict(s, j.sink, claim);
 });

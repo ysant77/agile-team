@@ -142,8 +142,17 @@ async function takeLease(store, key, now) {
   }
 }
 
-// The lease still names this delivery. Checked before each side effect, so a delivery whose lease
-// was taken over stops (it may have done the step it was in; each step can be done again).
+// The lease still names this delivery. Checked before each side effect and before EVERY write of
+// the progress record, so a delivery whose lease was taken over stops without a write (review of
+// 1 Dec, C02: a delivery that came back from a slow Jira call or a slow decide() wrote its old
+// progress over the done progress of the delivery that took over, and its retry posted a second
+// verdict comment).
+// What this checks and what it does not: Forge KVS has no compare-and-set for a plain key (the
+// conditional transaction applies to custom entities only, which needs a manifest change), so the
+// progress record is written after a fence, not by a compare-and-set. A fence and then a write is
+// not a transaction: the window is smaller, not zero. A delivery that stops between its fence and
+// its write for longer than the rest of its lease (LEASE_MS from the take) can still write once
+// after a takeover. The same holds for a Jira call that is still in flight when the lease ends.
 async function holdsLease(store, key, token) {
   return (await store.get(key))?.token === token;
 }
@@ -166,9 +175,14 @@ export async function verifyClaim({ issueKey, claim }, deps = {}) {
       progress = transient
         ? { transient, comment: formatNotChecked(issueKey, claim, transient), steps: {} }
         : { verdict, record, comment, evidence: evidence ?? null, steps: {} };
+      // decide() can be slow: the lease can be taken over while it runs.
+      await fence();
       await d.store.set(progressKey, progress);
     }
-    const save = () => d.store.set(progressKey, progress);
+    const save = async () => {
+      await fence();
+      await d.store.set(progressKey, progress);
+    };
     // Review of 24 Nov, audit order: one event per claim and step, also when the save after the
     // event fails and the queue delivers the claim again.
     const auditOnce = (opId, entry) => appendAuditOnce(opId, entry, { store: d.store, append: d.appendAudit,
@@ -197,7 +211,10 @@ export async function verifyClaim({ issueKey, claim }, deps = {}) {
         if (!progress.steps.commentMarker) {
           progress.steps.commentMarker = marker;
           await save();
-        } else if (await d.findComment(issueKey, marker)) {
+        }
+        // Search on every attempt, also the first one of this delivery: another delivery of the
+        // same claim can have posted with the same marker.
+        if (await d.findComment(issueKey, marker)) {
           progress.steps.comment = true;
         }
         if (!progress.steps.comment) {
@@ -245,7 +262,10 @@ export async function verifyClaim({ issueKey, claim }, deps = {}) {
       if (!progress.steps.commentMarker) {
         progress.steps.commentMarker = marker;
         await save();
-      } else if (await d.findComment(issueKey, marker)) {
+      }
+      // Search on every attempt (review of 1 Dec, C02): the marker is the claim id, the same for
+      // every delivery and retry of this claim, so a comment that another delivery posted is found.
+      if (await d.findComment(issueKey, marker)) {
         progress.steps.comment = true;
       }
       if (!progress.steps.comment) {

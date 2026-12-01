@@ -136,7 +136,7 @@ const REAL_WHY = 'REAL VERDICT of this work item: test_real passes on base, so i
 const realView = { ...structuredClone(SAMPLE_CASES[1].view), why: REAL_WHY };
 const PANEL = {
   view: realView, notChecked: null, prLink: null, signoff: null, approval: null, reviews: [], spec: { acceptanceCriteria: [] },
-  verdicts: [{ claimId: 'KAN-1:1', at: '2026-12-01T10:00:00.000Z', result: 'contradicted', type: 'done', reason: REAL_WHY }],
+  verdicts: [{ claimId: 'BANK-1:1', at: '2026-12-01T10:00:00.000Z', result: 'contradicted', type: 'done', reason: REAL_WHY }],
 };
 
 test('opening and closing each sample makes no resolver call, no network call, and keeps the real verdict', async (tc) => {
