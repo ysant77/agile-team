@@ -1,4 +1,4 @@
-# Judge path (updated 30 Nov 2026)
+# Judge path (updated 1 Dec 2026)
 
 A route through the app on your own Jira site: the three verdict states on five real benchmark
 cases, a sign-off by a second person, and a model's advice that is not counted. Each case is from
@@ -12,8 +12,12 @@ production (2.4.0), the five judge pull requests (17 to 21) are merged on the de
 repository, and the install link is in the Devpost entry. The app reads only that repository.
 Design: `docs/DESIGN-FRESH-SITE.md`. The verdict path does not call Rovo, but a claim on a site
 without Rovo was not made: the free test site showed Rovo, so "works without Rovo" is not proven.
-A claim on a Task was Supported on a new free site on 1 Dec; a Task skips the reproduction check,
-so the U01 path there is not yet shown with type Bug.
+On 1 Dec, on a new free site that never had the development build (production 2.4.0, two
+accounts), the administrator added the work type Bug. A Bug work item for U01 (criterion recorded
+and PR 17 linked by account A, claim by account B) was Supported about 11 s after the claim, with
+"Checks: 11 verified, 0 contradicted, 0 unknown" and the line "reproduced: 1 test(s) fail on base
+by an assertion and pass on head; full suite passed". A Task work item for the same case on that
+site had 10 checks and no line "reproduced".
 
 **What the judge needs:** a Jira Cloud site, and two accounts on it. Account A records the ACs
 and links the PRs; account B makes the claims. The app counts an AC record and a PR link only when
@@ -30,9 +34,10 @@ answers; it is not a verdict on the work item, and it writes nothing.
    (`needsRepro` in `src/verifier/checks.js`). In the recorded replay, U04 as a Task gives
    Cannot verify (coverage missing), not Contradicted, and U01 as a Task is Supported without
    the line "reproduced".
-3. **ACs (account A).** On each work item, open the **Agile team verifier** panel. In "Edit the
-   acceptance criteria", paste the line of the case and press **Save and record**. The panel shows
-   the AC and the audit sequence of the record.
+3. **ACs (account A).** On each work item, open the **Agile team verifier** panel. If the panel
+   is not on the work item, select the apps button under the title and select Agile team verifier.
+   In "Edit the acceptance criteria", paste the line of the case and press **Save and record**.
+   The panel shows the AC and the audit sequence of the record.
 4. **PR (account A).** In "Linked pull request", give the number of the case's judge PR
    (the table below), a reason, and press **Link PR**. The demo PRs name `BANK-5` to `BANK-9`, not the judge's keys, so the link is
    how the app finds the PR.
