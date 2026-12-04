@@ -89,7 +89,7 @@ function liveFetch(recording) {
 
 // One case through the panel actions and verifyClaim. Returns the verdicts in order and the
 // GitHub paths read.
-export async function runCase(id, fetchFn, { claimant = ACCOUNT_B } = {}) {
+export async function runCase(id, fetchFn, { claimant = ACCOUNT_B, deps: extra = {} } = {}) {
   const c = CASES[id];
   const store = memoryStore();
   const audit = (e) => appendAudit(e, store);
@@ -133,6 +133,9 @@ export async function runCase(id, fetchFn, { claimant = ACCOUNT_B } = {}) {
     store,
     releaseClaim: async () => {},
     env: () => ({ repo: REPO, token: 'replay' }),
+    // No Jira in the replay: the verdict comment uses role words in place of names.
+    displayName: async () => null,
+    ...extra,
   };
   const verdicts = [];
   const claim = async (n) => {
