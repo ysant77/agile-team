@@ -1,4 +1,4 @@
-# Claim register (24 Nov 2026; set 9 rows added 30 Nov; production 2.5.0 and video rows added 4 Dec; rows 37 to 42 for the Devpost text added 4 Dec)
+# Claim register (24 Nov 2026; set 9 rows added 30 Nov; production 2.5.0 and video rows added 4 Dec; rows 37 to 42 for the Devpost text and rows 43 and 44 for Rovo and CI added 4 Dec)
 
 Each sentence that the submission, the video or a talk may say about the app, with its status and
 its evidence. A sentence that is not here is not said. When a status changes, this file changes in
@@ -58,6 +58,8 @@ Status words:
 | 40 | "What's next (not built): a per-site repository setting, and a workflow rule that keeps a work item from Done without a Supported verdict." | not built | a plan only; no code |
 | 41 | "Live, the reviewer's advice was shown beside a verdict once, on development." | live, n = 1 (development, 22 Nov); not on production (row 35) | `docs/STATE-2026-11-22.md`, section 3; `docs/BONUS-PRIZES-2026-11-30.md` |
 | 42 | "Rovo Dev Code Reviewer uses a model to compare the pull request with the text of the criteria and gives advice. This app does not read that text; named checks and evidence give the verdict, and a person decides." | built (this app); the Rovo Dev part is read from public product pages, not tested | `docs/COMPARISON-PLAN.md`, "Comparison with public products"; row 1 |
+| 43 | "The verdict path uses no Rovo module: the comment trigger, the queue and the consumer, the checks, the panel and the monitor page are Forge modules. The three Rovo agents add the ticket draft, review advice that is not counted, and an opinion on competing pull requests. No claim was made on a site without Rovo." | built (by the code); not verified on a site without Rovo (row 35) | `manifest.yml` (`trigger`, `consumer`, `jira:issuePanel`, `jira:globalPage`; the `rovo:*` modules are separate); `src/consumer.js`, `src/verify-claim.js` (no Rovo call; stored review advice is shown and not counted) |
+| 44 | "On blind set 4 (24 cases), the standard GitHub rules were right on 9; GitHub rules with this project's own reproduction and coverage scripts as required checks were right on 13, the same as the app. The hardened rules passed none of the 9 correct changes and 1 case that is not a correct change; the app passed 8 of them and also 9 cases that are not correct changes, 8 of them wrong." | measured (blind), set 4 build | `docs/SUBMISSION.md`, Appendix A; `benchmark/RESULTS-4.md` |
 
 ## Sentences we do not say
 
