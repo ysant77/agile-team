@@ -85,10 +85,12 @@ keeps the misses and the qualifications; the end card and the advice card keep t
   The verdict path (named checks, then the verdict, then a person decides), the PM, team lead and
   reviewer agents labelled "advice, not counted in the verdict", and the autonomous repair team
   labelled "research, not in this release".
-- **Shot 9, figures card:** `docs/video/cards/figures-card.png`. Title "Set 9: 18 of 24 by the
-  automated scorer"; then "19 of 24 with one documented hand correction; 4 unsafe Supported", the
-  18 of 30 line with "several builds; not a pooled rate", and "The app verifies after the merge. It
-  does not block a merge."
+- **Shot 9, figures card:** `docs/video/cards/figures-card.png`. Four large numerals with short
+  labels: "18 of 24" (set 9, by the automated scorer), "19 of 24" (set 9, with one documented hand
+  correction), "4 unsafe" (set 9: changes that got Supported) and "18 of 30" (selected green-CI
+  cases not Supported; 12 were). Under them, in small type: the three kinds of the 4, "sets 6 to 9,
+  several builds, not a pooled rate", and "The app verifies after the merge. It does not block a
+  merge."
 - **Shot 10, end card:** `docs/video/cards/end-card.png`: "Named checks establish the evidence.
   Agents assist the team. People keep the final decision."
 
