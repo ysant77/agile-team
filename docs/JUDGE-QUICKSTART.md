@@ -55,4 +55,5 @@ Expect each verdict in about 15 s. U04 and U12 were not yet repeated on 2.5.0.
   and that account B made the claim. One account cannot do both.
 - **"Not checked" and a time to claim again.** GitHub refused the reads, for example a rate limit.
   The app records no verdict. Claim again after the time that the panel shows.
-- **U12 is Supported at once.** The work item has an old sign-off. Use a new work item.
+- **A verdict that you do not expect.** Compare the work item type, the label and the PR number
+  with the table above. Then see `docs/JUDGE-PATH.md` for the reason of each check.
