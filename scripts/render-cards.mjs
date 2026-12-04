@@ -54,6 +54,13 @@ export function boxRow(line) {
   return null;
 }
 
+// A figure line: "{18 of 24} label". A paragraph of figure lines is a grid of large numerals, each
+// with its short label under it. Returns null for any other line.
+export function statLine(line) {
+  const m = /^\{([^}]+)\}\s+(\S.*)$/.exec(line);
+  return m ? { value: m[1].trim(), label: m[2].trim() } : null;
+}
+
 // Paragraphs (blank line apart; lines of one paragraph keep their breaks), tables of "|" lines.
 // A paragraph that is all bold is the title; one that is all italic is a note in smaller type.
 export function cardHtml(text, source = null) {
@@ -65,6 +72,11 @@ export function cardHtml(text, source = null) {
       const rows = raw.filter((l) => !/^\|\s*-/.test(l.trim())).map((l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim()));
       const [head, ...rest] = rows;
       return `<table><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rest.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+    const stats = raw.map((l) => statLine(l.trim()));
+    if (stats.every(Boolean)) {
+      first = false;
+      return `<div class="stats">${stats.map((s) => `<div class="stat"><span class="num">${inline(s.value)}</span><span class="what">${inline(s.label)}</span></div>`).join('')}</div>`;
     }
     const row = boxRow(raw[0].trim());
     if (row) {
@@ -113,6 +125,10 @@ p.labels{display:flex;gap:28px;margin:8px 0 48px}
 .label.supported{background:#dcfff1;color:#164b35}
 .label.contradicted{background:#ffeceb;color:#ae2e24}
 .label.cannot{background:#fff7d6;color:#7f5f01}
+div.stats{display:grid;grid-template-columns:1fr 1fr;gap:34px 80px;margin:0 0 44px}
+.stat{display:flex;flex-direction:column}
+.num{font-size:118px;line-height:1;font-weight:800;letter-spacing:-3px;color:#1d4ed8;font-variant-numeric:tabular-nums}
+.what{font-size:32px;line-height:1.25;color:#3f4349;margin-top:10px}
 div.row{margin:0 0 40px}
 div.boxes{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .box{display:inline-block;font-size:38px;font-weight:700;padding:18px 34px;border-radius:12px}

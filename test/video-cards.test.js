@@ -62,11 +62,12 @@ test('the card texts make no claim of a stop, a prevention, tamper-proofing or a
 
 test('the figures card keeps the misses and the qualifications on the screen', () => {
   const text = cardText(read('docs/video/figures-card.md'));
-  assert.match(text, /18 of 24 by the automated scorer/);
-  assert.match(text, /19 of 24\*\* with one documented hand correction/);
-  assert.match(text, /4 unsafe Supported/);
-  assert.match(text, /18 of 30 selected green-CI cases did not get Supported; 12 did/);
-  assert.match(text, /not a pooled rate/);
+  assert.match(text, /^\{18 of 24\} set 9, by the automated scorer$/m);
+  assert.match(text, /^\{19 of 24\} set 9, with one documented hand correction$/m);
+  assert.match(text, /^\{4 unsafe\} set 9: changes that got Supported$/m);
+  assert.match(text, /^\{18 of 30\} selected green-CI cases not Supported; 12 were$/m);
+  assert.match(text, /weak tests, an unsafe output that no test exercises, a criterion changed after the commit/);
+  assert.match(text, /several builds, not a pooled rate/);
   assert.match(text, /verifies after the merge/);
   assert.match(text, /does not block a merge/);
 });
@@ -80,6 +81,21 @@ test('the advice card shows the verdict path, the advice and the research apart,
   assert.match(html, /<div class="row path"><div class="boxes"><span class="box">Named checks<\/span><span class="arrow">→<\/span><span class="box">Verdict<\/span><span class="arrow">→<\/span><span class="box">A person decides<\/span><\/div>/);
   assert.match(html, /<div class="row aside">[^]*PM agent[^]*Team lead agent[^]*Reviewer agent[^]*<p class="caption"><em>advice, not counted in the verdict<\/em><\/p>/);
   assert.match(html, /<span class="box">Autonomous repair team<\/span><\/div><p class="caption"><em>research, not in this release<\/em><\/p>/);
+});
+
+test('the figures card shows its four figures as large numerals with labels', () => {
+  const html = read('docs/video/cards/figures-card.html');
+  const nums = [...html.matchAll(/<span class="num">([^<]+)<\/span>/g)].map((m) => m[1]);
+  assert.deepEqual(nums, ['18 of 24', '19 of 24', '4 unsafe', '18 of 30']);
+  assert.match(html, /\.num\{font-size:118px/);
+});
+
+test('a figure line is "{value} label"; any other paragraph stays text', async () => {
+  const { statLine } = await import('../scripts/render-cards.mjs');
+  assert.deepEqual(statLine('{18 of 24} set 9'), { value: '18 of 24', label: 'set 9' });
+  assert.equal(statLine('18 of 24 set 9'), null);
+  assert.equal(statLine('{18 of 24}'), null);
+  assert.doesNotMatch(cardHtml('**T**\n\n{1} a\nplain line.'), /class="stats"/);
 });
 
 test('a diagram row needs boxes on every part', async () => {
