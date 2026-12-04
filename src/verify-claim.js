@@ -148,6 +148,10 @@ async function takeLease(store, key, now) {
 // 1 Dec, C02: a delivery that came back from a slow Jira call or a slow decide() wrote its old
 // progress over the done progress of the delivery that took over, and its retry posted a second
 // verdict comment).
+// A progress write is also a swap that returns the record it replaced (returnValue 'PREVIOUS').
+// A done record is final: if a write replaced one, the delivery puts it back and stops (review of
+// 4 Dec, R1: a delivery that stopped between its fence and its write replaced the done record of
+// the delivery that took over, and its retry ran the steps again).
 // What this checks and what it does not: Forge KVS has no compare-and-set for a plain key (the
 // conditional transaction applies to custom entities only, which needs a manifest change), so the
 // progress record is written after a fence, not by a compare-and-set. A fence and then a write is
@@ -156,6 +160,14 @@ async function takeLease(store, key, now) {
 // after a takeover. The same holds for a Jira call that is still in flight when the lease ends.
 async function holdsLease(store, key, token) {
   return (await store.get(key))?.token === token;
+}
+
+async function writeProgress(store, key, progress) {
+  const prev = await store.set(key, progress, { keyPolicy: 'OVERRIDE', returnValue: 'PREVIOUS' });
+  if (prev?.value?.done === true) {
+    await store.set(key, prev.value, { keyPolicy: 'OVERRIDE' });
+    throw new Error('another delivery finished this claim; this delivery stops');
+  }
 }
 
 export async function verifyClaim({ issueKey, claim }, deps = {}) {
@@ -178,11 +190,11 @@ export async function verifyClaim({ issueKey, claim }, deps = {}) {
         : { verdict, record, comment, evidence: evidence ?? null, steps: {} };
       // decide() can be slow: the lease can be taken over while it runs.
       await fence();
-      await d.store.set(progressKey, progress);
+      await writeProgress(d.store, progressKey, progress);
     }
     const save = async () => {
       await fence();
-      await d.store.set(progressKey, progress);
+      await writeProgress(d.store, progressKey, progress);
     };
     // Review of 24 Nov, audit order: one event per claim and step, also when the save after the
     // event fails and the queue delivers the claim again.
@@ -231,7 +243,7 @@ export async function verifyClaim({ issueKey, claim }, deps = {}) {
     }
     if (!progress.steps.property) {
       await fence();
-      await d.addVerdictProperty(issueKey, progress.record);
+      await d.addVerdictProperty(issueKey, progress.record, { beforeWrite: fence });
       progress.steps.property = true;
       await save();
     }
