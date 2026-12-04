@@ -5,6 +5,11 @@ row of `docs/CLAIM-REGISTER.md`. On the recording day, tick a box only when the 
 expected text and the voice said only the register sentence. Shots 5a, 6a and 7a are used only if
 they are captured live; else cut them and leave the box empty.
 
+The shots, their sources, their duration targets and their rows come from one file, the shot
+manifest `docs/video/shots.json`. The build of the cut (`scripts/final-cut.mjs`) reads it, and
+`test/final-cut.test.js` checks that this table, `docs/VIDEO-SCRIPT.md` and the claim register
+agree with it. To change a shot, change the manifest first.
+
 How it is verified:
 
 - **live**: seen on the recording site in the sitting. Write the version and the key in the run
