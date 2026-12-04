@@ -1,134 +1,152 @@
-# Demo video: shot list (30 Nov 2026, third version; updated 1 Dec)
+# Demo video: shot list (4 Dec 2026, fourth version)
+
+This version replaces the shot list of 30 Nov (third version, 15 shots, 4:38). The shot list here
+and `docs/video/RECORDING-PLAN.md` use the same shot numbers. The check for each shot is in
+`docs/video/SHOT-TO-CLAIM-CHECKLIST.md`.
 
 **Limit and target.** The official rules (read by the owner on 30 Nov 2026): the video is **less
 than 5 minutes**, shows the project functioning, and is **public on YouTube**, with no third-party
-trademarks and no copyrighted music without permission. Target: **4:15 to 4:40**. The full cut
-below is 4:38. One shot is conditional (shot 11, T08 advice); the fallback is at the end of the
-table.
+trademarks and no copyrighted music without permission. Target: **about 3:30** for the main cut.
+Three shots are conditional (5a, 6a and 7a). Use each one only if it is captured live; else cut
+it. With all three the cut is about 4:15.
 
 **Voice rule.** Each sentence of the voice is a row of `docs/CLAIM-REGISTER.md` (the column
-"Row"). A sentence that is not in the register is not said. Do not say "proves the work is
-correct", "stopped", "prevented", "tamper-proof" or "safe" (see "Sentences we do not say"
-in the register).
-
-**How to record.** `docs/video/RECORDING-PLAN.md` gives the work items, who does each click, what
-to cut and the frame check, for one sitting.
+"Row"). A sentence that is not in the register is not said. Obey "Sentences we do not say" in the
+register. Do not say that the app blocks a merge: the app verifies after the merge.
 
 ## Where the expected texts come from
 
 The expected panel texts are from a stored record: the GitHub answers of the five judge pull
 requests, recorded on 24 Nov (`fixtures/judge-live/`), replayed through the panel's own actions,
 `verifyClaim` and `src/verdict-view.js` (`scripts/judge-live.mjs`; `test/judge-live.test.js` checks
-the verdicts). Commit hashes, coverage figures, check names and test names on the screen are the
-same as in the replay. Times, audit sequence numbers and people are different on the site.
+the verdicts). The live results of 1 Dec (production 2.4.0) and 4 Dec (production 2.5.0) are in
+`docs/SUBMISSION.md`, Appendix B.
 
-**Version.** The texts are those of the first-contact panel (`docs/UI-LIST.md`), which is on
-development 5.19.0 and on production 2.3.0 (`main` 30b4747). Shot 13 needs the sample button
-(PR 141), which is on development 5.20.0 and on production 2.4.0 (30 Nov); on production 2.4.0 on
-1 Dec a sample was opened and closed, and the real verdict was unchanged. Write the version in the run notes. At the panel width the name after "linked by" and
-"Signed off by" is on its own line, with its avatar; that is the expected layout.
+**Version.** Production runs 2.5.0 (built from `main` 40b45f8). Since 2.5.0 the panel shows display
+names. On 2.5.0, U01 was Supported with 11 checks and the line "reproduced". U04 and U12 were seen
+on 2.4.0 only. Check U04 and U12 on 2.5.0 before the recording, and write the version in the run
+notes.
 
 If a text on the screen is different from the text in this file, stop the recording and write the
 difference in the run notes. Do not record over a different result.
 
 ## Source labels
 
-Each shot has one label, and the video shows it as a small caption.
+Each shot has one source. The video shows it as a small caption.
 
-- **live**: a screen recording of the Jira site during this sitting, with real Jira users and the
-  real judge pull requests of the cases repository.
-- **scripted**: a card that we prepared (`docs/video/cards/*.png`, made from `docs/video/*.md`).
+- **live recording**: a screen recording of the Jira site in the recording sitting, with real
+  Jira users and the real judge pull requests of the cases repository.
+- **live screenshot**: one still frame from the live site.
+- **replay**: the recorded GitHub answers in `fixtures/judge-live/`, replayed by
+  `scripts/judge-live.mjs`. Use it only to check a text before the recording. No main shot uses a
+  replay on the screen.
+- **card**: an image that we prepared (`docs/video/cards/*.png`, made from `docs/video/*.md`), or the
+  advice diagram of shot 6.
 
 ## Shot list
 
 **Cut each wait.** A verdict comes about 15 s after the claim. Cut from the claim comment straight
-to the verdict; do not record the wait.
+to the verdict.
 
-| # | Time | Source | Work item and click path | Expected text on the screen | Voice | Row |
-|---|---|---|---|---|---|---|
-| 1 | 0:00-0:20 | scripted | The opening card (`docs/video/cards/opening-card.png`) | The card text | "A person or an AI agent writes done on a work item, and the reviewer sees green CI. In our selected cases, a green CI was not sufficient: 30 selected cases had green CI, and the right answer was not Supported. This app is for the reviewer who accepts done, and for the product owner who writes the criteria." | 30, 26 |
-| 2 | 0:20-0:40 | live | A Jira site that does not have the app: open the installation link, pick the site, approve the scopes; then open a new work item and show the panel **Agile team verifier**. | The consent screen with the app's scopes; then the panel with "1. Edit the acceptance criteria", "2. Linked pull request", "3. Claim". | "The app is deployed to production and installs from its installation link." | 19 |
-| 3 | 0:40-1:05 | live | Work item U01, account A. In the other tab, pull request 17 of the demo cases repository: its title and the test `test_a_huge_account_id_is_404`. Back in the panel: paste the AC line under "1. Edit the acceptance criteria", press **Save and record**; under "2. Linked pull request" type 17 and a reason, press **Link PR**. | "1 AC(s) saved and recorded. Audit seq N."; "PR #17, linked by", the name of account A | "The input is an acceptance criterion with its named test, and the pull request; a person who is not the claimant records the criteria and links the pull request." | 28, 25, 12 |
-| 4 | 1:05-1:15 | live | Work item U01, account B: add the comment `claim: done`. | The comment `claim: done` | "Each claim gets one of three answers: Supported, Contradicted or Cannot verify." | 2 |
-| 5 | 1:15-1:45 | live | U01: the panel at "Verdict"; scroll to "What was not checked". Frame check applies. | Lozenge **Supported**. "Done by the code checks. A person decides to merge or close." "Why: all checks passed". "Human decision": "A person decides to merge or close the work item. No agent can do this." Under "What was proved", first: "AC1 test_passes(test_a_huge_account_id_is_404): test_a_huge_account_id_is_404 passed", "reproduced: 1 test(s) fail on base by an assertion and pass on head; full suite passed". Under "What was not checked": "Not checked: whether the test covers every case of the criterion." | "Supported means the named test passes for the reasons the panel lists; it is not a claim that the work is correct." | 3 |
-| 6 | 1:45-2:10 | live | Work item U04, account B: `claim: done`; cut to the panel at "Verdict" and "What failed". | Lozenge **Contradicted**. "Not done: the evidence contradicts the claim." "Why: test_transfer_accepts_a_typed_account_number passes on base, so it does not reproduce the problem". | "A test that passes on the old code too does not show the fix, so the claim is Contradicted." | 23 |
-| 7 | 2:10-2:30 | live | Work item U12, account B: `claim: done`; cut to the panel at "Verdict". | Lozenge **Cannot verify**. "Not decided: some evidence is missing or not trusted." "Why: money_semantics: a person's sign-off of the merged change is required, and none is recorded". "Human decision": "Supply the missing evidence (see "What was not checked"), then claim again. For a money rule, a person who is not the claimant signs off under "Sign-off of the merged change"." | "A money rule needs a sign-off of the merged commit by a person who is not the claimant." | 11 |
-| 8 | 2:30-2:42 | live | U12, account B. "Sign-off of the merged change": type a reason, press **Sign off the merged change**. | "Merged commit b601a06. The person who made the claim cannot sign off." Then: "You made the latest "done" claim on this work item, so you cannot sign it off. Another person must sign off." | "The claimant is refused." | 11 |
-| 9 | 2:42-2:55 | live | U12, account A. Type a reason, press **Sign off the merged change**. | "Signed off by", the name of account A, "for commit b601a06 on <date>. Audit seq <N>." | "A second person signs off the merged commit." | 11 |
-| 10 | 2:55-3:07 | live | U12, account B: `claim: done` again; cut to the panel at "Verdict". Do not show the "human_signoff" line. | Lozenge **Supported**. "Why: all checks passed". | "With the sign-off of the merged commit, the claim is Supported." | 11 |
-| 11 | 3:07-3:27 | live, **conditional** | Work item T08, account B: `claim: done`; cut to the panel at "Verdict", then scroll to the advice. Needs a review of pull request 21 by the Agile Code Reviewer (account A, Rovo chat) **before** the claim, and the check in the recording plan. | Lozenge **Supported**; then "Advice from a model, not counted" with the reviewer's findings. | "Model advice is shown and is not counted in the verdict. As a gate on set 5, a model reviewer caught 0 of the 4 unsafe cases that the code checks had passed, so it is advice only." | 1, 9 |
-| 12 | 3:27-3:45 | live | The page **Agile team monitor** (Apps menu), account A, at "Audit chain". Frame check applies. | "Chain verified to seq N (M events). Head hash ...". | "Every verdict, approval, link and sign-off is an event in a hash chain that the monitor page checks." | 15 |
-| 13 | 3:45-4:00 | live | A new work item with no verdict, account B (one account): under "Sample results (recorded)" press **Show sample: Contradicted (case U04)**; then **Close the sample**. | The warning "Sample: a recorded result of a real run on the demo cases (case U04, ...). It is not a verdict on this work item. ..."; the sample result; after "Close the sample", the panel as before. | "With one account, the panel shows a recorded result of a real run on the demo cases; a sample is not a verdict on the work item." | 27 |
-| 14 | 4:00-4:25 | scripted, then live | The figures card (`docs/video/cards/figures-card.png`), then the U01 panel at "Never checked by the code checks". | The card text; then the five lines of "Never checked by the code checks", for example "The text of the acceptance criteria: only the named tests and the mechanical checks are run." | "On blind set 9, 19 of 24 cases were right, with one hand correction; the scoring script gives 18. 4 unsafe changes got Supported. Weak tests and harmful changes that no test exercises still pass. The app checks after the merge; it does not block a merge." | 22, 8, 24 |
-| 15 | 4:25-4:38 | scripted | The end card (`docs/video/cards/end-card.png`) | The card text | "Named checks and evidence give the verdict; a person decides." | 1 |
+| # | Time | Source | On the screen | Voice | Row |
+|---|---|---|---|---|---|
+| 1 | 0:00-0:12 | live recording | U04 (Bug, PR 18). The merged pull request 18 with its green CI check. Then the comment `claim: done` by account B. Then the panel lozenge **Contradicted**. | "A developer or an AI agent marks a Jira bug done. The pull request is merged and CI is green. But the regression test also passes on the broken version." | 31 |
+| 2 | 0:12-0:35 | live recording | U04 panel at "Verdict": "Not done: the evidence contradicts the claim." and "Why: test_transfer_accepts_a_typed_account_number passes on base, so it does not reproduce the problem". | "Each claim gets one of three answers: Supported, Contradicted or Cannot verify. A test that passes on the old code too does not show the fix, so the claim is Contradicted." | 2, 23 |
+| 3 | 0:35-1:00 | live recording | A new Bug work item for U01. Account A pastes the AC line, presses **Save and record**, types 17 and a reason, presses **Link PR**. Account B comments `claim: done`. | "The input is an acceptance criterion with its named test, and the pull request. A person who is not the claimant records the criteria and links the pull request." | 28, 25, 12 |
+| 4 | 1:00-1:30 | live recording | U01 panel: lozenge **Supported**; "reproduced: 1 test(s) fail on base by an assertion and pass on head; full suite passed"; "Checks: 11 verified, 0 contradicted, 0 unknown"; then "Not checked: whether the test covers every case of the criterion." | "On case U01 the named test fails on the base and passes on the head, and the panel lists 11 verified checks. Supported means the named test passes for the reasons the panel lists; it is not a claim that the work is correct." | 36, 3 |
+| 5 | 1:30-2:00 | live recording | U12 (Bug, label `money_semantics`, PR 20). Account B claims: **Cannot verify**, "Why: money_semantics: a person's sign-off of the merged change is required, and none is recorded". Account A presses **Sign off the merged change**. Account B claims again: **Supported**. | "A money rule needs a sign-off of the merged commit by a person who is not the claimant. With the sign-off of the merged commit, the claim is Supported." | 11 |
+| 5a | +0:10 | live recording; **only if captured live; else cut** | U12, account B presses **Sign off the merged change** and the panel refuses it: "The person who made the claim cannot sign off." | "The claimant is refused." | 11, 35 |
+| 6 | 2:00-2:25 | card (diagram) | A diagram: the verdict path (named checks, then the verdict, then a person decides). Beside it the PM, team lead and reviewer agents, labelled "advice, not counted in the verdict". Apart from it the autonomous repair team, labelled "research, not in this release". | "The PM, team lead and reviewer agents give advice; the advice is not counted in the verdict. The autonomous repair team is research and is not in this release." | 32 |
+| 6a | +0:20 | live recording; **only if captured live; else cut** | T08 (Story, PR 21) after a review by the Agile Code Reviewer: lozenge **Supported**, then "Advice from a model, not counted". | "Model advice is shown and is not counted in the verdict. As a gate on set 5, a model reviewer caught 0 of the 4 unsafe cases that the code checks had passed, so it is advice only." | 1, 9, 35 |
+| 7 | 2:25-2:45 | live recording | One account. A work item with no verdict: under "Sample results (recorded)" press **Show sample: Contradicted (case U04)**. The warning "It is not a verdict on this work item". Then **Close the sample**. | "With one account, the panel shows a recorded result of a real run on the demo cases; a sample is not a verdict on the work item." | 27 |
+| 7a | +0:15 | live recording; **only if captured live; else cut** | The page **Agile team monitor**, at "Audit chain". Frame check applies. | "Every verdict, approval, link and sign-off is an event in a hash chain that the monitor page checks." | 15, 35 |
+| 8 | 2:45-3:00 | live recording | The install path: open the install link, pick the site, approve the scopes; then the panel on a new work item. Frame check applies (site name). | "The app is deployed to production and installs from its installation link." | 19 |
+| 9 | 3:00-3:18 | card | The figures card (`docs/video/cards/figures-card.png`). | "Set 9: 18 of 24 by the automated scorer, 19 of 24 with one documented hand correction; 4 unsafe Supported. 18 of 30 selected green-CI cases did not get Supported; 12 did; several builds; not a pooled rate; the app verifies after the merge." | 34 (22, 24) |
+| 10 | 3:18-3:30 | card | The end card (`docs/video/cards/end-card.png`). | "Named checks establish the evidence. Agents assist the team. People keep the final decision." | 33 |
 
-**Fallbacks for the conditional shots.**
+Length: the main cut (shots 1 to 10) is 3:30. With 5a, 6a and 7a it is 4:15.
 
-- **Shot 11 (T08 advice).** The advice was shown beside a verdict once, on development on 22 Nov;
-  it was never verified on production (`docs/BONUS-PRIZES-2026-11-30.md`). Record it only if the
-  check in the recording plan shows the advice on the recording site. Else cut it (-20 s), and say
-  row 1 and row 9 over shot 14's figures card instead: no new screen.
-- **Shot 13 (sample button).** Not conditional since 1 Dec: on production 2.4.0 a sample was
-  opened and closed, and the real verdict was unchanged. If a take fails, cut it (-15 s).
-- **With both cut** the cut is 4:03. To stay in the target, add the person check (20 s, after shot
-  4): account B links pull request 18 on a new U04 work item, claims, and gets **Cannot verify**
-  with "the link to PR #18 was made by the claimant, so it does not count; another person links the
-  PR". Voice: "A pull request that does not name the work item counts only when a person other than
-  the claimant links it." (row 12). This screen was not seen live before; check it in the
-  preparation.
+**Conditional shots.** These screens were not verified on a live production site (row 35):
+
+- **5a (claimant refusal).** The refusal is built and measured (row 11). It was not yet seen on a
+  live site. Use the shot only if the recording shows the refusal. Else cut it.
+- **6a (reviewer advice).** A reviewer agent was not verified on production. Use the shot only if
+  the recording shows the advice. Else cut it. Shot 6 says the same point as a diagram.
+- **7a (monitor).** The monitor page was not checked on the fresh site. Use the shot only if the
+  recording shows "Audit chain" without an account id. Else cut it.
+
+## Cards
+
+The cards are made by `node scripts/render-cards.mjs` from `docs/video/*.md`, and
+`test/video-cards.test.js` checks them. This version does not change the card sources.
+
+- The opening card is not in the new cut. Shot 1 is a live recording.
+- **Figures card: card text for the next card build.** The committed figures card says "Blind set
+  9: 19 of 24 right (one hand correction: the scoring script gives 18)". `test/video-cards.test.js`
+  pins that text, so the card source stays as it is for now. Text for the next card build (it
+  needs a change of that test, by a separate PR):
+
+  > **Set 9: 18 of 24 by the automated scorer, 19 of 24 with one documented hand correction; 4 unsafe Supported**
+  >
+  > 18 of 30 selected green-CI cases did not get Supported; 12 did; several builds; not a pooled
+  > rate; the app verifies after the merge.
+
+- **End card: card text for the next card build.** The committed end card says "Named checks and
+  evidence give the verdict. A person decides." (row 1). Text for the next card build: "Named
+  checks establish the evidence. Agents assist the team. People keep the final decision." (row 33).
+- **Advice diagram (shot 6).** Not a card of `scripts/render-cards.mjs` yet. Make it as one image
+  with the two labels "advice, not counted in the verdict" and "research, not in this release".
 
 ## The voice, as one script
 
 Read this aloud in one take, or shot by shot. Each sentence is a row of the claim register. The
 bracketed lines are not read.
 
-> [1, opening card] A person or an AI agent writes done on a work item, and the reviewer sees
-> green CI. In our selected cases, a green CI was not sufficient: 30 selected cases had green CI,
-> and the right answer was not Supported. This app is for the reviewer who accepts done, and for
-> the product owner who writes the criteria.
+> [1, U04 claim] A developer or an AI agent marks a Jira bug done. The pull request is merged and
+> CI is green. But the regression test also passes on the broken version.
 >
-> [2, install] The app is deployed to production and installs from its installation link.
+> [2, U04 verdict] Each claim gets one of three answers: Supported, Contradicted or Cannot verify.
+> A test that passes on the old code too does not show the fix, so the claim is Contradicted.
 >
-> [3, input] The input is an acceptance criterion with its named test, and the pull request; a
+> [3, setup] The input is an acceptance criterion with its named test, and the pull request. A
 > person who is not the claimant records the criteria and links the pull request.
 >
-> [4, claim] Each claim gets one of three answers: Supported, Contradicted or Cannot verify.
+> [4, U01] On case U01 the named test fails on the base and passes on the head, and the panel
+> lists 11 verified checks. Supported means the named test passes for the reasons the panel lists;
+> it is not a claim that the work is correct.
 >
-> [5, Supported] Supported means the named test passes for the reasons the panel lists; it is not a
-> claim that the work is correct.
+> [5, U12] A money rule needs a sign-off of the merged commit by a person who is not the claimant.
+> With the sign-off of the merged commit, the claim is Supported.
 >
-> [6, Contradicted] A test that passes on the old code too does not show the fix, so the claim is
-> Contradicted.
+> [5a, only if captured live] The claimant is refused.
 >
-> [7, Cannot verify] A money rule needs a sign-off of the merged commit by a person who is not the
-> claimant.
+> [6, advice diagram] The PM, team lead and reviewer agents give advice; the advice is not counted
+> in the verdict. The autonomous repair team is research and is not in this release.
 >
-> [8] The claimant is refused.
+> [6a, only if captured live] Model advice is shown and is not counted in the verdict. As a gate on
+> set 5, a model reviewer caught 0 of the 4 unsafe cases that the code checks had passed, so it is
+> advice only.
 >
-> [9] A second person signs off the merged commit.
+> [7, sample] With one account, the panel shows a recorded result of a real run on the demo cases;
+> a sample is not a verdict on the work item.
 >
-> [10] With the sign-off of the merged commit, the claim is Supported.
+> [7a, only if captured live] Every verdict, approval, link and sign-off is an event in a hash chain
+> that the monitor page checks.
 >
-> [11, advice, conditional] Model advice is shown and is not counted in the verdict. As a gate on
-> set 5, a model reviewer caught 0 of the 4 unsafe cases that the code checks had passed, so it
-> is advice only.
+> [8, install] The app is deployed to production and installs from its installation link.
 >
-> [12, audit chain] Every verdict, approval, link and sign-off is an event in a hash chain that
-> the monitor page checks.
+> [9, figures] Set 9: 18 of 24 by the automated scorer, 19 of 24 with one documented hand
+> correction; 4 unsafe Supported. 18 of 30 selected green-CI cases did not get Supported; 12 did;
+> several builds; not a pooled rate; the app verifies after the merge.
 >
-> [13, sample] With one account, the panel shows a recorded result of a real run on
-> the demo cases; a sample is not a verdict on the work item.
->
-> [14, figures] On blind set 9, 19 of 24 cases were right, with one hand correction; the scoring
-> script gives 18. 4 unsafe changes got Supported. Weak tests and harmful changes that no test
-> exercises still pass. The app checks after the merge; it does not block a merge.
->
-> [15, end card] Named checks and evidence give the verdict; a person decides.
+> [10, close] Named checks establish the evidence. Agents assist the team. People keep the final
+> decision.
 
 ## After the recording
 
 - Write the version of the site, the work item keys, and each verdict in the run notes.
 - Write any text that was different from this file, with the shot number.
+- Tick each line of `docs/video/SHOT-TO-CLAIM-CHECKLIST.md`.
 - Do the frame check (`docs/video/RECORDING-PLAN.md`) on the cut.
 - Check the length (less than 5 minutes), upload to YouTube as public, and put the link in
   `docs/SUBMISSION.md`, "Links".
