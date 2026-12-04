@@ -8,7 +8,8 @@ import { auditSeqs, readApprovals } from './approvals.js';
 import { collectGithub, collectPrStats } from './github-evidence.js';
 import { releaseClaim } from './claim-intake.js';
 import { latestPrLink } from './pr-link.js';
-import { addComment, findComment } from './jira.js';
+import { addComment, findComment, userDisplayName } from './jira.js';
+import { namePeople } from './comment-names.js';
 import { LATEST_DONE_KEY } from './sign-off.js';
 import { addVerdictProperty, collectJira, collectReviews, readMarkRemoval } from './jira-evidence.js';
 import { formatAdvice, withAdvice } from './review-advice.js';
@@ -102,7 +103,7 @@ export function latestNotChecked(entries, verdicts) {
 }
 
 const DEFAULT_DEPS = {
-  collectJira, collectGithub, collectPrStats, collectReviews, addVerdictProperty, appendAudit, readAudit, addComment, findComment, fetchFn: fetch, store: kvs,
+  collectJira, collectGithub, collectPrStats, collectReviews, addVerdictProperty, appendAudit, readAudit, addComment, findComment, displayName: userDisplayName, fetchFn: fetch, store: kvs,
   readMarkRemoval,
   releaseClaim,
   env: () => ({ repo: process.env.GITHUB_REPO, token: process.env.GITHUB_TOKEN }),
@@ -433,6 +434,8 @@ export async function decide({ issueKey, claim }, d) {
     record.evidenceHash = evidence.hash;
     comment = `${comment}\n${formatEvidence(evidence)}`;
   }
+  // Display only (4 Dec): the comment names people, never by account id. The record keeps the id.
+  comment = await namePeople(comment, { lookup: d.displayName, claimant: claim.by ?? null });
   console.log('verdict', issueKey, claim.type, verdict.result, JSON.stringify(github.meta ?? {}));
   return { verdict, record, comment, evidence };
 }
