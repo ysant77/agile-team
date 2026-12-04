@@ -67,3 +67,26 @@ production 2.5.0 (until now seen on 2.4.0 only). After the sitting, give the lea
 times and "Checks:" lines without keys or site names. The lead then updates claim register rows
 19 and 23 and `docs/SUBMISSION.md`, Appendix B. If a verdict is not the expected one, stop and
 report it before the edit.
+
+## 4. The cut (after the sitting)
+
+One command builds the 3:30 cut from the shot manifest `docs/video/shots.json` (same shot order
+as this sheet). It needs ffmpeg and ffprobe.
+
+1. Put the clips in the folder `video-footage/` at the top of the repository. Git ignores this
+   folder and `video-build/`. Clip names: `shot-01.mov` to `shot-08.mov` (also `.mp4` or `.m4v`),
+   and `shot-05a`, `shot-06a`, `shot-07a` only if captured. Trim each wait before you copy a clip.
+2. Put one voice file for each shot in the same folder: `voice-01.m4a` to `voice-10.m4a` (also
+   `.wav`, `.aiff` or `.mp3`), and `voice-05a` and so on for a captured optional shot. Read the
+   sentence of `docs/VIDEO-SCRIPT.md`, "The voice, as one script".
+3. Run `node scripts/final-cut.mjs --check`. It lists each missing clip, each missing voice file,
+   a shot with no claim row, and a total over 3:30 plus 10 s. Fix each line, then run
+   `node scripts/final-cut.mjs`. The result is `video-build/final-cut.mp4` with a caption track,
+   and `video-build/captions.srt` for the YouTube upload.
+
+Before the sitting, `node scripts/final-cut.mjs --draft` builds a timing draft
+(`video-build/draft-timing-NOT-EVIDENCE.mp4`). Each live shot that is not recorded is a grey frame
+marked "DRAFT, NOT EVIDENCE". Never upload the draft. The ffmpeg on this machine has no text
+filter, so the captions are a sidecar file and a soft track, not burned in. A captured optional
+shot makes the cut longer than 3:40 and the build stops; to keep it, cut other waits, or set
+`--max-seconds` (less than 300) after the owner agrees.

@@ -1,0 +1,20 @@
+{
+  "about": "The shot manifest of the 3:30 cut. It is the one source for scripts/final-cut.mjs and for docs/video/SHOT-TO-CLAIM-CHECKLIST.md (test/final-cut.test.js checks that the checklist, docs/VIDEO-SCRIPT.md and the claim register agree with it). Live files and voice files are in a local footage folder that git ignores.",
+  "targetSeconds": 210,
+  "marginSeconds": 10,
+  "shots": [
+    { "id": "1",  "kind": "live", "file": "shot-01.mov", "seconds": 12, "rows": [31] },
+    { "id": "2",  "kind": "live", "file": "shot-02.mov", "seconds": 23, "rows": [2, 23] },
+    { "id": "3",  "kind": "live", "file": "shot-03.mov", "seconds": 25, "rows": [28, 25, 12] },
+    { "id": "4",  "kind": "live", "file": "shot-04.mov", "seconds": 30, "rows": [36, 3] },
+    { "id": "5",  "kind": "live", "file": "shot-05.mov", "seconds": 30, "rows": [11] },
+    { "id": "5a", "kind": "live", "file": "shot-05a.mov", "seconds": 10, "rows": [11, 35], "optional": true },
+    { "id": "6",  "kind": "card", "file": "docs/video/cards/advice-card.png", "seconds": 25, "rows": [32] },
+    { "id": "6a", "kind": "live", "file": "shot-06a.mov", "seconds": 20, "rows": [1, 9, 35], "optional": true },
+    { "id": "7",  "kind": "live", "file": "shot-07.mov", "seconds": 20, "rows": [27] },
+    { "id": "7a", "kind": "live", "file": "shot-07a.mov", "seconds": 15, "rows": [15, 35], "optional": true },
+    { "id": "8",  "kind": "live", "file": "shot-08.mov", "seconds": 15, "rows": [19] },
+    { "id": "9",  "kind": "card", "file": "docs/video/cards/figures-card.png", "seconds": 18, "rows": [34, 22, 24] },
+    { "id": "10", "kind": "card", "file": "docs/video/cards/end-card.png", "seconds": 12, "rows": [33] }
+  ]
+}
