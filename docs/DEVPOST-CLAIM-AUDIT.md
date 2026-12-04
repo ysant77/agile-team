@@ -22,7 +22,7 @@ this audit changed.
 | "The claimant comments `claim: done`. Code (not a model) checks the claim ... with the reason." | 1, 2 | none |
 | "The checks include: the named test fails on the old code ... on the right commit." | 37 (new) | row added |
 | "The acceptance criteria and the pull request link count only when a person who is not the claimant made them." | 25, 12 | none |
-| "A money rule needs a sign-off of the merged commit by a person who is not the claimant; the claimant is refused (built and measured; not yet seen on a live site)." | 11, 35 | reworded to row 11; the refusal marked as not seen live |
+| "A money rule needs a sign-off of the merged commit by a person who is not the claimant; the claimant is refused (built and measured; seen once on production, 4 Dec)." | 11, 35 | reworded to row 11; the refusal marked as not seen live; after the recording sitting (4 Dec) marked as seen once on production |
 | "Every verdict, approval, link and sign-off is an event in a hash chain that the monitor page checks." | 15 | reworded to row 15 ("a Jira page" was not the row wording) |
 | "The named test passes for the reasons the panel lists. It is not a claim that the work is correct." | 3 | none |
 | "The panel lists what was not checked, and what the code checks never check, for example the text of the criterion." | 3 (evidence), 7 | none |
@@ -33,8 +33,8 @@ this audit changed.
 | "Weak tests, and harmful changes that no test exercises, still pass." | 7, 8 | none |
 | "Three Rovo agents help: ... and a person decides." | 38 (new), 32 | row added; "and a person decides" added from row 1 |
 | "Model advice is not counted in the verdict. As a gate on set 5 ... advice only." | 9 | none |
-| "The app is deployed to production ... eight production claims gave the expected verdicts (...)." | 19 | none; **open** until the recording sitting (below) |
-| "This is eight claims, not a measurement." | 19 (status "live, n = k") | none |
+| "The app is deployed to production ... thirteen production claims gave the expected verdicts (...)." | 19 | after the recording sitting (4 Dec): eight changed to thirteen, with the five claims of the sitting (below) |
+| "This is thirteen claims, not a measurement." | 19 (status "live, n = k") | eight changed to thirteen |
 | "Rovo Dev Code Reviewer uses a model ... named checks and evidence give the verdict, and a person decides." | 42 (new), 1 | row added |
 | "What's next (not built). ..." | 40 (new) | marked "not built"; "blocks Done" reworded to "keeps a work item from Done" |
 
@@ -67,15 +67,18 @@ The numbered steps are instructions, not claims. The claims in them:
 | "as a gate on four unsafe cases, the model reviewer caught none, so it is advice only; the discovery agent is not a defect finder." | 9, 10 | none |
 | "Live, the reviewer's advice was shown beside a verdict once, on development." | 41 (new) | row added |
 
-## Rows that wait for the recording sitting
+## Rows after the recording sitting (4 Dec)
 
-These are listed in `docs/DEVPOST-TEXT.md`, "Open until the recording sitting", and are not
-stated as done:
+`docs/DEVPOST-TEXT.md`, "After the recording sitting (4 Dec)", lists them. Closed by the sitting on
+production 2.5.0:
 
-- row 19: the production count and list after the sitting;
-- row 23: U04 Contradicted on 2.5.0 (seen on 2.4.0 only);
-- U12 on 2.5.0 (row 11: Cannot verify, then Supported; seen on 2.4.0 only);
-- the claimant's own sign-off refused on a live site (rows 11 and 35, shot 5a).
+- row 19: the production count and list (thirteen claims, 13 of 13 as expected);
+- row 23: U04 Contradicted on 2.5.0;
+- row 11: U12 Cannot verify, then Supported on 2.5.0;
+- rows 11 and 35: the claimant's own sign-off refused on a live site (once; shot 5a).
+
+Still open: the install on a fresh site (row 19; the app was already installed on the site of the
+sitting), shots 6a and 7a (row 35), and the final voice of the video.
 
 ## PR 157 (no account id in the verdict comment)
 
@@ -83,4 +86,4 @@ PR 157 is on `main` and not on production 2.5.0. A search of `README.md`, `docs/
 `docs/JUDGE-QUICKSTART.md`, `docs/JUDGE-PATH.md` and `docs/SUBMISSION.md` found no text that says
 production has it. The texts about names say that the **panel** shows display names since 2.5.0
 (and names in place of account ids since 2.3.0); `docs/JUDGE-PATH.md` says that a check line still
-shows the account id. `docs/DEVPOST-TEXT.md` now says so in "Open until the recording sitting".
+shows the account id. `docs/DEVPOST-TEXT.md` says so under "After the recording sitting (4 Dec)".

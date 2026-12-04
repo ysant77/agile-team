@@ -44,7 +44,7 @@ words.
 > hold; changed lines are covered; the report is from the pinned workflow on the right commit. The
 > acceptance criteria and the pull request link count only when a person who is not the claimant
 > made them. A money rule needs a sign-off of the merged commit by a person who is not the
-> claimant; the claimant is refused (built and measured; not yet seen on a live site). Every
+> claimant; the claimant is refused (built and measured; seen once on production, 4 Dec). Every
 > verdict, approval, link and sign-off is an event in a hash chain that the monitor page checks.
 >
 > **What "Supported" means.** The named test passes for the reasons the panel lists. It is not a
@@ -67,9 +67,10 @@ words.
 > so it gives advice only.
 >
 > **On a real site.** The app is deployed to production and can be installed from its install
-> link; eight production claims gave the expected verdicts (Supported, Contradicted, Supported,
-> Supported, Contradicted, Cannot verify, Supported, Supported). This is eight claims, not a
-> measurement.
+> link; thirteen production claims gave the expected verdicts: eight before 4 Dec (Supported,
+> Contradicted, Supported, Supported, Contradicted, Cannot verify, Supported, Supported) and five
+> on production 2.5.0 on 4 Dec (U04 Contradicted; U01 Supported twice; U12 Cannot verify, then
+> Supported after a sign-off by another person). This is thirteen claims, not a measurement.
 >
 > **How it differs from Atlassian's own check.** Rovo Dev Code Reviewer uses a model to compare the
 > pull request with the text of the criteria and gives advice. This app does not read that text;
@@ -123,7 +124,7 @@ Limit: unknown. About 290 words. The full route, with the AC line of each case, 
 >
 > Expected: U01 Supported; U04 Contradicted; U20 Contradicted; U12 Cannot verify, then Supported;
 > T08 Supported (the reviewer's advice shows only if the Agile Code Reviewer was run on PR 21
-> first). U01, U04 and U12 were seen on production; U20 and T08 only on a development site
+> first). U01, U04 and U12 were seen on production (also on 2.5.0, 4 Dec); U20 and T08 only on a development site
 > (22 Nov). A one-page version with three cases is `docs/JUDGE-QUICKSTART.md`.
 
 Owner check before you paste: the claim in step 1 ("no other setting") is true for production on
@@ -158,19 +159,25 @@ bank).
 - Installation link: in the form only, not in this repository.
 - Video: the YouTube link (public, less than 5 minutes). Added after the recording sitting.
 
-## Open until the recording sitting
+## After the recording sitting (4 Dec)
 
-These claims are not stated as done in the text above. Each waits for the owner's recording sitting
-on production 2.5.0 (`docs/video/RUN-SHEET.md`):
+The owner's recording sitting was on production 2.5.0 on 4 Dec, on a new free Jira site with two
+accounts and the work type Bug (`docs/SUBMISSION.md`, Appendix B). These items are now closed in
+the text above:
 
-- **Row 19** (the production count, "eight production claims"): the U04 and U12 claims of the
-  sitting are new production claims; the lead updates the count and the list after the sitting.
-- **Row 23** (U04 Contradicted): seen on 2.4.0, not yet repeated on 2.5.0.
-- **U12 on 2.5.0** (row 11: Cannot verify, then Supported after the sign-off): seen on 2.4.0, not
-  yet repeated on 2.5.0. After the sitting the lead updates rows 19 and 23 and `docs/SUBMISSION.md`,
-  Appendix B.
-- **The claimant's own sign-off is refused** (rows 11 and 35, shot 5a): built and measured; not yet
-  seen on a live site. The text says "not yet seen on a live site" until it is.
+- **Row 19** (the production count): thirteen production claims, 13 of 13 as expected.
+- **Row 23** (U04 Contradicted): seen on 2.5.0.
+- **U12 on 2.5.0** (row 11): Cannot verify, then Supported after a sign-off by the other account.
+- **The claimant's own sign-off is refused** (rows 11 and 35, shot 5a): seen once on 2.5.0. The
+  panel said that the claimant made the latest "done" claim and that another person must sign off.
+
+These items stay open, and the text above does not state them as done:
+
+- **The install on a fresh site** (row 19): not observed on 4 Dec. The app was already installed on
+  the site of the sitting (shot 8 was not recorded).
+- **Reviewer advice on production** (shot 6a) and **the monitor page** (shot 7a): not tried in the
+  sitting (row 35).
+- **The video:** the final voice is not recorded, and the video link is not added.
 
 The verdict comment without account ids (PR 157) is on `main`, not on production 2.5.0. No text
 here says that production has it.

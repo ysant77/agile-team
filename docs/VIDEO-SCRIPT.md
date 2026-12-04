@@ -65,14 +65,15 @@ to the verdict.
 
 Length: the main cut (shots 1 to 10) is 3:30. With 5a, 6a and 7a it is 4:15.
 
-**Conditional shots.** These screens were not verified on a live production site (row 35):
+**Conditional shots.** Before the sitting of 4 Dec these screens were not verified on a live
+production site (row 35). The sitting captured 5a only:
 
-- **5a (claimant refusal).** The refusal is built and measured (row 11). It was not yet seen on a
-  live site. Use the shot only if the recording shows the refusal. Else cut it.
-- **6a (reviewer advice).** A reviewer agent was not verified on production. Use the shot only if
-  the recording shows the advice. Else cut it. Shot 6 says the same point as a diagram.
-- **7a (monitor).** The monitor page was not checked on the fresh site. Use the shot only if the
-  recording shows "Audit chain" without an account id. Else cut it.
+- **5a (claimant refusal).** The refusal is built and measured (row 11). It was seen once on
+  production 2.5.0 in the recording sitting (4 Dec), and captured as a still picture, not a clip.
+- **6a (reviewer advice).** A reviewer agent was not verified on production. Not tried in the
+  sitting of 4 Dec, so cut it. Shot 6 says the same point as a diagram.
+- **7a (monitor).** The monitor page was not checked on the fresh site. Not tried in the sitting of
+  4 Dec, so cut it.
 
 ## Cards
 

@@ -3,6 +3,14 @@
 One page for the owner's sitting. The shots and the voice are in `docs/VIDEO-SCRIPT.md`; the full
 plan and the frame check are in `docs/video/RECORDING-PLAN.md`. Tick each box on the day.
 
+**Result of the sitting (4 Dec).** Captured: shots 1, 2, 3, 4, 5, 5a (as a still picture, not a
+clip) and 7. Not captured: 6a, 7a and 8 (the app was already installed on the site, so the install
+was not recorded). The final voice is not recorded. All claims gave the expected verdicts; the
+results are in `docs/SUBMISSION.md`, Appendix B.
+
+**Recorder limit.** If you stop the macOS screen recorder early, it discards the file. Let each
+recording end by its time limit, then trim the clip.
+
 **Version.** Record on production 2.5.0. Do not deploy before or during the sitting. Nothing new
 goes to production until the owner approves a deploy. The comment-name change (PR 157: the verdict
 comment shows a name or a role word, not an account id) is on `main` but **not on production
@@ -38,16 +46,16 @@ Cut each wait: a verdict comes about 15 s after the claim.
 
 | Shot | Who | Do | Expect | Done |
 |---|---|---|---|---|
-| 1 | B | Show pull request 18 merged with its green CI check. Comment `claim: done` on U04. | Lozenge **Contradicted** | [ ] |
-| 2 | B | Show the U04 panel at "Verdict" and "Why". | "Why: test_transfer_accepts_a_typed_account_number passes on base, so it does not reproduce the problem" | [ ] |
-| 3 | A, then B | On U01: paste the AC line, **Save and record**, link PR 17 with a reason. B comments `claim: done`. | The AC and the link in the panel | [ ] |
-| 4 | B | Show the U01 panel. | **Supported**; the line "reproduced"; "Checks: 11 verified, 0 contradicted, 0 unknown" | [ ] |
-| 5 | B, A, B | B comments `claim: done` on U12. A presses **Sign off the merged change** with a reason. B comments `claim: done` again. | **Cannot verify** ("a person's sign-off of the merged change is required"), then **Supported** | [ ] |
-| 5a | B | Only if captured live; else cut. Before A's sign-off, B presses **Sign off the merged change**. | The panel refuses it | [ ] |
-| 6a | B | Only if captured live; else cut. `claim: done` on T08 after a stored review. | "Advice from a model, not counted" | [ ] |
-| 7 | B | On the sample item: **Show sample: Contradicted (case U04)**, then **Close the sample**. | The warning, then the panel as before | [ ] |
-| 7a | A | Only if captured live; else cut. Apps menu, **Agile team monitor**, "Audit chain" only. | "Chain verified to seq N" | [ ] |
-| 8 | Administrator | On a site without the app: install link, pick the site, approve the scopes, open the panel. | The panel on a new work item | [ ] |
+| 1 | B | Show pull request 18 merged with its green CI check. Comment `claim: done` on U04. | Lozenge **Contradicted** | [x] captured |
+| 2 | B | Show the U04 panel at "Verdict" and "Why". | "Why: test_transfer_accepts_a_typed_account_number passes on base, so it does not reproduce the problem" | [x] captured |
+| 3 | A, then B | On U01: paste the AC line, **Save and record**, link PR 17 with a reason. B comments `claim: done`. | The AC and the link in the panel | [x] captured |
+| 4 | B | Show the U01 panel. | **Supported**; the line "reproduced"; "Checks: 11 verified, 0 contradicted, 0 unknown" | [x] captured |
+| 5 | B, A, B | B comments `claim: done` on U12. A presses **Sign off the merged change** with a reason. B comments `claim: done` again. | **Cannot verify** ("a person's sign-off of the merged change is required"), then **Supported** | [x] captured |
+| 5a | B | Only if captured live; else cut. Before A's sign-off, B presses **Sign off the merged change**. | The panel refuses it | [x] still picture |
+| 6a | B | Only if captured live; else cut. `claim: done` on T08 after a stored review. | "Advice from a model, not counted" | [ ] not captured |
+| 7 | B | On the sample item: **Show sample: Contradicted (case U04)**, then **Close the sample**. | The warning, then the panel as before | [x] captured |
+| 7a | A | Only if captured live; else cut. Apps menu, **Agile team monitor**, "Audit chain" only. | "Chain verified to seq N" | [ ] not captured |
+| 8 | Administrator | On a site without the app: install link, pick the site, approve the scopes, open the panel. | The panel on a new work item | [ ] not captured |
 
 Shots 6, 9 and 10 are cards.
 
@@ -62,8 +70,9 @@ item keys. For each claim write:
 - any panel text that is different from `docs/VIDEO-SCRIPT.md`;
 - which of shots 5a, 6a and 7a were captured.
 
-**The repeat of U04 and U12 on 2.5.0.** Shots 1, 2 and 5 are also the first claims of U04 and U12 on
-production 2.5.0 (until now seen on 2.4.0 only). After the sitting, give the lead the verdicts,
+**The repeat of U04 and U12 on 2.5.0.** Done on 4 Dec: U04 Contradicted, U12 Cannot verify, then
+Supported, as expected (rows 19 and 23 and `docs/SUBMISSION.md`, Appendix B, are updated). Shots
+1, 2 and 5 were the first claims of U04 and U12 on production 2.5.0 (before, seen on 2.4.0 only). After the sitting, give the lead the verdicts,
 times and "Checks:" lines without keys or site names. The lead then updates claim register rows
 19 and 23 and `docs/SUBMISSION.md`, Appendix B. If a verdict is not the expected one, stop and
 report it before the edit.
