@@ -232,7 +232,7 @@ is from the claim to the verdict comment.
 | U04 (PR 18) | Contradicted: "test_transfer_accepts_a_typed_account_number passes on base, so it does not reproduce the problem" | Checks: 9 verified, 1 contradicted, 1 unknown | 15.0 |
 | U01 (PR 17), work item 1 | Supported | Checks: 11 verified, 0 contradicted, 0 unknown | 11.5 |
 | U01 (PR 17), work item 2 | Supported | Checks: 11 verified, 0 contradicted, 0 unknown | 12.2 |
-| U12 (PR 20, label `money_semantics`), first claim | Cannot verify: "money_semantics: a person's sign-off of the merged change is required, and none is recorded" | (not in the run notes) | 10.1 |
+| U12 (PR 20, label `money_semantics`), first claim | Cannot verify: "money_semantics: a person's sign-off of the merged change is required, and none is recorded" | Checks: 11 verified, 0 contradicted, 1 unknown | 10.1 |
 | U12, second claim, after the sign-off by the other account | Supported | Checks: 12 verified, 0 contradicted, 0 unknown | 9.6 |
 
 - Between the two U12 claims, the claimant pressed **Sign off the merged change**. The panel
