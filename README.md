@@ -39,14 +39,10 @@ without Rovo.
 - Every verdict, approval, link and sign-off is an event in a hash chain that the monitor page
   checks.
 - **The measured difference is small.** On blind set 4 (24 cases, the only set with this
-  comparison), the standard GitHub rules were right on 9. GitHub rules with this project's own
-  reproduction and coverage scripts as required checks were right on 13, the same as the app.
-  They failed in different ways: the hardened rules passed none of the 9 correct changes and 1
-  case that is not a correct change; the app (the set 4 build) passed 8 of the 9 correct changes
-  and also 9 cases that are not correct changes, 8 of them wrong (`docs/SUBMISSION.md`,
-  Appendix A). On the later blind set 9 (24 other cases, a later build) the app passed 4 wrong
-  changes; that set has no comparison with CI rules, and the two sets are not pooled
-  (`docs/CLAIM-REGISTER.md`, row 22).
+  comparison), GitHub rules with this project's own reproduction and coverage scripts as required
+  checks were right on 13 cases, the same as the app. The two failed in different ways. The table
+  and the later sets are in `docs/SUBMISSION.md`, Appendix A, and `docs/CLAIM-REGISTER.md`,
+  rows 22 and 44.
 
 **What a judge can and cannot test.** The app reads one GitHub repository: the public demo cases
 repository [`ysant77/yms-bank-demo-cases`](https://github.com/ysant77/yms-bank-demo-cases), with
