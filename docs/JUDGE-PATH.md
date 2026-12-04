@@ -1,4 +1,4 @@
-# Judge path (updated 1 Dec 2026; production 2.5.0 on 4 Dec)
+# Judge path (updated 1 Dec 2026; production 2.5.0 recorded 4 Dec)
 
 A route through the app on your own Jira site: the three verdict states on five real benchmark
 cases, a sign-off by a second person, and a model's advice that is not counted. Each case is from
@@ -10,7 +10,7 @@ copied from the result files. The video (`docs/VIDEO-SCRIPT.md`) is a shorter cu
 A one-page version of this route is in `docs/JUDGE-QUICKSTART.md`.
 
 This route needs no REST console and no help from the owner after the install. The app is on
-production (2.5.0 since 4 Dec, built from `main` 40b45f8; 2.4.0 before), the five judge pull requests (17 to 21) are merged on the demo cases
+production (2.5.0 since 1 Dec, built from `main` 40b45f8; 2.4.0 before), the five judge pull requests (17 to 21) are merged on the demo cases
 repository, and the install link is in the Devpost entry. The app reads only that repository.
 Design: `docs/DESIGN-FRESH-SITE.md`. The verdict path does not call Rovo, but a claim on a site
 without Rovo was not made: the free test site showed Rovo, so "works without Rovo" is not proven.
@@ -34,9 +34,11 @@ showed the warning that the sample is not a verdict on the work item and that sh
 nothing; after "Close the sample" the real verdict was unchanged and the warning was gone.
 In "2. Linked pull request" the panel shows the name of the person who linked the PR, with an
 avatar; the check line "pr_link: PR #N linked by ..." still shows the account id.
-**4 Dec, production 2.5.0** (built from `main` 40b45f8). Since 2.5.0 the panel shows display
-names. On a fresh free site with two accounts and the work type Bug (account A records the
-criterion and links the PR; account B claims), U01 was Supported again, with 11 checks and the line
+**1 Dec (recorded 4 Dec), production 2.5.0** (built from `main` 40b45f8). The deploy of 2.5.0 is
+recorded at 1 Dec 22:17 SGT. The U01 claim on 2.5.0 came after the deploy, the same evening; its
+exact time is not known. Since 2.5.0 the panel shows display names. On a fresh free site with two
+accounts and the work type Bug (account A records the criterion and links the PR; account B
+claims), U01 was Supported again, with 11 checks and the line
 "reproduced". U04 and U12 were not yet repeated on 2.5.0; their results above are from 2.4.0. Not
 verified on a live site: a sign-off attempt by the claimant, a reviewer agent on production, a call
 from an MCP client, and the monitor page on the fresh site.

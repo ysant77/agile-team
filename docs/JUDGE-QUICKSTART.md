@@ -41,7 +41,7 @@ One page for a judge. The full route, with all five cases and the reasons, is in
 | Case | PR | Expected verdict | Seen on production (1 Dec, 2.4.0) |
 |---|---|---|---|
 | U04 | 18 | **Contradicted**. "Why: test_transfer_accepts_a_typed_account_number passes on base, so it does not reproduce the problem". | about 8 s after the claim |
-| U01 | 17 | **Supported**. "Checks: 11 verified, 0 contradicted, 0 unknown", with the line "reproduced". | about 11 s after the claim; Supported again on 2.5.0 (4 Dec) |
+| U01 | 17 | **Supported**. "Checks: 11 verified, 0 contradicted, 0 unknown", with the line "reproduced". | about 11 s after the claim; Supported again on 2.5.0 (1 Dec, recorded 4 Dec) |
 | U12 | 20 | First **Cannot verify**: a person's sign-off of the merged change is required. After the sign-off by account A and a new claim by account B: **Supported**. | about 7 s, then about 10 s after the second claim |
 
 Expect each verdict in about 15 s. U04 and U12 were not yet repeated on 2.5.0.

@@ -19,7 +19,7 @@ register. Do not say that the app blocks a merge: the app verifies after the mer
 The expected panel texts are from a stored record: the GitHub answers of the five judge pull
 requests, recorded on 24 Nov (`fixtures/judge-live/`), replayed through the panel's own actions,
 `verifyClaim` and `src/verdict-view.js` (`scripts/judge-live.mjs`; `test/judge-live.test.js` checks
-the verdicts). The live results of 1 Dec (production 2.4.0) and 4 Dec (production 2.5.0) are in
+the verdicts). The live results of 1 Dec (production 2.4.0 and, for U01, 2.5.0; recorded 4 Dec) are in
 `docs/SUBMISSION.md`, Appendix B.
 
 **Version.** Production runs 2.5.0 (built from `main` 40b45f8). Since 2.5.0 the panel shows display
