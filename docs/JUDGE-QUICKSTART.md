@@ -12,6 +12,9 @@ on your site.
 ## Before you start
 
 - **A Jira Cloud site.** You can use a free site. You must be a site admin to install the app.
+- **Rovo.** The verdict path (the claim comment, the checks, the panel and the verdict comment) uses
+  no Rovo module. The three Rovo agents add a ticket draft, review advice that is not counted, and
+  an opinion on competing pull requests. No claim was made on a site without Rovo.
 - **The install link.** It is in the Devpost entry only, not in this repository. Without it, you
   can still replay the five cases offline: `npm ci`, then `node --test test/judge-path.test.js`
   (README, "Judge path", step 1). This needs no site and no network.

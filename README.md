@@ -19,6 +19,33 @@ of the criteria; code runs fixed checks on the evidence (the named test must fai
 and pass on the new code, old tests must still hold, a money rule needs a second person), and that
 result is the verdict (`docs/COMPARISON-PLAN.md`).
 
+**Is Rovo necessary?** Not for the verdict path, by the code: the comment trigger, the queue and
+the consumer, the checks, the panel (criteria, pull request link, sign-off, verdict, sample) and
+the monitor page are Forge modules and use no Rovo module (`manifest.yml`). The three Rovo agents
+add the ticket draft (Agile PM), review advice that is shown and not counted (Agile Code Reviewer)
+and an opinion on competing pull requests (Agile Team Lead); the MCP module adds read-only tools
+for other agents. No claim was made on a site without Rovo, so we do not say that the app works
+without Rovo.
+
+**Why not only a required CI check.**
+
+- The verdict is in Jira, on the work item where the claim is made: a verdict comment and the
+  panel. A CI check is on the pull request.
+- The app checks after the merge and does not block a merge. A required CI check runs before the
+  merge.
+- A money rule needs a sign-off of the merged commit by a person who is not the claimant, and the
+  criteria and a pull request link count only when a person who is not the claimant made them.
+  These are records of people in Jira, not CI features.
+- Every verdict, approval, link and sign-off is an event in a hash chain that the monitor page
+  checks.
+- **The measured difference is small.** On blind set 4 (24 cases, the only set with this
+  comparison), the standard GitHub rules were right on 9. GitHub rules with this project's own
+  reproduction and coverage scripts as required checks were right on 13, the same as the app.
+  They failed in different ways: the hardened rules passed none of the 9 correct changes and 1
+  case that is not a correct change; the app (the set 4 build) passed 8 of the 9 correct changes
+  and also 9 cases that are not correct changes, 8 of them wrong (`docs/SUBMISSION.md`,
+  Appendix A).
+
 **What a judge can and cannot test.** The app reads one GitHub repository: the public demo cases
 repository [`ysant77/yms-bank-demo-cases`](https://github.com/ysant77/yms-bank-demo-cases), with
 a read-only token that the app's owner sets. A judge can run the five prepared cases on that
