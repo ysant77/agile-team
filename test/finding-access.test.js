@@ -193,14 +193,18 @@ test('access matrix: the wrong investigation owner cannot record a finding in th
   assert.deepEqual([...store.map.entries()], before, 'nothing is written');
 });
 
-// Actual result, recorded on 4 Dec: when the browse check throws (a network error; a Jira answer
-// that is not OK gives false, not an error), the action throws too. No finding data is returned.
-// But the answer is not the not-found text: a caller who can make the check fail can tell that a
-// linked finding exists. This is a known limit, not changed here (tests only).
-test('access matrix: a browse check that throws gives no finding data, but a different answer than not-found', async () => {
+// A browse check that throws (a network error) is a refusal since 4 Dec: the answer is the
+// not-found text, the same as for an unknown id. Before, the error went to the caller, and a caller
+// who could make the check fail could tell that a linked finding exists.
+test('access matrix: a browse check that throws gives the not-found text, the same as an unknown id', async () => {
   const d = { store: matrixStore(), accountId: 'browser', canBrowse: async () => { throw new Error('Jira 503'); } };
-  const result = await getFindingAction({ findingId: ID }, d).then((r) => r, (e) => ({ thrown: e.message }));
-  assert.ok(!JSON.stringify(result).includes('withdrew'), 'no symptom text');
-  assert.deepEqual(result, { thrown: 'Jira 503' }, 'LIMIT: the error is not turned into the not-found text');
-  assert.deepEqual(await getFindingAction({ findingId: 'F-0123456789ab-00000000' }, d), NOT_FOUND, 'an unknown id still gives not-found');
+  assert.deepEqual(await getFindingAction({ findingId: ID }, d), NOT_FOUND);
+  assert.deepEqual(await getFindingAction({ findingId: 'F-0123456789ab-00000000' }, d), NOT_FOUND);
+});
+
+test('access matrix: a browse check that throws for one linked work item does not hide another that the caller can browse', async () => {
+  const store = matrixStore();
+  store.map.set(`finding-links:${ID}`, ['PB-1', 'PA-1']);
+  const d = { store, accountId: 'browser', canBrowse: async (key) => { if (key === 'PB-1') throw new Error('Jira 503'); return key === 'PA-1'; } };
+  assert.equal((await getFindingAction({ findingId: ID }, d)).ok, true);
 });

@@ -433,7 +433,16 @@ export async function readFindingFor(findingId, d) {
   const links = await d.store.get(findingLinksKey(f.findingId));
   if (!Array.isArray(links)) return null;
   for (const key of links) {
-    if (typeof key === 'string' && ISSUE_KEY.test(key) && (await d.canBrowse(key)) === true) return f;
+    if (typeof key !== 'string' || !ISSUE_KEY.test(key)) continue;
+    // A browse check that fails is a refusal (4 Dec): an error here would tell the caller that a
+    // linked finding exists, while an unknown id gives the not-found text.
+    let allowed = false;
+    try {
+      allowed = (await d.canBrowse(key)) === true;
+    } catch {
+      allowed = false;
+    }
+    if (allowed) return f;
   }
   return null;
 }
