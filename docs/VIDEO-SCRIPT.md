@@ -40,8 +40,7 @@ Each shot has one source. The video shows it as a small caption.
 - **replay**: the recorded GitHub answers in `fixtures/judge-live/`, replayed by
   `scripts/judge-live.mjs`. Use it only to check a text before the recording. No main shot uses a
   replay on the screen.
-- **card**: an image that we prepared (`docs/video/cards/*.png`, made from `docs/video/*.md`), or the
-  advice diagram of shot 6.
+- **card**: an image that we prepared (`docs/video/cards/*.png`, made from `docs/video/*.md`).
 
 ## Shot list
 
@@ -56,7 +55,7 @@ to the verdict.
 | 4 | 1:00-1:30 | live recording | U01 panel: lozenge **Supported**; "reproduced: 1 test(s) fail on base by an assertion and pass on head; full suite passed"; "Checks: 11 verified, 0 contradicted, 0 unknown"; then "Not checked: whether the test covers every case of the criterion." | "On case U01 the named test fails on the base and passes on the head, and the panel lists 11 verified checks. Supported means the named test passes for the reasons the panel lists; it is not a claim that the work is correct." | 36, 3 |
 | 5 | 1:30-2:00 | live recording | U12 (Bug, label `money_semantics`, PR 20). Account B claims: **Cannot verify**, "Why: money_semantics: a person's sign-off of the merged change is required, and none is recorded". Account A presses **Sign off the merged change**. Account B claims again: **Supported**. | "A money rule needs a sign-off of the merged commit by a person who is not the claimant. With the sign-off of the merged commit, the claim is Supported." | 11 |
 | 5a | +0:10 | live recording; **only if captured live; else cut** | U12, account B presses **Sign off the merged change** and the panel refuses it: "The person who made the claim cannot sign off." | "The claimant is refused." | 11, 35 |
-| 6 | 2:00-2:25 | card (diagram) | A diagram: the verdict path (named checks, then the verdict, then a person decides). Beside it the PM, team lead and reviewer agents, labelled "advice, not counted in the verdict". Apart from it the autonomous repair team, labelled "research, not in this release". | "The PM, team lead and reviewer agents give advice; the advice is not counted in the verdict. The autonomous repair team is research and is not in this release." | 32 |
+| 6 | 2:00-2:25 | card (`docs/video/cards/advice-card.png`) | A diagram: the verdict path (named checks, then the verdict, then a person decides). Beside it the PM, team lead and reviewer agents, labelled "advice, not counted in the verdict". Apart from it the autonomous repair team, labelled "research, not in this release". | "The PM, team lead and reviewer agents give advice; the advice is not counted in the verdict. The autonomous repair team is research and is not in this release." | 32 |
 | 6a | +0:20 | live recording; **only if captured live; else cut** | T08 (Story, PR 21) after a review by the Agile Code Reviewer: lozenge **Supported**, then "Advice from a model, not counted". | "Model advice is shown and is not counted in the verdict. As a gate on set 5, a model reviewer caught 0 of the 4 unsafe cases that the code checks had passed, so it is advice only." | 1, 9, 35 |
 | 7 | 2:25-2:45 | live recording | One account. A work item with no verdict: under "Sample results (recorded)" press **Show sample: Contradicted (case U04)**. The warning "It is not a verdict on this work item". Then **Close the sample**. | "With one account, the panel shows a recorded result of a real run on the demo cases; a sample is not a verdict on the work item." | 27 |
 | 7a | +0:15 | live recording; **only if captured live; else cut** | The page **Agile team monitor**, at "Audit chain". Frame check applies. | "Every verdict, approval, link and sign-off is an event in a hash chain that the monitor page checks." | 15, 35 |
@@ -78,24 +77,20 @@ Length: the main cut (shots 1 to 10) is 3:30. With 5a, 6a and 7a it is 4:15.
 ## Cards
 
 The cards are made by `node scripts/render-cards.mjs` from `docs/video/*.md`, and
-`test/video-cards.test.js` checks them. This version does not change the card sources.
+`test/video-cards.test.js` checks them (the committed HTML equals a fresh build; the figures card
+keeps the misses and the qualifications; the end card and the advice card keep their text).
 
 - The opening card is not in the new cut. Shot 1 is a live recording.
-- **Figures card: card text for the next card build.** The committed figures card says "Blind set
-  9: 19 of 24 right (one hand correction: the scoring script gives 18)". `test/video-cards.test.js`
-  pins that text, so the card source stays as it is for now. Text for the next card build (it
-  needs a change of that test, by a separate PR):
-
-  > **Set 9: 18 of 24 by the automated scorer, 19 of 24 with one documented hand correction; 4 unsafe Supported**
-  >
-  > 18 of 30 selected green-CI cases did not get Supported; 12 did; several builds; not a pooled
-  > rate; the app verifies after the merge.
-
-- **End card: card text for the next card build.** The committed end card says "Named checks and
-  evidence give the verdict. A person decides." (row 1). Text for the next card build: "Named
-  checks establish the evidence. Agents assist the team. People keep the final decision." (row 33).
-- **Advice diagram (shot 6).** Not a card of `scripts/render-cards.mjs` yet. Make it as one image
-  with the two labels "advice, not counted in the verdict" and "research, not in this release".
+- **Shot 6, advice card:** `docs/video/cards/advice-card.png`, from `docs/video/advice-card.md`.
+  The verdict path (named checks, then the verdict, then a person decides), the PM, team lead and
+  reviewer agents labelled "advice, not counted in the verdict", and the autonomous repair team
+  labelled "research, not in this release".
+- **Shot 9, figures card:** `docs/video/cards/figures-card.png`. Title "Set 9: 18 of 24 by the
+  automated scorer"; then "19 of 24 with one documented hand correction; 4 unsafe Supported", the
+  18 of 30 line with "several builds; not a pooled rate", and "The app verifies after the merge. It
+  does not block a merge."
+- **Shot 10, end card:** `docs/video/cards/end-card.png`: "Named checks establish the evidence.
+  Agents assist the team. People keep the final decision."
 
 ## The voice, as one script
 

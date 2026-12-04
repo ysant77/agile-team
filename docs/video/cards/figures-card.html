@@ -16,13 +16,20 @@ p.labels{display:flex;gap:28px;margin:8px 0 48px}
 .label.supported{background:#dcfff1;color:#164b35}
 .label.contradicted{background:#ffeceb;color:#ae2e24}
 .label.cannot{background:#fff7d6;color:#7f5f01}
+div.row{margin:0 0 40px}
+div.boxes{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.box{display:inline-block;font-size:38px;font-weight:700;padding:18px 34px;border-radius:12px}
+.row.path .box{border:4px solid #1d4ed8;color:#17181a;background:#ffffff}
+.row.aside .box{border:4px dashed #8a8e95;color:#3f4349;background:transparent;font-weight:600}
+.arrow{font-size:48px;color:#1d4ed8;font-weight:700}
+p.caption{font-size:32px;color:#5b5f66;margin:14px 0 0;font-style:italic}
 footer{position:absolute;left:150px;right:150px;bottom:48px;font-size:22px;color:#7a7e85;border-top:2px solid #d9d6cc;padding-top:18px}
 </style></head><body>
 <main>
-<h1>Blind set 9: 19 of 24 right</h1><p class="sub">(one hand correction: the scoring script gives 18)</p>
-<p><strong>4 unsafe changes got Supported</strong>: weak tests, an unsafe output that no test exercises, and a criterion changed after the commit.</p>
-<p>18 of 30 selected green-CI cases did not get Supported; 12 did (sets 6 to 9).</p>
-<p class="note"><em>The app checks after the merge. It does not block a merge.</em><br><em>A separate writer made the cases. We ran them on a local simulated tracker and code host.</em><br><em>Each set used a different build, so there is no pooled rate. All counts are in the docs.</em></p>
+<h1>Set 9: 18 of 24 by the automated scorer</h1>
+<p><strong>19 of 24</strong> with one documented hand correction; <strong>4 unsafe Supported</strong>: weak tests, an unsafe output that no test exercises, and a criterion changed after the commit.</p>
+<p>18 of 30 selected green-CI cases did not get Supported; 12 did (sets 6 to 9). Several builds; not a pooled rate.</p>
+<p class="note"><em>The app verifies after the merge. It does not block a merge.</em><br><em>A separate writer made the cases. We ran them on a local simulated tracker and code host.</em><br><em>All counts are in the docs.</em></p>
 </main>
 <footer>Sources: benchmark/RESULTS-6.md to benchmark/RESULTS-9.md; docs/SUBMISSION.md; rows 7, 8, 22 and 24 of docs/CLAIM-REGISTER.md.</footer>
 </body></html>
