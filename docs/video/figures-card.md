@@ -1,4 +1,4 @@
-# Figures card (shot 10)
+# Figures card (shot 9 of the 4 Dec shot list)
 
 Text for one image, 16:9. Use the lines as they are; do not round and do not drop the misses.
 The full table (sets 6 to 9, and the three counts of set 9: 18 by the scoring script, 19 with the

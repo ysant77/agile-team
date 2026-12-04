@@ -103,7 +103,8 @@ on your work item, and it writes nothing.
 8. **Verdict.** In about 15 s the app adds a verdict comment, and the panel shows **Supported**.
 
 The other four cases use the same steps with their own AC line and pull request (18 to 21):
-[`docs/JUDGE-PATH.md`](docs/JUDGE-PATH.md), "A judge on a fresh site". The app reads GitHub with
+[`docs/JUDGE-PATH.md`](docs/JUDGE-PATH.md), "A judge on a fresh site". A one-page version for a judge is
+[`docs/JUDGE-QUICKSTART.md`](docs/JUDGE-QUICKSTART.md). The app reads GitHub with
 the owner's token; the judge needs no token. If GitHub refuses the reads (a rate limit), the panel
 says "Not checked" and when to claim again; no verdict is recorded.
 

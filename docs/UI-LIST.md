@@ -1,7 +1,9 @@
 # UI list (24 Nov 2026; versions updated 30 Nov)
 
 Every screen that a person sees and where it is. Every section below is on development 5.22.0 (with PR 147) and on
-production 2.4.0 (`main` 1614a2f), deployed on 30 Nov, except where a row says otherwise. The column
+production 2.4.0 (`main` 1614a2f), deployed on 30 Nov, except where a row says otherwise. **Update
+4 Dec:** production runs 2.5.0, built from `main` 40b45f8; since 2.5.0 the panel shows display
+names. The rows below were checked on 2.4.0; a row that says "production 2.4.0" is the dated record. The column
 "Version" gives the first development version that showed the section.
 
 ## Jira issue panel (`aat-issue-panel`, `src/frontend/panel.jsx`)

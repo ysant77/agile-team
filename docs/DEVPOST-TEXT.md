@@ -65,8 +65,10 @@ words.
 > gate on set 5, a model reviewer caught 0 of the 4 unsafe cases that the code checks had passed,
 > so it gives advice only.
 >
-> **On a real site.** The app is on production. Three production claims gave the expected
-> verdicts (Supported, Contradicted, Supported); this is three claims, not a measurement.
+> **On a real site.** The app is deployed to production and can be installed from its install
+> link; eight production claims gave the expected verdicts (Supported, Contradicted, Supported,
+> Supported, Contradicted, Cannot verify, Supported, Supported). This is eight claims, not a
+> measurement.
 >
 > **How it differs from Atlassian's own check.** Rovo Dev Code Reviewer uses a model to compare the
 > pull request with the text of the criteria and gives advice. This app does not read that text;

@@ -1,4 +1,4 @@
-# Opening card (shot 1, 13 s)
+# Opening card (shot 1 of the 30 Nov shot list; not in the 4 Dec cut)
 
 Text for one image, 16:9, large type, dark text on a light background. Turn this text into an image
 as it is; do not add other figures.

@@ -138,10 +138,13 @@ verdict.
 **Discovery (a model looks for a defect): not met** in two rounds. We present it as a grounded,
 unconfirmed lead that a person classifies, not as a defect finder.
 
-**On a real Jira site.** Production runs version 2.4.0 (30 Nov). Three production claims gave the
+**On a real Jira site.** Production runs version 2.5.0 (since 1 Dec, built from `main` 40b45f8; 2.4.0
+from 30 Nov). Three production claims gave the
 expected verdicts (U01 Supported on 24 Nov; U04 Contradicted on 2.1.0 and U01 Supported on 2.3.0,
 both on 30 Nov); this is three claims, not a measurement of accuracy. Not exercised live on 2.3.0:
-U20, U12 and T08. The dated log is in Appendix B.
+U20, U12 and T08. **Update 4 Dec:** with the four claims on 2.4.0 (1 Dec) and one U01 claim on
+2.5.0 (1 Dec, recorded 4 Dec), eight production claims gave the expected verdicts (8 of 8); this is not a
+measurement of accuracy. The dated log is in Appendix B.
 
 ## Limits
 
@@ -218,6 +221,22 @@ removed-test reason on one set 9 case (Z03); on the same evidence the set 8 app 
 Supported on Z08 and a false block on Z03.
 
 ## Appendix B: live claims and production log
+
+**Production 2.5.0 (deployed 1 Dec; recorded 4 Dec):** built from `main` 40b45f8. Since 2.5.0 the panel shows display
+names. On a fresh free site with two accounts and the work type Bug (account A records the
+criterion and links the PR; account B claims):
+- U01 (PR 17), 1 Dec (recorded 4 Dec): Supported, with 11 checks and the line "reproduced". This is the second U01
+  Supported on that setup; the first was on 2.4.0 (1 Dec, below).
+- U04 and U12: not yet repeated on 2.5.0. Their results are from 2.4.0 (1 Dec, below): U04
+  Contradicted; U12 Cannot verify, then a sign-off by account A, then Supported.
+- The sample was opened and closed on 2.4.0 (1 Dec, below), with the real verdict unchanged; not
+  yet repeated on 2.5.0.
+- Not verified on a live site: a sign-off attempt by the claimant (the app must refuse it); a
+  reviewer agent on production; a call from an MCP client; the monitor page on the fresh site.
+- The site showed Rovo. We make no claim about a site without Rovo.
+
+With the seven earlier production claims, eight production claims gave the expected verdict
+(8 of 8).
 
 **New free site, production 2.4.0 (1 Dec):** on a new free site that never had the development
 build, with two accounts (account A records the criterion and links the PR; account B claims) and
