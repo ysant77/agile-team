@@ -1,4 +1,4 @@
-// The three video cards as 1920x1080 images, made from the text of docs/video/*.md (the part
+// The video cards as 1920x1080 images, made from the text of docs/video/*.md (the part
 // between the two "---" lines), with the source line of the text file at the bottom. Dark text on
 // a light ground, one accent colour for the key figures (the bold words), the verdict words as
 // coloured labels like the panel lozenges, system fonts only, no logo and no image from outside. It writes docs/video/cards/<name>.html and, when a Chrome or Chromium
@@ -11,7 +11,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-export const CARDS = ['opening-card', 'figures-card', 'end-card'];
+export const CARDS = ['opening-card', 'figures-card', 'advice-card', 'end-card'];
 const dir = new URL('../docs/video/', import.meta.url);
 const out = new URL('../docs/video/cards/', import.meta.url);
 
@@ -42,6 +42,18 @@ const verdictRow = (line) => {
   return words.length > 1 && words.every((w) => VERDICT_LABELS[w]) ? words : null;
 };
 
+// A diagram row: boxes "[...]" joined by "→" (the verdict path: solid boxes and arrows) or by "·"
+// (boxes beside the path: dashed). A single box is a box beside the path. The other lines of the
+// paragraph are the caption of the row. Returns null for any other line.
+const BOX = /^\[([^\]]+)\]$/;
+export function boxRow(line) {
+  for (const [sep, kind] of [['→', 'path'], ['·', 'aside']]) {
+    const parts = line.split(sep).map((w) => w.trim());
+    if (parts.every((p) => BOX.test(p)) && (parts.length > 1 || kind === 'aside')) return { kind, boxes: parts.map((p) => BOX.exec(p)[1]) };
+  }
+  return null;
+}
+
 // Paragraphs (blank line apart; lines of one paragraph keep their breaks), tables of "|" lines.
 // A paragraph that is all bold is the title; one that is all italic is a note in smaller type.
 export function cardHtml(text, source = null) {
@@ -53,6 +65,13 @@ export function cardHtml(text, source = null) {
       const rows = raw.filter((l) => !/^\|\s*-/.test(l.trim())).map((l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim()));
       const [head, ...rest] = rows;
       return `<table><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rest.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+    const row = boxRow(raw[0].trim());
+    if (row) {
+      first = false;
+      const join = row.kind === 'path' ? '<span class="arrow">→</span>' : '';
+      const caption = raw.slice(1).map((l) => l.trim()).filter(Boolean).join(' ');
+      return `<div class="row ${row.kind}"><div class="boxes">${row.boxes.map((b) => `<span class="box">${inline(b)}</span>`).join(join)}</div>${caption ? `<p class="caption">${inline(caption)}</p>` : ''}</div>`;
     }
     // A line break after a full stop, a question mark or a closing "*" is kept; any other break is
     // a soft wrap of the source text and becomes a space.
@@ -94,6 +113,13 @@ p.labels{display:flex;gap:28px;margin:8px 0 48px}
 .label.supported{background:#dcfff1;color:#164b35}
 .label.contradicted{background:#ffeceb;color:#ae2e24}
 .label.cannot{background:#fff7d6;color:#7f5f01}
+div.row{margin:0 0 40px}
+div.boxes{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.box{display:inline-block;font-size:38px;font-weight:700;padding:18px 34px;border-radius:12px}
+.row.path .box{border:4px solid #1d4ed8;color:#17181a;background:#ffffff}
+.row.aside .box{border:4px dashed #8a8e95;color:#3f4349;background:transparent;font-weight:600}
+.arrow{font-size:48px;color:#1d4ed8;font-weight:700}
+p.caption{font-size:32px;color:#5b5f66;margin:14px 0 0;font-style:italic}
 footer{position:absolute;left:150px;right:150px;bottom:48px;font-size:22px;color:#7a7e85;border-top:2px solid #d9d6cc;padding-top:18px}
 </style></head><body>
 <main>

@@ -6,15 +6,15 @@ hand correction of Z04, 20 by the owner's ruling on Z14) is in `docs/SUBMISSION.
 
 ---
 
-**Blind set 9: 19 of 24 right** (one hand correction: the scoring script gives 18)
+**Set 9: 18 of 24 by the automated scorer**
 
-**4 unsafe changes got Supported**: weak tests, an unsafe output that no test exercises, and a criterion changed after the commit.
+**19 of 24** with one documented hand correction; **4 unsafe Supported**: weak tests, an unsafe output that no test exercises, and a criterion changed after the commit.
 
-18 of 30 selected green-CI cases did not get Supported; 12 did (sets 6 to 9).
+18 of 30 selected green-CI cases did not get Supported; 12 did (sets 6 to 9). Several builds; not a pooled rate.
 
-*The app checks after the merge. It does not block a merge.*
+*The app verifies after the merge. It does not block a merge.*
 *A separate writer made the cases. We ran them on a local simulated tracker and code host.*
-*Each set used a different build, so there is no pooled rate. All counts are in the docs.*
+*All counts are in the docs.*
 
 ---
 

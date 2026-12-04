@@ -6,7 +6,7 @@ Text for one image, 16:9.
 
 **Agile team verifier for Jira**
 
-Named checks and evidence give the verdict. A person decides.
+Named checks establish the evidence. Agents assist the team. People keep the final decision.
 
 Supported · Contradicted · Cannot verify
 
@@ -15,6 +15,6 @@ Install link: in the submission
 
 ---
 
-Source: `docs/CLAIM-REGISTER.md`, rows 1 and 2.
+Source: `docs/CLAIM-REGISTER.md`, rows 2 and 33.
 
 Image: `docs/video/cards/end-card.png` (1920x1080), made by `node scripts/render-cards.mjs`.

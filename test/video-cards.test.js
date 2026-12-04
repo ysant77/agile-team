@@ -62,9 +62,31 @@ test('the card texts make no claim of a stop, a prevention, tamper-proofing or a
 
 test('the figures card keeps the misses and the qualifications on the screen', () => {
   const text = cardText(read('docs/video/figures-card.md'));
-  assert.match(text, /19 of 24 right\*\* \(one hand correction/);
-  assert.match(text, /4 unsafe changes got Supported/);
+  assert.match(text, /18 of 24 by the automated scorer/);
+  assert.match(text, /19 of 24\*\* with one documented hand correction/);
+  assert.match(text, /4 unsafe Supported/);
   assert.match(text, /18 of 30 selected green-CI cases did not get Supported; 12 did/);
+  assert.match(text, /not a pooled rate/);
+  assert.match(text, /verifies after the merge/);
   assert.match(text, /does not block a merge/);
-  assert.match(text, /no pooled rate/);
+});
+
+test('the end card says that people keep the final decision', () => {
+  assert.match(cardText(read('docs/video/end-card.md')), /Named checks establish the evidence\. Agents assist the team\. People keep the final decision\./);
+});
+
+test('the advice card shows the verdict path, the advice and the research apart, with their labels', () => {
+  const html = read('docs/video/cards/advice-card.html');
+  assert.match(html, /<div class="row path"><div class="boxes"><span class="box">Named checks<\/span><span class="arrow">→<\/span><span class="box">Verdict<\/span><span class="arrow">→<\/span><span class="box">A person decides<\/span><\/div>/);
+  assert.match(html, /<div class="row aside">[^]*PM agent[^]*Team lead agent[^]*Reviewer agent[^]*<p class="caption"><em>advice, not counted in the verdict<\/em><\/p>/);
+  assert.match(html, /<span class="box">Autonomous repair team<\/span><\/div><p class="caption"><em>research, not in this release<\/em><\/p>/);
+});
+
+test('a diagram row needs boxes on every part', async () => {
+  const { boxRow } = await import('../scripts/render-cards.mjs');
+  assert.deepEqual(boxRow('[A] → [B]'), { kind: 'path', boxes: ['A', 'B'] });
+  assert.deepEqual(boxRow('[A] · [B]'), { kind: 'aside', boxes: ['A', 'B'] });
+  assert.deepEqual(boxRow('[A]'), { kind: 'aside', boxes: ['A'] });
+  assert.equal(boxRow('[A] → B'), null);
+  assert.equal(boxRow('Supported · Contradicted'), null);
 });

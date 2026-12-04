@@ -1,7 +1,8 @@
 # Recording plan: one sitting (30 Nov 2026; updated 4 Dec for the fourth shot list)
 
 For the shot list in `docs/VIDEO-SCRIPT.md` (fourth version, 4 Dec, about 3:30). The shot numbers
-here are the shot numbers there. Two people, two windows:
+here are the shot numbers there. The one-page run sheet for the day is `docs/video/RUN-SHEET.md`.
+Two people, two windows:
 
 - **Account A** (the product owner): the lead, in the lead's browser. Account A installs the app if
   it is the site administrator, records the criteria, links the pull requests, signs off, asks the
@@ -58,7 +59,8 @@ the sitting.
 
 ## Frame check (each frame of the cut)
 
-- **Account ids.** Since production 2.5.0 the panel shows display names. Check each verdict line
+- **Account ids.** Since production 2.5.0 the panel shows display names. The verdict comment
+  shows names only from PR 157, which is on `main` and not on production 2.5.0. Check each verdict line
   on the recording site before the sitting. On production 2.4.0 and older versions the
   verdict lines show account ids: "acs_recorded: ... (audit seq N, by
   ...)", "pr_link: PR #N linked by ...", "human_signoff: ... signed off by ...". Frame the verdict
