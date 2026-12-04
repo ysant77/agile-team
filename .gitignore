@@ -12,3 +12,7 @@ coverage/
 # OS and editor files
 .DS_Store
 *.log
+
+# Local video footage and builds (never committed)
+video-footage/
+video-build/
