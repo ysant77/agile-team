@@ -8,9 +8,13 @@ them are on a new free site that never had the development build (U01, U04, U12 
 a sign-off attempt by the claimant there is still open (`docs/JUDGE-PATH.md`). **Update 4 Dec:**
 production runs **2.5.0**, built from `main` 40b45f8; since 2.5.0 the panel shows display names. On
 a fresh free site (two accounts, type Bug) U01 was Supported on 2.5.0 on 1 Dec (recorded 4 Dec) with 11 checks and the line
-"reproduced", so eight production claims gave the expected verdicts (8 of 8). U04 and U12 are not
-yet repeated on 2.5.0. Still not verified on a live site: a sign-off attempt by the claimant, a
-reviewer agent on production, a call from an MCP client, and the monitor page on the fresh site.
+"reproduced", so eight production claims gave the expected verdicts (8 of 8). In the recording
+sitting on 2.5.0 (4 Dec) five more claims gave the expected verdicts (U04 Contradicted; U01
+Supported twice; U12 Cannot verify, then Supported), so thirteen production claims gave the
+expected verdicts (13 of 13), and the panel refused a sign-off by the claimant
+(`docs/SUBMISSION.md`, Appendix B). Still not verified on a live site: a reviewer agent on
+production, a call from an MCP client, and the monitor page on the fresh site. The install was not
+observed on 4 Dec: the app was already installed on the site of the sitting.
 The text below is the dated record of the steps; lines such as
 "not deployed" are true of their date only.
 
@@ -84,9 +88,9 @@ entry selects its bonus prizes with a write-up for each. **Decided on 30 Nov:** 
 2.5.0 the panel shows display names. On a fresh free site with two accounts and the work type Bug
 (account A records the criterion and links the PR; account B claims), U01 was Supported on 1 Dec (recorded 4 Dec) with 11
 checks and the line "reproduced", as on 2.4.0. U04 (Contradicted on 2.4.0) and U12 (Cannot verify,
-then a sign-off by account A, then Supported, on 2.4.0) are not yet repeated on 2.5.0. Not verified:
-a sign-off attempt by the claimant on a live site, a reviewer agent on production, a call from an
-MCP client, and the monitor page on the fresh site. The site showed Rovo; no claim is made about a
+then a sign-off by account A, then Supported, on 2.4.0) were repeated on 2.5.0 in the recording
+sitting of 4 Dec, and the panel refused a sign-off by the claimant there. Not verified: a reviewer
+agent on production, a call from an MCP client, and the monitor page on the fresh site. The site showed Rovo; no claim is made about a
 site without Rovo.
 
 **Production 2.4.0 (30 Nov 2026).** On the owner's word ("go ahead with prod deploy of the sample

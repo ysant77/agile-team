@@ -39,9 +39,14 @@ recorded at 1 Dec 22:17 SGT. The U01 claim on 2.5.0 came after the deploy, the s
 exact time is not known. Since 2.5.0 the panel shows display names. On a fresh free site with two
 accounts and the work type Bug (account A records the criterion and links the PR; account B
 claims), U01 was Supported again, with 11 checks and the line
-"reproduced". U04 and U12 were not yet repeated on 2.5.0; their results above are from 2.4.0. Not
-verified on a live site: a sign-off attempt by the claimant, a reviewer agent on production, a call
-from an MCP client, and the monitor page on the fresh site.
+"reproduced". U04 and U12 were not repeated on 2.5.0 on 1 Dec; their results above are from 2.4.0.
+**4 Dec, production 2.5.0 (recording sitting).** On a new free site with two accounts and the work
+type Bug: U04 Contradicted ("Checks: 9 verified, 1 contradicted, 1 unknown", 15.0 s); U01
+Supported on two work items ("Checks: 11 verified, 0 contradicted, 0 unknown", 11.5 s and
+12.2 s); U12 Cannot verify (10.1 s), then the claimant's own sign-off was refused, then the other
+account signed off, then U12 Supported ("Checks: 12 verified, 0 contradicted, 0 unknown", 9.6 s).
+Not verified on a live site: a reviewer agent on production, a call from an MCP client, and the
+monitor page on the fresh site.
 
 **What the judge needs:** a Jira Cloud site, and two accounts on it. Account A records the ACs
 and links the PRs; account B makes the claims. The app counts an AC record and a PR link only when

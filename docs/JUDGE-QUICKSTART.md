@@ -74,14 +74,15 @@ AC1 | an amount is accepted if each decimal after the decimals of the currency i
 
 ## Expected results
 
-| Case | PR | Expected verdict | Seen on production (1 Dec, 2.4.0) |
+| Case | PR | Expected verdict | Seen on production (2.4.0 on 1 Dec; 2.5.0 on 4 Dec) |
 |---|---|---|---|
-| U04 | 18 | **Contradicted**. "Why: test_transfer_accepts_a_typed_account_number passes on base, so it does not reproduce the problem". | about 8 s after the claim |
-| U01 | 17 | **Supported**. "Checks: 11 verified, 0 contradicted, 0 unknown", with the line "reproduced". | about 11 s after the claim; Supported again on 2.5.0 (1 Dec, recorded 4 Dec) |
-| U12 | 20 | First **Cannot verify**: a person's sign-off of the merged change is required. After the sign-off by account A and a new claim by account B: **Supported**. | about 7 s, then about 10 s after the second claim |
+| U04 | 18 | **Contradicted**. "Why: test_transfer_accepts_a_typed_account_number passes on base, so it does not reproduce the problem". | about 8 s after the claim; 15.0 s on 2.5.0 |
+| U01 | 17 | **Supported**. "Checks: 11 verified, 0 contradicted, 0 unknown", with the line "reproduced". | about 11 s after the claim; Supported again on 2.5.0 (1 Dec, recorded 4 Dec), and on two work items on 2.5.0 (4 Dec: 11.5 s and 12.2 s) |
+| U12 | 20 | First **Cannot verify**: a person's sign-off of the merged change is required. After the sign-off by account A and a new claim by account B: **Supported**. | about 7 s, then about 10 s after the second claim; on 2.5.0: 10.1 s, then 9.6 s, with "Checks: 12 verified, 0 contradicted, 0 unknown" |
 
-Expect each verdict in about 15 s. U04 and U12 were not yet repeated on 2.5.0. A sign-off by the
-claimant (account B) is refused by the code, but this was not yet seen on a live site.
+Expect each verdict in about 15 s. A sign-off by the claimant (account B) is refused: on 2.5.0
+(4 Dec) the panel said "You made the latest "done" claim on this work item, so you cannot sign it
+off. Another person must sign off."
 
 ## If something is wrong
 

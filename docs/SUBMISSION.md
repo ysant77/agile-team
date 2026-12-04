@@ -143,8 +143,9 @@ from 30 Nov). Three production claims gave the
 expected verdicts (U01 Supported on 24 Nov; U04 Contradicted on 2.1.0 and U01 Supported on 2.3.0,
 both on 30 Nov); this is three claims, not a measurement of accuracy. Not exercised live on 2.3.0:
 U20, U12 and T08. **Update 4 Dec:** with the four claims on 2.4.0 (1 Dec) and one U01 claim on
-2.5.0 (1 Dec, recorded 4 Dec), eight production claims gave the expected verdicts (8 of 8); this is not a
-measurement of accuracy. The dated log is in Appendix B.
+2.5.0 (1 Dec, recorded 4 Dec), eight production claims gave the expected verdicts (8 of 8). With
+the five claims of the recording sitting on 2.5.0 (4 Dec), thirteen production claims gave the
+expected verdicts (13 of 13); this is not a measurement of accuracy. The dated log is in Appendix B.
 
 ## Limits
 
@@ -222,17 +223,43 @@ Supported on Z08 and a false block on Z03.
 
 ## Appendix B: live claims and production log
 
+**Recording sitting, production 2.5.0 (4 Dec):** on a new free Jira site with two accounts and the
+work type Bug. The claimant is not the person who recorded the criteria or linked the PR. The time
+is from the claim to the verdict comment.
+
+| Case | Verdict | Checks line | Seconds |
+|---|---|---|---|
+| U04 (PR 18) | Contradicted: "test_transfer_accepts_a_typed_account_number passes on base, so it does not reproduce the problem" | Checks: 9 verified, 1 contradicted, 1 unknown | 15.0 |
+| U01 (PR 17), work item 1 | Supported | Checks: 11 verified, 0 contradicted, 0 unknown | 11.5 |
+| U01 (PR 17), work item 2 | Supported | Checks: 11 verified, 0 contradicted, 0 unknown | 12.2 |
+| U12 (PR 20, label `money_semantics`), first claim | Cannot verify: "money_semantics: a person's sign-off of the merged change is required, and none is recorded" | Checks: 11 verified, 0 contradicted, 1 unknown | 10.1 |
+| U12, second claim, after the sign-off by the other account | Supported | Checks: 12 verified, 0 contradicted, 0 unknown | 9.6 |
+
+- Between the two U12 claims, the claimant pressed **Sign off the merged change**. The panel
+  refused it: "You made the latest "done" claim on this work item, so you cannot sign it off.
+  Another person must sign off." Then the other account signed off.
+- Sample: on a work item with no claim, "Show sample: Contradicted (case U04)" showed the warning
+  and the recorded result. "Close the sample" gave back the panel as before ("No claims yet").
+- Not done in the sitting: the reviewer advice (shot 6a), the monitor page (shot 7a), and the
+  install on a site without the app (shot 8). The app was already installed on this site, so the
+  install was not observed on 4 Dec.
+
+With the eight earlier production claims, thirteen production claims gave the expected verdict
+(13 of 13). This is thirteen claims, not a measurement.
+
 **Production 2.5.0 (deployed 1 Dec; recorded 4 Dec):** built from `main` 40b45f8. Since 2.5.0 the panel shows display
 names. On a fresh free site with two accounts and the work type Bug (account A records the
 criterion and links the PR; account B claims):
 - U01 (PR 17), 1 Dec (recorded 4 Dec): Supported, with 11 checks and the line "reproduced". This is the second U01
   Supported on that setup; the first was on 2.4.0 (1 Dec, below).
-- U04 and U12: not yet repeated on 2.5.0. Their results are from 2.4.0 (1 Dec, below): U04
-  Contradicted; U12 Cannot verify, then a sign-off by account A, then Supported.
-- The sample was opened and closed on 2.4.0 (1 Dec, below), with the real verdict unchanged; not
-  yet repeated on 2.5.0.
-- Not verified on a live site: a sign-off attempt by the claimant (the app must refuse it); a
-  reviewer agent on production; a call from an MCP client; the monitor page on the fresh site.
+- U04 and U12: not repeated on 2.5.0 on 1 Dec. Their results are from 2.4.0 (1 Dec, below): U04
+  Contradicted; U12 Cannot verify, then a sign-off by account A, then Supported. They were repeated
+  on 2.5.0 in the recording sitting (4 Dec, above).
+- The sample was opened and closed on 2.4.0 (1 Dec, below), with the real verdict unchanged; on
+  2.5.0 it was opened and closed in the recording sitting (4 Dec, above).
+- Not verified on a live site on 1 Dec: a sign-off attempt by the claimant (refused on 4 Dec,
+  above); a reviewer agent on production; a call from an MCP client; the monitor page on the fresh
+  site.
 - The site showed Rovo. We make no claim about a site without Rovo.
 
 With the seven earlier production claims, eight production claims gave the expected verdict
