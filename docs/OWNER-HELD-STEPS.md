@@ -5,7 +5,13 @@
 the expected verdicts (3 of 3). **Update 1 Dec:** seven production claims gave the expected verdicts
 (7 of 7: Supported, Contradicted, Supported, Supported, Contradicted, Cannot verify, Supported); 4 of
 them are on a new free site that never had the development build (U01, U04, U12 twice, type Bug);
-a sign-off attempt by the claimant there is still open (`docs/JUDGE-PATH.md`). The text below is the dated record of the steps; lines such as
+a sign-off attempt by the claimant there is still open (`docs/JUDGE-PATH.md`). **Update 4 Dec:**
+production runs **2.5.0**, built from `main` 40b45f8; since 2.5.0 the panel shows display names. On
+a fresh free site (two accounts, type Bug) U01 was Supported on 2.5.0 on 1 Dec (recorded 4 Dec) with 11 checks and the line
+"reproduced", so eight production claims gave the expected verdicts (8 of 8). U04 and U12 are not
+yet repeated on 2.5.0. Still not verified on a live site: a sign-off attempt by the claimant, a
+reviewer agent on production, a call from an MCP client, and the monitor page on the fresh site.
+The text below is the dated record of the steps; lines such as
 "not deployed" are true of their date only.
 
 These steps finish the fresh-site route (`docs/JUDGE-PATH.md`, "A judge on a fresh site"). The
@@ -73,6 +79,15 @@ prizes are defined by modules (Best Agents: `rovo:agent`, `rovo:agentConnector`,
 `rovo:skill` and `rovo:action`; Best app with Atlassian MCP: `rovo:mcp`; Best Marketplace app:
 published or submitted for listing). One entry can win one grand prize and one bonus prize; the
 entry selects its bonus prizes with a write-up for each. **Decided on 30 Nov:** see "Bonus prizes" below.
+
+**Production 2.5.0 (deployed 1 Dec; recorded 4 Dec 2026).** Production runs **2.5.0**, built from `main` 40b45f8. Since
+2.5.0 the panel shows display names. On a fresh free site with two accounts and the work type Bug
+(account A records the criterion and links the PR; account B claims), U01 was Supported on 1 Dec (recorded 4 Dec) with 11
+checks and the line "reproduced", as on 2.4.0. U04 (Contradicted on 2.4.0) and U12 (Cannot verify,
+then a sign-off by account A, then Supported, on 2.4.0) are not yet repeated on 2.5.0. Not verified:
+a sign-off attempt by the claimant on a live site, a reviewer agent on production, a call from an
+MCP client, and the monitor page on the fresh site. The site showed Rovo; no claim is made about a
+site without Rovo.
 
 **Production 2.4.0 (30 Nov 2026).** On the owner's word ("go ahead with prod deploy of the sample
 button"), the lead deployed production **2.4.0** from `main` 1614a2f; `manifest.yml` did not change.

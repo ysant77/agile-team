@@ -73,12 +73,17 @@ export function stripChecks(record) {
   return rest;
 }
 
-export async function addVerdictProperty(issueKey, verdict) {
+// The list is read and written back, so a write must come soon after its read: beforeWrite (the
+// lease fence of src/verify-claim.js) runs between the two and can stop the write. A delivery that
+// lost its lease while it read the list then does not write an old list over newer entries
+// (review of 4 Dec, R6). The fence and the PUT are still two steps: the window is smaller, not zero.
+export async function addVerdictProperty(issueKey, verdict, { beforeWrite } = {}) {
   const path = route`/rest/api/3/issue/${issueKey}/properties/aat.verdicts`;
   const current = await api.asApp().requestJira(path);
   const list = current.ok ? ((await current.json()).value ?? []) : [];
   // Only the newest verdict keeps its checks and advice, so 50 records stay inside the size limit.
   const next = [...list.map(stripChecks), verdict].slice(-50);
+  if (beforeWrite) await beforeWrite();
   const put = await api.asApp().requestJira(path, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },

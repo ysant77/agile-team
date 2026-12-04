@@ -1,7 +1,8 @@
 // Residual races of the claim lease (src/verify-claim.js). The lease is a plain KVS key, and Forge
 // KVS has no compare-and-set for a plain key. So `fence()` and then `store.set` is not atomic, and
 // the delete of the lease in `finally` is a read and then a delete. These tests put a delivery
-// exactly in each gap and record what happens. They do not change the code.
+// exactly in each gap and record what happens. R1 and R6 were residual races until the fix of
+// 4 Dec (a swap for the progress write, and a fence inside the property update); they are SAFE now.
 //
 // Each test asserts the ACTUAL result, also when the result is a residual race. A residual race
 // has a visible effect; the test name and the comment above the test say which effect:
@@ -72,11 +73,12 @@ function jira(s, { pause = {}, fail = {} } = {}) {
       // Each decide() is told apart by a label, so a test can see whose verdict is stored.
       return { key: 'BANK-1', type: 'Story', acceptanceCriteria: [], subtasks: [], links: [], labels: [`decide-${mine}`] };
     },
-    addVerdictProperty: async (_k, record) => {
+    addVerdictProperty: async (_k, record, opts) => {
       n.property += 1; sink.propertyCalls += 1;
       const call = n.property;
       const read = structuredClone(sink.property);
       if (pause.property) await pause.property(call);
+      if (opts?.beforeWrite) await opts.beforeWrite(); // the fence between the read and the PUT
       sink.property = [...read, structuredClone(record)];
       if (fail.property?.(call)) throw new Error('Jira 503 (the reply was lost)');
     },
@@ -123,15 +125,13 @@ function outcome(s, sink, claim) {
   };
 }
 
-// RESIDUAL (stale progress, duplicate property entry). The gap is `await fence()` and then
-// `store.set(progressKey)` after decide(). A passes the fence, stops, B takes the stale lease over
-// and ends, then A's write lands over B's done record. A's next fence throws. The retry of A finds
-// a progress record that is not done, so it runs the steps again: it writes the verdict property
-// a second time with A's verdict, reuses B's audit event (appendAuditOnce) and finds B's comment by
-// its marker (no second comment). At the end the progress record is done but holds A's verdict,
-// while the comment and the audit event hold B's verdict. With the same evidence both verdicts are
-// equal; with evidence that changed between the two decide() calls they can differ.
-test('residual race: a delivery stops between its fence and its progress write while another takes the lease', async () => {
+// SAFE since 4 Dec (was RESIDUAL: stale progress, duplicate property entry). The gap is
+// `await fence()` and then the progress write after decide(). A passes the fence, stops, B takes
+// the stale lease over and ends, then A's write lands over B's done record. The write is a swap
+// that returns the record it replaced (src/verify-claim.js, writeProgress): A sees that it replaced
+// a done record, puts B's record back and stops. A's retry finds the done progress and returns.
+// Between A's write and the put-back, a reader can see A's record for one KVS round trip.
+test('a delivery stops between its fence and its progress write while another takes the lease: the done record is put back', async () => {
   const s = store();
   const claim = { id: 'BANK-1:51', type: 'fixed' };
   const { deps, sink } = jira(s);
@@ -146,28 +146,28 @@ test('residual race: a delivery stops between its fence and its progress write w
   await aIn.p; // A passed its fence and its write is in flight
   makeStale(s, claim);
   await deliver(claim, deps); // B takes over and ends
-  assert.equal(s.map.get(progressKey(claim)).done, true, 'B ended with done progress');
+  const doneByB = structuredClone(s.map.get(progressKey(claim)));
+  assert.equal(doneByB.done, true, 'B ended with done progress');
   aGo.open();
   const aResult = await settle(a);
-  const staleRecordStored = s.map.get(progressKey(claim)).done !== true;
+  assert.match(aResult, /another delivery finished this claim/);
+  assert.deepEqual(s.map.get(progressKey(claim)), doneByB, 'B\'s done record is back');
   await deliver(claim, deps); // the queue delivers the job of A again
-  assert.match(aResult, /taken over/);
-  assert.equal(staleRecordStored, true, 'RESIDUAL: A wrote its not-done progress over the done progress of B');
+  assert.deepEqual(s.map.get(progressKey(claim)), doneByB, 'the retry writes nothing');
   assert.deepEqual(outcome(s, sink, claim), {
     verdictComments: 1,
     verdictAuditEvents: 1,
     progressDone: true,
-    storedVerdictFrom: 'decide-1', // A's verdict, not B's
-    propertyEntries: ['decide-2', 'decide-1'], // RESIDUAL: two entries for one claim
+    storedVerdictFrom: 'decide-2', // B's verdict, the same as the comment and the audit event
+    propertyEntries: ['decide-2'],
   });
 });
 
 // SAFE. A decides, writes its progress, and stops inside its property call. B takes the stale
 // lease over, reuses A's progress (it is stored, so B does not decide again) and stops inside its
-// property call too. C takes over and ends. Then B's call lands, then A's. Both fences throw, and
-// both retries find C's done progress and return. The property is written three times with the
-// same record; each call read the list before the others landed, so the list ends with one entry.
-// (The read and write of the property list is not atomic either: see the next test.)
+// property call too. C takes over and ends. Then B goes on, then A. The fence inside the property
+// call (since 4 Dec) stops the write of each, and both retries find C's done progress and return.
+// The property is called three times and written once (by C).
 test('three deliveries take the lease over in turn: one comment, one audit event, one decide', async () => {
   const s = store();
   const claim = { id: 'BANK-1:52', type: 'fixed' };
@@ -189,7 +189,7 @@ test('three deliveries take the lease over in turn: one comment, one audit event
   assert.match(bResult, /taken over/);
   assert.match(aResult, /taken over/);
   assert.equal(sink.decides, 1, 'B and C reuse the progress that A stored');
-  assert.equal(sink.propertyCalls, 3, 'the property is written once by each delivery');
+  assert.equal(sink.propertyCalls, 3, 'each delivery calls the property update; only C writes');
   assert.deepEqual(outcome(s, sink, claim), {
     verdictComments: 1,
     verdictAuditEvents: 1,
@@ -255,7 +255,7 @@ test('residual race: the lease ends during the comment call, and two verdict com
 // Then A's delete lands and removes B's lease. C finds no lease, takes a new one, and ends while B
 // is still alive: two deliveries ran at once. B's fence then throws (the lease is not B's), and
 // B's retry finds C's done progress. B and C reuse A's stored decision; the property list gets the
-// same record twice (A's landed call, then C's call; B's late write keeps the same list).
+// same record twice (A's landed call, then C's call). B's fence stops its property write.
 test('the lease delete in finally by a delivery that no longer holds the lease: two deliveries overlap, the fence stops the old one', async () => {
   const s = store();
   const claim = { id: 'BANK-1:55', type: 'fixed' };
@@ -297,14 +297,14 @@ test('the lease delete in finally by a delivery that no longer holds the lease: 
   });
 });
 
-// RESIDUAL (a lost entry of another claim in the property list). addVerdictProperty reads the list
-// and writes it back (src/jira-evidence.js); a delivery whose write is in flight when its lease
-// ends writes the list it read before. A is inside its property call. B takes over and ends (entry
-// of claim 1). A second claim on the same work item ends (entry of claim 2). Then A's write lands:
-// it holds only what A read (nothing) plus its record, so the entry of claim 2 is gone from the
-// property. The audit chain keeps both verdict events; only the property list (the panel's history)
-// loses the line.
-test('residual race: a stale property write drops the entry of another claim from the property list', async () => {
+// SAFE since 4 Dec (was RESIDUAL: a lost entry of another claim in the property list).
+// addVerdictProperty reads the list and writes it back (src/jira-evidence.js). The lease fence now
+// runs between the read and the write (beforeWrite). A is inside its property call, after its read.
+// B takes over and ends (entry of claim 1). A second claim on the same work item ends (entry of
+// claim 2). Then A goes on: its fence throws before the write, so the old list is not written.
+// The fence and the PUT are still two steps: a PUT that is in flight when the lease ends can still
+// land (docs/CLAIM-LEASE-LIMITS.md).
+test('a delivery that lost its lease during the property call does not write its old list over newer entries', async () => {
   const s = store();
   const claim = { id: 'BANK-1:56', type: 'fixed' };
   const other = { id: 'BANK-1:57', type: 'fixed' };
@@ -315,12 +315,12 @@ test('residual race: a stale property write drops the entry of another claim fro
   makeStale(s, claim);
   await deliver(claim, deps); // B takes over and ends
   await deliver(other, deps); // the second claim ends
-  assert.deepEqual(sink.property.map((r) => r.claimId), [claim.id, other.id], 'before A lands: both entries');
+  assert.deepEqual(sink.property.map((r) => r.claimId), [claim.id, other.id], 'before A goes on: both entries');
   aGo.open();
   const aResult = await settle(a);
   await deliver(claim, deps); // retry of A: the progress is done
   assert.match(aResult, /taken over/);
-  assert.deepEqual(sink.property.map((r) => r.claimId), [claim.id], 'RESIDUAL: the entry of the second claim is lost');
-  assert.equal(verdictEvents(s, other).length, 1, 'the audit chain keeps the verdict event of the second claim');
-  assert.equal(sink.comments.filter((t) => t.includes(`[verdict ${other.id}]`)).length, 1, 'the comment of the second claim stays');
+  assert.deepEqual(sink.property.map((r) => r.claimId), [claim.id, other.id], 'both entries stay');
+  assert.equal(verdictEvents(s, other).length, 1);
+  assert.equal(sink.comments.filter((t) => t.includes(`[verdict ${other.id}]`)).length, 1);
 });
