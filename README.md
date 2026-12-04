@@ -67,11 +67,11 @@ site, no account and no network.
 | U04 | Contradicted | The new test passes on the old code too, so it does not show the fix |
 | U20 | Contradicted | An old assertion is made weaker; its base copy fails on the new code |
 | U12 | Cannot verify, then Supported | A money rule needs a sign-off by a person other than the claimant |
-| T08 | Supported, with advice | A weak test passes the code checks; the reviewer's advice names the gap and is not counted |
+| T08 | Supported (advice only if the reviewer agent was run on PR 21 first) | A weak test passes the code checks; the reviewer's advice, when present, names the gap and is not counted |
 
 The case names (U01, T08, ...) are the names of the cases in the benchmark files.
 
-**2. The first verdict on your own Jira site (about 10 minutes).**
+**2. The first verdict on your own Jira site (about 10 minutes for this case).**
 
 You need **two accounts** on the site. The app counts an AC record and a pull request link only
 when a person other than the claimant made them. With one account, every claim is Cannot verify.

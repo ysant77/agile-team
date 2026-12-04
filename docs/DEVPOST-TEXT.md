@@ -1,8 +1,9 @@
-# Devpost form text (30 Nov 2026)
+# Devpost form text (30 Nov 2026; claim audit 4 Dec 2026)
 
 Text to paste into the Devpost form. Every figure is copied from `docs/SUBMISSION.md` and its
 sources; every sentence is allowed by `docs/CLAIM-REGISTER.md`. Do not round the figures and do not
-drop the misses.
+drop the misses. Paste only the quoted blocks (the lines that start with ">"); the other lines
+are notes for the owner. The row of each sentence is in `docs/DEVPOST-CLAIM-AUDIT.md`.
 
 **Field limits.** We have not seen the form. Where Devpost has a usual limit, it is given and marked
 "not confirmed on this form"; check each field in the form before you paste. An unknown limit is
@@ -42,9 +43,9 @@ words.
 > named test fails on the old code by an assertion and passes on the new code; old tests still
 > hold; changed lines are covered; the report is from the pinned workflow on the right commit. The
 > acceptance criteria and the pull request link count only when a person who is not the claimant
-> made them. A work item with a money rule stays at Cannot verify until a second person signs off
-> the merged commit; the claimant is refused. Every verdict, link and sign-off is an event in a
-> hash chain that a Jira page checks.
+> made them. A money rule needs a sign-off of the merged commit by a person who is not the
+> claimant; the claimant is refused (built and measured; not yet seen on a live site). Every
+> verdict, approval, link and sign-off is an event in a hash chain that the monitor page checks.
 >
 > **What "Supported" means.** The named test passes for the reasons the panel lists. It is not a
 > claim that the work is correct. The panel lists what was not checked, and what the code checks
@@ -61,7 +62,7 @@ words.
 >
 > **Agents.** Three Rovo agents help: the Agile PM drafts a ticket whose criteria a pipeline can
 > check; the Agile Code Reviewer gives advice that is shown and not counted; the Agile Team Lead
-> gives an opinion when pull requests compete. Model advice is not counted in the verdict. As a
+> gives an opinion when pull requests compete, and a person decides. Model advice is not counted in the verdict. As a
 > gate on set 5, a model reviewer caught 0 of the 4 unsafe cases that the code checks had passed,
 > so it gives advice only.
 >
@@ -74,7 +75,8 @@ words.
 > pull request with the text of the criteria and gives advice. This app does not read that text;
 > named checks and evidence give the verdict, and a person decides.
 >
-> **What's next.** A per-site repository setting, and a workflow rule that blocks "Done" without a Supported verdict.
+> **What's next (not built).** A per-site repository setting, and a workflow rule that keeps a
+> work item from "Done" without a Supported verdict.
 
 ## How the project meets the technology requirement
 
@@ -94,7 +96,7 @@ rules page. About 125 words.
 
 ## Configuration steps for a judge
 
-Limit: unknown. About 240 words. The full route, with the AC line of each case, is in
+Limit: unknown. About 290 words. The full route, with the AC line of each case, is in
 `docs/JUDGE-PATH.md`, "A judge on a fresh site"; give its link with these steps.
 
 > **You need:** a Jira Cloud site and two accounts on it. Account A records the criteria and links
@@ -106,20 +108,23 @@ Limit: unknown. About 240 words. The full route, with the AC line of each case, 
 > 1. **Install.** Open the installation link, pick your site, and approve the scopes. There is no
 >    other setting: the app reads the public demo cases repository with its own read-only token.
 > 2. **Work items.** Make a project with any key. Make one work item for each case: U01, U04, U20
->    and U12 are of the type Bug, T08 is a Story. A new project can have no Bug type: add it in the
->    project settings (work types). Do not use Task: the app does not run the reproduction check
+>    and U12 are of the type Bug, T08 is a Story. A new project can have no Bug or Story type: add it in
+>    the project settings (work types). Do not use Task: the app does not run the reproduction check
 >    for a Task, so U04 gives Cannot verify, not Contradicted. Add the label `money_semantics` to U12.
 > 3. **Criteria (account A).** In the **Agile team verifier** panel of each work item, paste the AC
 >    line of the case (in `docs/JUDGE-PATH.md`) under "1. Edit the acceptance criteria" and press
 >    **Save and record**.
 > 4. **Pull request (account A).** Under "2. Linked pull request", type the case's pull request
->    (U01: 17, U04: 18, U20: 19, U12: 20, T08: 21) and a reason, and press **Link PR**.
+>    (U01: 17, U04: 18, U20: 19, U12: 20, T08: 21) and a reason of 5 characters or more, and
+>    press **Link PR**.
 > 5. **Claim (account B).** Comment `claim: done`. The verdict comes in about 15 s.
 > 6. **Sign-off (U12).** The first U12 claim is Cannot verify. Account A presses **Sign off the
->    merged change** with a reason; account B claims again; the verdict is Supported.
+>    merged change** with a reason of 5 characters or more; account B claims again; the verdict is Supported.
 >
 > Expected: U01 Supported; U04 Contradicted; U20 Contradicted; U12 Cannot verify, then Supported;
-> T08 Supported.
+> T08 Supported (the reviewer's advice shows only if the Agile Code Reviewer was run on PR 21
+> first). U01, U04 and U12 were seen on production; U20 and T08 only on a development site
+> (22 Nov). A one-page version with three cases is `docs/JUDGE-QUICKSTART.md`.
 
 Owner check before you paste: the claim in step 1 ("no other setting") is true for production on
 30 Nov: `GITHUB_REPO` and `GITHUB_TOKEN` are set for the production environment
@@ -151,4 +156,21 @@ bank).
 
 - Code: the public repository of the app.
 - Installation link: in the form only, not in this repository.
-- Video: the YouTube link (public, less than 5 minutes).
+- Video: the YouTube link (public, less than 5 minutes). Added after the recording sitting.
+
+## Open until the recording sitting
+
+These claims are not stated as done in the text above. Each waits for the owner's recording sitting
+on production 2.5.0 (`docs/video/RUN-SHEET.md`):
+
+- **Row 19** (the production count, "eight production claims"): the U04 and U12 claims of the
+  sitting are new production claims; the lead updates the count and the list after the sitting.
+- **Row 23** (U04 Contradicted): seen on 2.4.0, not yet repeated on 2.5.0.
+- **U12 on 2.5.0** (row 11: Cannot verify, then Supported after the sign-off): seen on 2.4.0, not
+  yet repeated on 2.5.0. After the sitting the lead updates rows 19 and 23 and `docs/SUBMISSION.md`,
+  Appendix B.
+- **The claimant's own sign-off is refused** (rows 11 and 35, shot 5a): built and measured; not yet
+  seen on a live site. The text says "not yet seen on a live site" until it is.
+
+The verdict comment without account ids (PR 157) is on `main`, not on production 2.5.0. No text
+here says that production has it.
