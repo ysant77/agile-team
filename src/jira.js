@@ -146,6 +146,15 @@ export async function addComment(issueKey, text) {
   return true;
 }
 
+// The display name of a person, for the verdict comment (src/comment-names.js). Null when Jira
+// does not give one; the comment then uses a role word.
+export async function userDisplayName(accountId) {
+  const response = await api.asApp().requestJira(route`/rest/api/3/user?accountId=${accountId}`);
+  if (!response.ok) return null;
+  const user = await response.json();
+  return typeof user?.displayName === 'string' ? user.displayName : null;
+}
+
 // True when one of the latest 100 comments holds `marker` (the verdict comment of one claim).
 export async function findComment(issueKey, marker) {
   const response = await api
