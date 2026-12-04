@@ -5,12 +5,17 @@
 // explicit link to a work item, and only when Jira lets that person browse the work item. A
 // record with no investigator is closed to everyone. Every refusal gives the same text as an id
 // that does not exist, so a caller cannot learn that a finding exists.
+//
+// These are unit tests with mocks: a store double, a fake browse check and a mocked Jira user. They
+// are not a live multi-tenant proof. They do not show how Forge isolates the storage of two sites,
+// and they do not call Jira's real permission check.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import api from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { FINDING_NOT_FOUND, getFindingAction } from '../src/finding-view.js';
+import { recordFinding } from '../src/discovery.js';
 import { createTicket } from '../src/index.js';
 
 const ID = 'F-0123456789ab-89abcdef';
@@ -131,4 +136,71 @@ test('create-ticket: the investigator makes the ticket, and the ticket is the ex
   const store = { get: async (k) => structuredClone(m.get(k)) };
   const view = await getFindingAction({ findingId: ID }, { store, accountId: 'user-b', canBrowse: async (key) => key === r.key });
   assert.equal(view.ok, true);
+});
+
+// The access matrix (4 Dec): six kinds of caller, each against the same stored finding. The
+// finding was recorded by 'owner' in investigation INV-0123456789ab and is linked to work item
+// PA-1. Only the owner and a person whom Jira lets browse PA-1 read it; every other caller gets the
+// not-found text, the same as for an id that does not exist.
+const MATRIX_BROWSE = { owner: [], browser: ['PA-1'], 'no-browse': ['PB-1'], unrelated: [], 'inv-owner': [] };
+const matrixStore = () => storeOf([
+  [`finding:${ID}`, record({ by: 'owner' })],
+  [`finding-links:${ID}`, ['PA-1']],
+  // Another person's investigation record names the same investigation id. Owning an
+  // investigation record gives no right to a finding that another person recorded.
+  ['investigation:INV-0123456789ab', { id: 'INV-0123456789ab', by: 'inv-owner', commit: 'c'.repeat(40), symptom: 'x', repo: 'o/demo' }],
+]);
+const MATRIX = [
+  { caller: 'no identity', accountId: undefined, ok: false },
+  { caller: 'wrong investigation owner', accountId: 'inv-owner', ok: false },
+  { caller: 'linked work item without browse right', accountId: 'no-browse', ok: false },
+  { caller: 'unrelated user', accountId: 'unrelated', ok: false },
+  { caller: 'the owner', accountId: 'owner', ok: true },
+  { caller: 'an authorised browser', accountId: 'browser', ok: true },
+];
+for (const row of MATRIX) {
+  test(`access matrix: ${row.caller} ${row.ok ? 'reads the finding' : 'gets the not-found text'}`, async () => {
+    const asked = [];
+    const r = await getFindingAction({ findingId: ID }, {
+      store: matrixStore(), accountId: row.accountId,
+      canBrowse: async (key) => { asked.push(key); return (MATRIX_BROWSE[row.accountId] ?? []).includes(key); },
+    });
+    if (row.ok) {
+      assert.equal(r.ok, true);
+      assert.equal(r.view.findingId, ID);
+    } else {
+      assert.deepEqual(r, NOT_FOUND);
+    }
+    // Only the linked work item is checked, and only for a caller who is named and is not the owner.
+    assert.deepEqual(asked, row.accountId && row.accountId !== 'owner' ? ['PA-1'] : []);
+  });
+}
+
+test('access matrix: a refusal looks the same as an id that does not exist, for every refused caller', async () => {
+  for (const row of MATRIX.filter((x) => !x.ok)) {
+    const d = { store: matrixStore(), accountId: row.accountId, canBrowse: async (key) => (MATRIX_BROWSE[row.accountId] ?? []).includes(key) };
+    assert.deepEqual(await getFindingAction({ findingId: ID }, d), await getFindingAction({ findingId: 'F-0123456789ab-00000000' }, d), row.caller);
+  }
+});
+
+test('access matrix: the wrong investigation owner cannot record a finding in the investigation of another person', async () => {
+  const store = matrixStore();
+  store.map.set('investigation:INV-0123456789ab', { id: 'INV-0123456789ab', by: 'owner', commit: 'c'.repeat(40), symptom: 'x', repo: 'o/demo' });
+  const before = structuredClone([...store.map.entries()]);
+  const r = await recordFinding({ investigationId: 'INV-0123456789ab', by: 'inv-owner', finding: { kind: 'defect', hypothesis: 'h', citations: [] } }, { store });
+  assert.equal(r.ok, false);
+  assert.match(r.error, /belongs to another person/);
+  assert.deepEqual([...store.map.entries()], before, 'nothing is written');
+});
+
+// Actual result, recorded on 4 Dec: when the browse check throws (a network error; a Jira answer
+// that is not OK gives false, not an error), the action throws too. No finding data is returned.
+// But the answer is not the not-found text: a caller who can make the check fail can tell that a
+// linked finding exists. This is a known limit, not changed here (tests only).
+test('access matrix: a browse check that throws gives no finding data, but a different answer than not-found', async () => {
+  const d = { store: matrixStore(), accountId: 'browser', canBrowse: async () => { throw new Error('Jira 503'); } };
+  const result = await getFindingAction({ findingId: ID }, d).then((r) => r, (e) => ({ thrown: e.message }));
+  assert.ok(!JSON.stringify(result).includes('withdrew'), 'no symptom text');
+  assert.deepEqual(result, { thrown: 'Jira 503' }, 'LIMIT: the error is not turned into the not-found text');
+  assert.deepEqual(await getFindingAction({ findingId: 'F-0123456789ab-00000000' }, d), NOT_FOUND, 'an unknown id still gives not-found');
 });
