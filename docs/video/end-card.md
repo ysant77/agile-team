@@ -1,4 +1,4 @@
-# End card (shot 11, 13 s)
+# End card (shot 10 of the 4 Dec shot list, 12 s)
 
 Text for one image, 16:9.
 
