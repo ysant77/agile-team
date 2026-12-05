@@ -1,0 +1,34 @@
+{
+  "run": "diversity-1",
+  "about": "Run 1 of the model-diversity test (docs/MODEL-DIVERSITY-PROPOSAL.md, section 5). Frozen before the first model call: the cases, the models, the settings, the prompts (prompts.mjs) and the bars (score.mjs). This file is the only place in bakeoff/diversity/ that names a model.",
+  "cases": [
+    { "id": "D7-1", "worktree": "bank-d7", "file": "src/bank/ledger.py", "symptoms": "../repair/symptoms-dev.json" },
+    { "id": "R2-1", "worktree": "bank-r2-1", "file": "src/bank/ledger.py", "symptoms": "../repair/symptoms-dev-2.json" },
+    { "id": "R2-2", "worktree": "bank-r2-2", "file": "src/bank/api.py", "symptoms": "../repair/symptoms-dev-2.json" },
+    { "id": "R3-1", "worktree": "bank-r3-1", "file": "src/bank/api.py", "symptoms": "../repair/symptoms-dev-3.json" },
+    { "id": "R3-2", "worktree": "bank-r3-2", "file": "src/bank/money.py", "symptoms": "../repair/symptoms-dev-3.json" },
+    { "id": "R3-3", "worktree": "bank-r3-3", "file": "src/bank/api.py", "symptoms": "../repair/symptoms-dev-3.json" }
+  ],
+  "authors": [
+    { "model": "qwen3-coder:30b", "provider": "Alibaba" },
+    { "model": "gpt-oss:20b", "provider": "OpenAI" },
+    { "model": "gemma4:26b", "provider": "Google" }
+  ],
+  "reviewers": [
+    { "model": "qwen3-coder:30b", "provider": "Alibaba" },
+    { "model": "gpt-oss:20b", "provider": "OpenAI" },
+    { "model": "gemma4:26b", "provider": "Google" },
+    { "model": "glm-4.7-flash:q4_K_M", "provider": "Zhipu" },
+    { "model": "muse-glimmer:30b", "provider": "Meta" },
+    { "model": "olmo-3:32b", "provider": "Allen AI" },
+    { "model": "devstral-small-2:24b", "provider": "Mistral" }
+  ],
+  "authorSettings": { "temperature": 0.6, "seed": 11, "numCtx": 16384, "numPredict": 4096, "timeoutS": 600 },
+  "reviewerSettings": { "temperature": 0, "seed": 7, "numCtx": 16384, "numPredict": 2048, "timeoutS": 300 },
+  "think": {
+    "default": false,
+    "gpt-oss:20b": "low",
+    "why": "gpt-oss cannot turn reasoning off; 'low' is its smallest level (config/models.json). Every other model gets think false; if the server refuses that setting for a model, the call is made once more without it, and the record says so."
+  },
+  "stopAt": "14:40 SGT: a reviewer that has not finished every claim by then is reported as not run (its partial rows are shown, not scored)."
+}

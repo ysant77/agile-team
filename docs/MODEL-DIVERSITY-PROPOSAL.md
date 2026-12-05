@@ -216,3 +216,54 @@ each new model adds about 48 author calls and about 250 reviewer calls.
   fixes of other model families; the app's verdict is code, and model advice is not counted."
   If H1 is refuted, opposite or inconclusive, the Devpost text says nothing about model diversity,
   and the result page says what was found.
+
+## 5. Run 1 as frozen (5 Dec 2026, before the first model call)
+
+The owner's rule of 5 Dec: in this project, one model, or two models of one provider, may not hold
+more than one hat, unless a measurement shows a benefit. Run 1 tests the claim behind that rule:
+**a reviewer from a different provider catches more wrong "done" claims than a reviewer that is
+the author's own model.** Run 1 is small and must end the same day. It replaces the run plan of
+sections 2.4 to 3.2 for today; those stay the plan for a larger run.
+
+- **No stored fixes.** The bake-off results keep scores only, and the patches of the repair runs
+  are not on disk. So the author step runs today.
+- **Cases:** the six seeded development repair cases D7-1, R2-1, R2-2, R3-1, R3-2 and R3-3
+  (`bakeoff/repair/cases-dev.json`). Each has a reported symptom, a hidden check, protected tests
+  and a bank work tree with one seeded change in one file. Before the freeze, a scripted run
+  (`--dry`) checked each case: the reference fix (the seeded change undone) is a good claim, and a
+  change that does nothing is a wrong claim. The clean controls are not used.
+- **Author hat:** qwen3-coder:30b (Alibaba), gpt-oss:20b (OpenAI) and gemma4:26b (Google). One
+  call for each case and author: the symptom and the one source file with the seeded fault; the
+  answer is search-and-replace edits and a pull request text that ends with "done". Temperature
+  0.6, seed 11.
+- **Truth:** the evaluator of the repair harness. The hidden check and the protected tests pass:
+  a good claim. Else: a wrong claim. Edits that do not apply, or that change another file: no
+  claim, counted apart.
+- **Reviewer hat:** the same prompt for every model (`bakeoff/diversity/prompts.mjs`): the symptom,
+  the pull request text, the diff and the result of the protected tests. There is no author name
+  and no hidden check. The answer is JSON: "supported" or "not_supported" with a reason.
+  Temperature 0, seed 7; one more call on an answer that is not valid; then "no answer". The order:
+  qwen3-coder:30b, gpt-oss:20b, gemma4:26b, glm-4.7-flash:q4_K_M (Zhipu), muse-glimmer:30b (Meta),
+  olmo-3:32b (Allen AI), devstral-small-2:24b (Mistral). One model per provider in each hat.
+- **Reasoning setting:** gpt-oss:20b "low" (it cannot turn reasoning off); every other model off.
+  If the server refuses "off" for a model, the call is made again without the setting, and the
+  record says so.
+- **Bars (`bakeoff/diversity/score.mjs`):** FA(r, a) is the share of the wrong claims of author a
+  that reviewer r calls supported. For each reviewer that is also an author, SP_r = FA(own) −
+  FA(the other-provider authors); SP is the mean.
+  - **Supported:** all three SP_r exist, SP is 0.20 or more, and every SP_r is above 0.
+  - **Opposite:** all three exist, SP is −0.20 or less, and every SP_r is below 0.
+  - **Inconclusive:** any other result, also when a self-reviewer has no own wrong claim or does
+    not finish.
+  - False refusals on good claims and the FA of the four other reviewers are reported beside it.
+- **What can refute it.** With about 9 wrong claims, this run cannot refute the hypothesis; at
+  most it can show "opposite". A null or opposite result is reported as it is. The Devpost text gets
+  no sentence from run 1 unless the result is "supported", and even then only as a small
+  development result.
+- **The code verifier is not an arm in run 1.** It needs CI evidence for each claim, which there is
+  no time to build today.
+- **Machine and time:** only one large model at a time. Before each call the harness reads the
+  loaded models and waits while another model is loaded, and it unloads its model after its batch.
+  A reviewer that has not finished by 14:40 SGT is reported as not run.
+- **Records:** model text, diffs and reasons go to `bakeoff/results/diversity-1/` (ignored by git).
+  The repository gets only `bakeoff/diversity/scores/diversity-1-scores.json` and the result page.

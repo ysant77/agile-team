@@ -25,7 +25,7 @@ async function call(path, body, timeoutMs) {
 // Settings (temperature, seed, context, reasoning level) come from bakeoff/models.js, so this
 // client holds no per-model rule.
 export async function chat({ model, messages, format, tools, settings, timeoutMs = 900_000 }) {
-  const { temperature = 0, seed = 7, numCtx = 16_384, think = false } = settings ?? {};
+  const { temperature = 0, seed = 7, numCtx = 16_384, think = false, numPredict = null } = settings ?? {};
   const started = Date.now();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -39,9 +39,9 @@ export async function chat({ model, messages, format, tools, settings, timeoutMs
         format,
         ...(tools ? { tools } : {}),
         stream: true,
-        think,
+        ...(think === null ? {} : { think }),
         keep_alive: '10m',
-        options: { temperature, seed, num_ctx: numCtx },
+        options: { temperature, seed, num_ctx: numCtx, ...(numPredict ? { num_predict: numPredict } : {}) },
       }),
       signal: controller.signal,
     });
