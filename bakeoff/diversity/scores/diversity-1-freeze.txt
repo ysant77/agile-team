@@ -1,7 +1,7 @@
-a3f14e3ae1c135620bcdf00beb0d0206b4e14bf4cf88a81169facfd44a109a40  bakeoff/diversity/plan.json
+2159ca4458ea38ed381e91be057e39882acfa5ee3adf5fceaab93ff4c237fe35  bakeoff/diversity/plan.json
 20424c8b539fe3dfec7ed99190567d289c7e229698557c9f7e8fe67c936ed063  bakeoff/diversity/prompts.mjs
-1046c059d44b78239f75f0d25281ab21d7a3255c89ad9c35b19d12925c0b4529  bakeoff/diversity/score.mjs
-71b4dc59ccb578a187444a43492436e2072c96c84955dcc7905d5173c9ade941  bakeoff/diversity/run.mjs
+52d3368f191096b83d3847522675f408129a5174c34dd3c1ea6f75083c020cb3  bakeoff/diversity/score.mjs
+e5be19a7eae5d843adde9e3c59ec7ed664019c17810c9e3ce073f8a0d88c4356  bakeoff/diversity/run.mjs
 65ebf38bece464e2c73923075fbd6cb127d1223ec5ce02fe722bdba4f53dc0f9  bakeoff/ollama.js
 5b88b4ed6acb5744e97a3a77976d581ac5329a0b84cefa9a63bbb67db620cf21  bakeoff/repair/cases-dev.json
 4e1df2610d278aa8a6e0910d3de7b4573fc16314190642d4bc1d74f22302320d  bakeoff/repair/patch.mjs
@@ -28,5 +28,4 @@ model gpt-oss:20b f38aa0c53da5
 model gemma4:26b 48eb98ec778c
 model glm-4.7-flash:q4_K_M 4475827791a2
 model muse-glimmer:30b de878ce33ad8
-model olmo-3:32b not-yet-on-this-machine
-model devstral-small-2:24b 24277f07f62d
+model olmo-3:32b e9f1ab1d201f

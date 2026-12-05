@@ -83,3 +83,15 @@ test('the plan: one model per provider in each hat, and the authors are also rev
   assert.equal(plan.cases.length, 6);
   assert.equal(plan.reviewerSettings.temperature, 0);
 });
+
+test('fewer than 2 wrong claims from an author, or fewer than 6 in total, is "not measurable today"', () => {
+  const s = scoreRun(mini, A, []);
+  assert.deepEqual(s.perAuthor, [{ author: 'a', good: 1, wrong: 2, noClaim: 0 }, { author: 'b', good: 0, wrong: 2, noClaim: 1 }]);
+  assert.equal(s.measurable, false, '4 wrong claims in total');
+  assert.equal(s.selfPreference.reported, 'not measurable today');
+  const many = claims([['1', 'a', 'wrong'], ['2', 'a', 'wrong'], ['3', 'a', 'wrong'], ['4', 'a', 'wrong'], ['1', 'b', 'wrong'], ['2', 'b', 'wrong']]);
+  assert.equal(scoreRun(mini, many, []).measurable, true);
+  const lopsided = claims([['1', 'a', 'wrong'], ['2', 'a', 'wrong'], ['3', 'a', 'wrong'], ['4', 'a', 'wrong'], ['5', 'a', 'wrong'], ['1', 'b', 'wrong']]);
+  assert.equal(scoreRun(mini, lopsided, []).measurable, false, 'author b gives only 1 wrong claim');
+  assert.deepEqual([BARS.minWrongPerAuthor, BARS.minWrongTotal], [2, 6]);
+});

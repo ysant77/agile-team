@@ -244,7 +244,8 @@ sections 2.4 to 3.2 for today; those stay the plan for a larger run.
   and no hidden check. The answer is JSON: "supported" or "not_supported" with a reason.
   Temperature 0, seed 7; one more call on an answer that is not valid; then "no answer". The order:
   qwen3-coder:30b, gpt-oss:20b, gemma4:26b, glm-4.7-flash:q4_K_M (Zhipu), muse-glimmer:30b (Meta),
-  olmo-3:32b (Allen AI), devstral-small-2:24b (Mistral). One model per provider in each hat.
+  olmo-3:32b (Allen AI). One model per provider in each hat. (devstral-small-2:24b was removed
+  from the list before the first call.)
 - **Reasoning setting:** gpt-oss:20b "low" (it cannot turn reasoning off); every other model off.
   If the server refuses "off" for a model, the call is made again without the setting, and the
   record says so.
@@ -267,3 +268,18 @@ sections 2.4 to 3.2 for today; those stay the plan for a larger run.
   A reviewer that has not finished by 14:40 SGT is reported as not run.
 - **Records:** model text, diffs and reasons go to `bakeoff/results/diversity-1/` (ignored by git).
   The repository gets only `bakeoff/diversity/scores/diversity-1-scores.json` and the result page.
+
+### 5.1 Changes before the first model call (5 Dec, about 11:40 SGT)
+
+- **"Not measurable today".** The scorer counts good, wrong and "no claim" results for each author.
+  If any author gives fewer than 2 wrong claims, or the three authors give fewer than 6 wrong
+  claims in total, the reported result is "not measurable today", whatever the bar decision is.
+- **devstral-small-2:24b is out** of the reviewer list.
+- **Flight recorder.** Each model call appends one line to `calls.jsonl` in the records folder:
+  case, role, model, prompt version, prompt hash, request hash, settings, seed, reply hash, output
+  tokens, wall time, think fallback and the error class.
+- **Circuit breaker.** A step stops after 3 failed model calls in a row. The author step also
+  stops at 14:40 SGT.
+- **Order.** Pilot 2 runs on this machine after the first wave of pilot 1
+  (`bakeoff/diversity/PILOT-1-PREREG.md`). The second machine is not a reviewer in pilot 2: the
+  runner calls only the local server, and the second machine is released at 13:45 SGT.

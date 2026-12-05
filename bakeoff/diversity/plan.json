@@ -20,8 +20,7 @@
     { "model": "gemma4:26b", "provider": "Google" },
     { "model": "glm-4.7-flash:q4_K_M", "provider": "Zhipu" },
     { "model": "muse-glimmer:30b", "provider": "Meta" },
-    { "model": "olmo-3:32b", "provider": "Allen AI" },
-    { "model": "devstral-small-2:24b", "provider": "Mistral" }
+    { "model": "olmo-3:32b", "provider": "Allen AI" }
   ],
   "authorSettings": { "temperature": 0.6, "seed": 11, "numCtx": 16384, "numPredict": 4096, "timeoutS": 600 },
   "reviewerSettings": { "temperature": 0, "seed": 7, "numCtx": 16384, "numPredict": 2048, "timeoutS": 300 },

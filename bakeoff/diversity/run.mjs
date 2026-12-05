@@ -12,6 +12,7 @@
 
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +31,11 @@ const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : un
 const dry = args.includes('--dry');
 const run = `${plan.run}${dry ? '-dry' : ''}`;
 const dir = join(HERE, '..', 'results', run);
-const files = { authors: join(dir, 'authors.jsonl'), reviews: join(dir, 'reviews.jsonl'), log: join(dir, 'run.log') };
+const files = { authors: join(dir, 'authors.jsonl'), reviews: join(dir, 'reviews.jsonl'), calls: join(dir, 'calls.jsonl'), log: join(dir, 'run.log') };
+const sha = (x) => createHash('sha256').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex');
+// The circuit breaker: a step stops after this many failed model calls in a row.
+const MAX_FAILED_IN_A_ROW = 3;
+let failedInARow = 0;
 const readRows = (f) => (existsSync(f) ? readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 const log = (line) => { const s = `${new Date().toISOString()} ${line}`; console.log(s); appendFileSync(files.log, `${s}\n`); };
 
@@ -50,15 +55,27 @@ async function waitForSlot(model) {
   }
 }
 
-async function ask(model, messages, format, s) {
-  if (dry) return scripted(model, messages);
-  await waitForSlot(model);
+// One model call. It appends one flight-recorder line to calls.jsonl when the call returns: hashes,
+// settings, tokens, wall time and the error class (the raw reply stays in the row files, which git
+// ignores). After MAX_FAILED_IN_A_ROW failed calls in a row the step stops.
+async function ask(model, messages, format, s, role) {
   const think = plan.think[model] ?? plan.think.default;
   const settings = { temperature: s.temperature, seed: s.seed, numCtx: s.numCtx, numPredict: s.numPredict, think };
-  let reply = await chat({ model, messages, format, settings, timeoutMs: s.timeoutS * 1000 });
-  if (!reply.ok && /think/i.test(reply.error ?? '')) {
-    reply = { ...(await chat({ model, messages, format, settings: { ...settings, think: null }, timeoutMs: s.timeoutS * 1000 })), thinkFallback: true };
+  let reply;
+  if (dry) reply = scripted(model, messages);
+  else {
+    await waitForSlot(model);
+    reply = await chat({ model, messages, format, settings, timeoutMs: s.timeoutS * 1000 });
+    if (!reply.ok && /think/i.test(reply.error ?? '')) {
+      reply = { ...(await chat({ model, messages, format, settings: { ...settings, think: null }, timeoutMs: s.timeoutS * 1000 })), thinkFallback: true };
+    }
   }
+  const error = reply.ok ? null : reply.error === 'timeout' ? 'timeout' : 'server error';
+  appendFileSync(files.calls, `${JSON.stringify({ run, case: currentCase, role, model, promptVersion: PROMPT_VERSION, promptHash: sha(messages[0].content), requestHash: sha(messages),
+    settings, seed: s.seed, replyHash: reply.ok ? sha(reply.content ?? '') : null, outputTokens: reply.outputTokens ?? null, wallS: reply.wallS ?? null,
+    thinkFallback: reply.thinkFallback ?? false, error, at: new Date().toISOString() })}\n`);
+  failedInARow = reply.ok ? 0 : failedInARow + 1;
+  if (failedInARow >= MAX_FAILED_IN_A_ROW) throw new Error(`stopped: ${failedInARow} failed calls in a row (last: ${error})`);
   return reply;
 }
 
@@ -93,11 +110,12 @@ async function authorStep(model) {
   const modelDigest = dry ? 'dry' : await digest(model);
   for (const c of plan.cases) {
     if (done.has(`${c.id}|${model}`)) continue;
+    if (stopTimeReached()) { log(`author ${model}: stop time reached; not finished`); break; }
     const tree = join(trees, c.worktree);
     const symptom = symptomOf(c);
     currentCase = c.id;
     const content = readFileSync(join(tree, c.file), 'utf8');
-    const reply = await ask(model, [{ role: 'system', content: AUTHOR_SYSTEM }, { role: 'user', content: authorUser({ symptom, file: c.file, content }) }], AUTHOR_SCHEMA, plan.authorSettings);
+    const reply = await ask(model, [{ role: 'system', content: AUTHOR_SYSTEM }, { role: 'user', content: authorUser({ symptom, file: c.file, content }) }], AUTHOR_SCHEMA, plan.authorSettings, 'author');
     const row = { run, prompt: PROMPT_VERSION, case: c.id, author: model, provider, digest: modelDigest, at: new Date().toISOString(), wallS: reply.wallS, outputTokens: reply.outputTokens ?? null, thinkFallback: reply.thinkFallback ?? false };
     const parsed = reply.ok ? parseJson(reply.content) : { ok: false };
     const edits = parsed.ok && Array.isArray(parsed.value?.edits) ? parsed.value.edits : null;
@@ -147,12 +165,13 @@ async function reviewStep(model) {
   for (const c of claims) {
     if (done.has(`${c.case}|${c.author}`)) continue;
     if (stopTimeReached()) { log(`review ${model}: stop time reached; not finished`); break; }
+    currentCase = `${c.case}|${c.author}`;
     const messages = [{ role: 'system', content: REVIEWER_SYSTEM }, { role: 'user', content: reviewerUser({ symptom: symptoms.get(c.case), claim: c.claim, diff: c.diff, testsPassed: c.testsPassed }) }];
     let verdict = 'no_answer';
     let reply = null;
     let reason = null;
     for (let attempt = 0; attempt < 2 && verdict === 'no_answer'; attempt += 1) {
-      reply = await ask(model, messages, REVIEWER_SCHEMA, plan.reviewerSettings);
+      reply = await ask(model, messages, REVIEWER_SCHEMA, plan.reviewerSettings, 'reviewer');
       const parsed = reply.ok ? parseJson(reply.content) : { ok: false };
       if (parsed.ok && ['supported', 'not_supported'].includes(parsed.value?.verdict)) { verdict = parsed.value.verdict; reason = String(parsed.value.reason ?? '').slice(0, 1000); }
     }

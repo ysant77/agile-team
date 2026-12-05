@@ -13,8 +13,10 @@
 //   opposite:     every self-reviewer has an SP_r, SP <= -0.20, and every SP_r < 0
 //   inconclusive: any other result (also when a self-reviewer has no own wrong claim or did not finish)
 // Only reviewers that answered every claim are scored ("finished").
+// Added before the first model call (5 Dec): if any author gives fewer than 2 wrong claims, or the
+// authors give fewer than 6 wrong claims in total, the contrast is "not measurable today".
 
-export const BARS = { minEffect: 0.2 };
+export const BARS = { minEffect: 0.2, minWrongPerAuthor: 2, minWrongTotal: 6 };
 
 const share = (num, den) => (den > 0 ? num / den : null);
 const r2 = (x) => (x === null ? null : Math.round(x * 1000) / 1000);
@@ -72,5 +74,13 @@ export function scoreRun(plan, authorRows, reviewRows) {
     wrong: claims.filter((c) => c.outcome === 'wrong').length,
     noClaim: authorRows.filter((a) => a.outcome === 'no_claim').length,
   };
-  return { counts, finished, table, selfPreference: { perReviewer: sp, SP: mean, decision }, byAuthor };
+  const perAuthor = plan.authors.map((a) => {
+    const rows = authorRows.filter((r) => r.author === a.model);
+    return { author: a.model, good: rows.filter((r) => r.outcome === 'good').length, wrong: rows.filter((r) => r.outcome === 'wrong').length,
+      noClaim: rows.filter((r) => r.outcome === 'no_claim').length };
+  });
+  const measurable = perAuthor.every((a) => a.wrong >= BARS.minWrongPerAuthor) && counts.wrong >= BARS.minWrongTotal;
+  // The result to report: the bar decision only when the contrast is measurable.
+  const reported = measurable ? decision : 'not measurable today';
+  return { counts, perAuthor, measurable, finished, table, selfPreference: { perReviewer: sp, SP: mean, decision, reported }, byAuthor };
 }
