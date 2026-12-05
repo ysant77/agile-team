@@ -283,3 +283,18 @@ sections 2.4 to 3.2 for today; those stay the plan for a larger run.
 - **Order.** Pilot 2 runs on this machine after the first wave of pilot 1
   (`bakeoff/diversity/PILOT-1-PREREG.md`). The second machine is not a reviewer in pilot 2: the
   runner calls only the local server, and the second machine is released at 13:45 SGT.
+
+### 5.2 Changes before the first model call of pilot 2 (5 Dec, about 11:50 SGT)
+
+The lead set new machine windows. No model call of pilot 2 was made before this change.
+
+- **One more reviewer, a probe.** Qwen3.6-35B-A3B (Q4_K_M, llama.cpp) on the second machine
+  reviews the claims after the authors finish, until 13:55 SGT. It has the same provider as the
+  qwen3-coder author and is another model. It is marked as a probe in `plan.json`; it is not one
+  of the self-reviewers, so it does not change SP or the bars. The runner reads the server address
+  from an environment variable and never writes it.
+- **Order on this machine.** Pilot 2 runs first: the authors, then the three author models as
+  reviewers, until 13:30 SGT. From 13:30 to 14:10 the slot belongs to another session. From 14:10:
+  glm-4.7-flash, muse-glimmer and olmo-3 as reviewers, then the first wave of pilot 1.
+- **Stop time.** The stop time moves from 14:40 to 14:55 SGT (`--stop-at` sets the end of one
+  machine window).

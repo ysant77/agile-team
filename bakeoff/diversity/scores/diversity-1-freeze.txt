@@ -1,7 +1,7 @@
-2159ca4458ea38ed381e91be057e39882acfa5ee3adf5fceaab93ff4c237fe35  bakeoff/diversity/plan.json
+93498bc4ff3e69e62c5603895a232267a6275dd84c652fd1ae3574ae5c5cbf79  bakeoff/diversity/plan.json
 20424c8b539fe3dfec7ed99190567d289c7e229698557c9f7e8fe67c936ed063  bakeoff/diversity/prompts.mjs
 52d3368f191096b83d3847522675f408129a5174c34dd3c1ea6f75083c020cb3  bakeoff/diversity/score.mjs
-e5be19a7eae5d843adde9e3c59ec7ed664019c17810c9e3ce073f8a0d88c4356  bakeoff/diversity/run.mjs
+2a8ac36aefde6e632869b0339bea1f2330420e6d42bd9d21c0545b92e19a33b3  bakeoff/diversity/run.mjs
 65ebf38bece464e2c73923075fbd6cb127d1223ec5ce02fe722bdba4f53dc0f9  bakeoff/ollama.js
 5b88b4ed6acb5744e97a3a77976d581ac5329a0b84cefa9a63bbb67db620cf21  bakeoff/repair/cases-dev.json
 4e1df2610d278aa8a6e0910d3de7b4573fc16314190642d4bc1d74f22302320d  bakeoff/repair/patch.mjs
@@ -29,3 +29,4 @@ model gemma4:26b 48eb98ec778c
 model glm-4.7-flash:q4_K_M 4475827791a2
 model muse-glimmer:30b de878ce33ad8
 model olmo-3:32b e9f1ab1d201f
+model Qwen3.6-35B-A3B-Q4_K_M (llama.cpp build b12628, the second machine; reviewer probe)

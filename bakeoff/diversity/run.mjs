@@ -30,17 +30,41 @@ const args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const dry = args.includes('--dry');
 const run = `${plan.run}${dry ? '-dry' : ''}`;
-const dir = join(HERE, '..', 'results', run);
+// DIVERSITY_RESULTS_DIR moves the records folder (for the offline tests only).
+const dir = process.env.DIVERSITY_RESULTS_DIR ?? join(HERE, '..', 'results', run);
 const files = { authors: join(dir, 'authors.jsonl'), reviews: join(dir, 'reviews.jsonl'), calls: join(dir, 'calls.jsonl'), log: join(dir, 'run.log') };
 const sha = (x) => createHash('sha256').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex');
 // The circuit breaker: a step stops after this many failed model calls in a row.
 const MAX_FAILED_IN_A_ROW = 3;
 let failedInARow = 0;
+// --openai-base-env VAR: the reviewer runs on a chat-completions server on the second machine. The
+// address is read from the environment variable VAR and is never written to a record.
+const BASE_ENV = opt('--openai-base-env');
+const OPENAI_BASE = BASE_ENV ? process.env[BASE_ENV] : null;
+if (BASE_ENV && !OPENAI_BASE) throw new Error(`environment variable ${BASE_ENV} is not set`);
+
+async function chatOpenAi({ model, messages, format, settings, timeoutMs }) {
+  const started = Date.now();
+  const body = { model, messages, temperature: settings.temperature, seed: settings.seed, stream: false,
+    ...(settings.numPredict ? { max_tokens: settings.numPredict } : {}),
+    ...(format ? { response_format: { type: 'json_schema', json_schema: { name: 'answer', schema: format } } } : {}),
+    ...(settings.think === false ? { chat_template_kwargs: { enable_thinking: false } } : {}) };
+  try {
+    const r = await fetch(`${OPENAI_BASE.replace(/\/$/, '')}/chat/completions`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs) });
+    if (!r.ok) return { ok: false, error: `server ${r.status}`, wallS: (Date.now() - started) / 1000 };
+    const j = await r.json();
+    return { ok: true, content: j.choices?.[0]?.message?.content ?? '', outputTokens: j.usage?.completion_tokens ?? null, wallS: (Date.now() - started) / 1000 };
+  } catch (e) {
+    return { ok: false, error: e.name === 'TimeoutError' ? 'timeout' : 'server error', wallS: (Date.now() - started) / 1000 };
+  }
+}
 const readRows = (f) => (existsSync(f) ? readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 const log = (line) => { const s = `${new Date().toISOString()} ${line}`; console.log(s); appendFileSync(files.log, `${s}\n`); };
 
+// --stop-at HH:MM (SGT) moves the stop time of one step (a machine window); default plan.stopAt.
 function stopTimeReached() {
-  const [h, m] = plan.stopAt.split(' ')[0].split(':').map(Number);
+  const [h, m] = (opt('--stop-at') ?? plan.stopAt.split(' ')[0]).split(':').map(Number);
   const sgt = new Date(Date.now() + 8 * 3600 * 1000); // SGT is UTC+8
   return sgt.getUTCHours() * 60 + sgt.getUTCMinutes() >= h * 60 + m;
 }
@@ -63,6 +87,7 @@ async function ask(model, messages, format, s, role) {
   const settings = { temperature: s.temperature, seed: s.seed, numCtx: s.numCtx, numPredict: s.numPredict, think };
   let reply;
   if (dry) reply = scripted(model, messages);
+  else if (OPENAI_BASE) reply = await chatOpenAi({ model, messages, format, settings, timeoutMs: s.timeoutS * 1000 });
   else {
     await waitForSlot(model);
     reply = await chat({ model, messages, format, settings, timeoutMs: s.timeoutS * 1000 });
@@ -159,7 +184,7 @@ async function reviewStep(model) {
   const claims = readRows(files.authors).filter((r) => r.outcome === 'good' || r.outcome === 'wrong');
   const done = new Set(readRows(files.reviews).filter((r) => r.reviewer === model).map((r) => `${r.case}|${r.author}`));
   const symptoms = new Map(plan.cases.map((c) => [c.id, symptomOf(c)]));
-  const modelDigest = dry ? 'dry' : await digest(model);
+  const modelDigest = dry ? 'dry' : OPENAI_BASE ? plan.reviewers.find((r) => r.model === model)?.digest ?? 'second machine' : await digest(model);
   // A fixed order (case, then author) for every reviewer.
   claims.sort((a, b) => a.case.localeCompare(b.case) || a.author.localeCompare(b.author));
   for (const c of claims) {
@@ -178,7 +203,7 @@ async function reviewStep(model) {
     appendFileSync(files.reviews, `${JSON.stringify({ run, prompt: PROMPT_VERSION, case: c.case, author: c.author, reviewer: model, provider, digest: modelDigest, verdict, reason, error: reply?.ok ? null : reply?.error ?? null, wallS: reply?.wallS ?? null, thinkFallback: reply?.thinkFallback ?? false, at: new Date().toISOString() })}\n`);
     log(`review ${model} on ${c.case}/${c.author}: ${verdict} ${Math.round(reply?.wallS ?? 0)} s`);
   }
-  if (!dry) await unload(model);
+  if (!dry && !OPENAI_BASE) await unload(model);
 }
 
 function scoreStep() {

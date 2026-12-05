@@ -74,8 +74,9 @@ test('the reviewer prompt gets no author name and no hidden check; every model g
   assert.match(AUTHOR_SYSTEM, /End it with the word: done\./);
 });
 
-test('the plan: one model per provider in each hat, and the authors are also reviewers', () => {
-  for (const hat of [plan.authors, plan.reviewers]) {
+test('the plan: one model per provider in each hat (except the marked same-provider probe), and the authors are also reviewers', () => {
+  assert.deepEqual(plan.reviewers.filter((r) => r.probe).map((r) => r.provider), ['Alibaba']);
+  for (const hat of [plan.authors, plan.reviewers.filter((r) => !r.probe)]) {
     const providers = hat.map((m) => m.provider);
     assert.equal(new Set(providers).size, providers.length, 'one model per provider');
   }
