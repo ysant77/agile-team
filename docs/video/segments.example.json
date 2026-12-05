@@ -1,0 +1,20 @@
+{
+  "about": "An example of the segments file for scripts/cut-shots.mjs. Copy it to video-footage/segments.json (git ignores that folder) and change the clip names, times and crops. The clip names here are invented. A crop is w:h:x:y in the pixels of the clip; a preset is a name for a crop. Crop out the browser header row and the breadcrumb row. Times are in seconds.",
+  "pad": "0x202124",
+  "presets": {
+    "page": "2880:1600:0:200",
+    "panel": "1400:1200:1480:300"
+  },
+  "shots": {
+    "1": [
+      { "clip": "raw-pr-page.mov", "start": 2.0, "seconds": 5, "crop": "page" },
+      { "clip": "raw-claim-u04.mov", "start": 4.5, "seconds": 7, "crop": "page" }
+    ],
+    "2": [
+      { "clip": "raw-claim-u04.mov", "start": 20.0, "seconds": 23, "crop": "panel" }
+    ],
+    "5a": [
+      { "still": "still-sign-off-refused.png", "seconds": 10, "crop": "panel", "pad": "0x101418" }
+    ]
+  }
+}
