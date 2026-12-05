@@ -79,6 +79,36 @@ report it before the edit.
 
 ## 4. The cut (after the sitting)
 
+### 4.1 Record and cut the live shots
+
+The recorder:
+
+- Record with `screencapture -v -V <seconds>`. Let each recording end by its time limit. If you
+  stop it early, it discards the file. Give a limit a little longer than the shot needs.
+- Record the page area only, not the full screen.
+- In the cut, crop out the browser header row and the Jira breadcrumb row. They can show the site
+  name and the work item key.
+- Do not show the verdict comment of 2.5.0: it shows account ids. Show the panel.
+
+The cut of the live shots is one command. It makes the files `shot-NN.mp4` that step 4.2 reads.
+
+1. Put the raw recordings and the still pictures in `video-footage/`.
+2. Copy `docs/video/segments.example.json` to `video-footage/segments.json`. For each shot, write
+   its segments: the clip (or the still picture), the start and the length in seconds, the crop
+   (`w:h:x:y` in the pixels of the clip, or the name of a preset) and the pad colour. Put your crop
+   presets in this file, not in the repository. A Retina recording has two pixels for each screen
+   point.
+3. Run `node scripts/cut-shots.mjs --check`. It checks that each shot is a live shot of the
+   manifest, that each clip exists, that each segment is inside its clip and each crop inside the
+   frame, and that no `.mov` or `.m4v` of the same shot is in the folder (`final-cut.mjs` would take
+   it first). It prints the total of each shot against the target of the manifest.
+4. Run `node scripts/cut-shots.mjs` (or `--only 2,5a` for some shots). Each segment is cropped,
+   scaled into 1920x1080 on the pad colour, and the segments are joined. The files have no sound;
+   the voice comes in step 4.2. A re-cut after a review is a change of `segments.json` and the
+   same command.
+
+### 4.2 Build the cut
+
 One command builds the 3:30 cut from the shot manifest `docs/video/shots.json` (same shot order
 as this sheet). It needs ffmpeg and ffprobe.
 
