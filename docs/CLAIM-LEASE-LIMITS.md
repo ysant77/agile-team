@@ -1,4 +1,4 @@
-# Claim lease: what is covered and what is a residual race (4 Dec 2026; R1 and R6 fixed 4 Dec)
+# Claim lease: what is covered and what is a residual race (4 Dec 2026; R1 and R6 fixed 4 Dec; R7 closed 7 Dec)
 
 The app does not claim exactly-once. One claim gets one verdict in the normal case and in the
 failure cases that the tests below cover. Some interleavings can still give a second side effect.
@@ -56,7 +56,7 @@ point, make its lease stale, and start other deliveries.
 | R4. The lease ends while the comment request is in flight | **Residual race** | Two verdict comments with the same marker on the work item. One audit event; the progress is done. |
 | R5. A delivery deletes the lease in `finally` after the lease was taken over | Safe for comment, audit and progress; **residual** for the lease | The delete removes the new owner's lease. A third delivery takes a new lease while the second is alive, so two deliveries run at once. The fence stops the older one. The property list gets the same record twice. |
 | R6. A delivery lost its lease during its property update, and another claim on the same work item ends | Safe since the fix of 4 Dec (was a residual race) | `addVerdictProperty` reads the list and writes it back. The lease fence now runs between the read and the write, so the old list is not written and both entries stay. Before the fix: the late write dropped the entry of the other claim from `aat.verdicts`, and the panel, which reads its latest verdict from that list, could show an older verdict. |
-| R7. Two different claims on one work item: A reads `aat.verdicts`, B reads the same list, B writes, A writes (`test/property-update-interleaving.test.js`, 7 Dec) | **Residual race** | Both writes report success. The list keeps the record of A and loses the record of B. The panel draws one row for each list entry, so it shows claim A one time and claim B no time. The audit event of B, its comment and its progress record stay; only the property entry is lost. Each claim holds its own lease, so the fence of R6 stops neither write. |
+| R7. Two different claims on one work item: A reads `aat.verdicts`, B reads the same list, B writes, A writes (`test/property-update-interleaving.test.js`, `test/verdict-record-per-claim.test.js`, 7 Dec) | Closed for the readers since the fix of 7 Dec (was a residual race) | The list `aat.verdicts` still keeps the record of A and loses the record of B: it is a cache now. Each claim also writes its record once under its own key in the app's store, and the panel and `get-verdicts` join these records with the list by claim id. So the panel shows claim A one time and claim B one time. Before the fix: the panel showed claim B no time. |
 
 ## When a residual race can happen
 
@@ -84,14 +84,17 @@ in about 15 s, so it does not reach these gaps.
   current).
 - A KVS write that is reported as failed but took effect.
 - Two different claims on one work item whose property updates overlap without a takeover: now
-  tested as R7 (7 Dec) with a Jira double. The queue runs one claim job at a time, so this needs a
-  delivery of the platform outside that limit.
+  tested as R7 (7 Dec) with a Jira double and a store double. The queue runs one claim job at a
+  time, so this needs a delivery of the platform outside that limit.
+- The key order of a Forge KVS prefix query. The reader takes the newest 50 records from the first
+  page of the query, and the key holds the time in reverse order. The tests use a store double
+  that returns the keys in order; the order on a live site is not tested.
 - Any proof on a live site. These are unit tests with a store double and a Jira double.
 
 ## Fixes
 
-None needs a manifest change or a new storage key. Each makes a window smaller or repairs the
-effect afterwards; none makes the step atomic.
+None needs a manifest change. Fixes 1 and 2 make a window smaller; neither makes the step atomic.
+Fix 5 adds one storage key for each claim.
 
 1. **R1, made 4 Dec.** Every progress write is a swap (`returnValue: 'PREVIOUS'`). If the swap
    replaced a done record, the delivery writes that record back and stops
@@ -104,13 +107,21 @@ effect afterwards; none makes the step atomic.
    A delete of comments is a new write behaviour, so it waits for the owner's decision.
 4. **R5, deleted lease: no fix.** The fence already stops the older delivery. A delete that names
    the token needs a conditional delete, which KVS does not have for a plain key.
-5. **R7, lost property entry: not made (proposal).** The smallest fix is one more step in
-   `verifyClaim`, after the audit step: read `aat.verdicts` again and, if the record of this claim
-   is not in it, add it with the same read, fence and write (one retry at most). In R7, B writes,
-   appends its audit event, reads the list again and puts its record back if A has written over
-   it. The panel then joins the list by claim id, so a record that is in the list two times (R5)
-   shows one row. Cost: one more property read for each verdict, and one more write only when the
-   race happens. It makes the window smaller, not zero: a write of A that lands after the second
-   read of B still drops B, until the next verdict on the work item. No manifest change and no new
-   storage key. A full fix needs a store with a conditional write, for example one property for
-   each claim, and that changes how the panel reads the verdicts.
+5. **R7, lost property entry: closed for the readers, made 7 Dec.** `verifyClaim` writes the
+   record of the claim with `FAIL_IF_EXISTS` under its own key, `verdict-record:<work item
+   key>:<time in reverse order>:<claim id>` (`src/verdict-store.js`), before it updates the list.
+   No writer reads and writes back a value that another claim writes, so the write of one claim
+   cannot remove the record of another claim. The key comes from the stored decision, so a second
+   delivery of the same claim finds the key and does not write: the first write wins. A storage
+   error on this write throws, and the step is not marked done, so the queue tries again. The list
+   is written as before, as a cache. The panel and `get-verdicts` read the newest 50 records of
+   the work item with one prefix query, only after the browse check of today, and join them with
+   the list by claim id: a claim shows one time, also when the list holds it two times (R5).
+   Cost: one KVS write for each verdict and one KVS query for each panel load.
+   What is left:
+   - the list `aat.verdicts` itself can still lose a record; a reader that reads only the list
+     (no reader in this app does) misses it;
+   - when the query fails, the reader shows the list alone and logs the error;
+   - only the newest 50 records are read, the same bound as the list;
+   - the per-claim records have no expiry; they are removed with the rest of the app's storage
+     when the app is uninstalled (`docs/PRIVACY.md`).

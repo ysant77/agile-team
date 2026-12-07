@@ -77,6 +77,8 @@ export function stripChecks(record) {
 // lease fence of src/verify-claim.js) runs between the two and can stop the write. A delivery that
 // lost its lease while it read the list then does not write an old list over newer entries
 // (review of 4 Dec, R6). The fence and the PUT are still two steps: the window is smaller, not zero.
+// Two different claims can still overlap here and lose one record (R7). Since 7 Dec the list is a
+// cache: each claim also writes its own record (src/verdict-store.js), and the readers join both.
 export async function addVerdictProperty(issueKey, verdict, { beforeWrite } = {}) {
   const path = route`/rest/api/3/issue/${issueKey}/properties/aat.verdicts`;
   const current = await api.asApp().requestJira(path);

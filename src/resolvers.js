@@ -16,6 +16,8 @@ import { getFindingAction } from './finding-view.js';
 import { confirmDraft, listDrafts, rejectDraft } from './ticket-draft.js';
 import { createFromDraft } from './index.js';
 import { canonical, sha256 } from './audit.js';
+import { readVerdictProperty } from './verdicts-action.js';
+import { verdictsForReader } from './verdict-store.js';
 
 const resolver = new Resolver();
 
@@ -80,13 +82,16 @@ resolver.define('linkPr', async ({ payload, context }) => {
 
 resolver.define('getPanel', async ({ context }) => {
   const key = context.extension.issue.key;
-  const [spec, verdicts, approval, reviews, signoff] = await Promise.all([
+  const [spec, read, approval, reviews, signoff] = await Promise.all([
     getProperty(key, 'aat.ticket'),
-    getProperty(key, 'aat.verdicts'),
+    readVerdictProperty(key),
     getProperty(key, 'aat.approval'),
     getProperty(key, 'aat.reviews'),
     getProperty(key, 'aat.signoff'),
   ]);
+  // The list is read as the user. Only when the person can see the work item are the records of
+  // the claims (app store, review of 7 Dec, R7) joined with it.
+  const verdicts = read.visible ? await verdictsForReader(key, read.verdicts) : null;
   // The verdict view explains the newest verdict; code set it, and the view never changes it.
   const prLinks = (await kvs.get(`pr-links:${key}`)) ?? [];
   // A claim that GitHub could not answer is not a verdict; the panel says so while no verdict is newer.

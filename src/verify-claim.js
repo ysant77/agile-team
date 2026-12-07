@@ -12,6 +12,7 @@ import { addComment, findComment, userDisplayName } from './jira.js';
 import { namePeople } from './comment-names.js';
 import { LATEST_DONE_KEY } from './sign-off.js';
 import { addVerdictProperty, collectJira, collectReviews, readMarkRemoval } from './jira-evidence.js';
+import { writeVerdictRecord } from './verdict-store.js';
 import { formatAdvice, withAdvice } from './review-advice.js';
 import { compactChecks } from './verdict-view.js';
 import { parseTwin } from './monitor.js';
@@ -106,6 +107,7 @@ const DEFAULT_DEPS = {
   collectJira, collectGithub, collectPrStats, collectReviews, addVerdictProperty, appendAudit, readAudit, addComment, findComment, displayName: userDisplayName, fetchFn: fetch, store: kvs,
   readMarkRemoval,
   releaseClaim,
+  writeVerdictRecord,
   env: () => ({ repo: process.env.GITHUB_REPO, token: process.env.GITHUB_TOKEN }),
 };
 
@@ -243,6 +245,9 @@ export async function verifyClaim({ issueKey, claim }, deps = {}) {
     }
     if (!progress.steps.property) {
       await fence();
+      // The record of this claim under its own key (review of 7 Dec, R7) first: a storage error
+      // throws, and the step is not marked done. The list aat.verdicts is a cache after that.
+      await d.writeVerdictRecord(issueKey, progress.record, d.store);
       await d.addVerdictProperty(issueKey, progress.record, { beforeWrite: fence });
       progress.steps.property = true;
       await save();
