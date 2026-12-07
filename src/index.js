@@ -1,4 +1,4 @@
-import { withValueLock } from './value-lock.js';
+import { updateValue, withValueLock } from './value-lock.js';
 import { Queue } from '@forge/events';
 import { kvs } from '@forge/kvs';
 import { appendAudit, appendAuditOnce } from './audit-store.js';
@@ -96,7 +96,14 @@ export async function createFromDraft(by, draft, finding, { draftHash } = {}) {
     if (prior?.state === 'pending' && now - prior.at < CREATE_PENDING_MS) {
       return { ok: false, error: 'the same draft is being created now; check Jira before you try again' };
     }
-    await kvs.set(onceKey, { state: 'pending', at: now }); // an old or stale entry
+    // An old or stale entry: take it over with one swap (review of 7 Dec, shared values, site d).
+    // The swap returns the entry it replaced. When that is not the entry read above, another call
+    // took the stale entry over first: its entry is put back, and this call creates nothing.
+    const prev = await kvs.set(onceKey, { state: 'pending', at: now }, { keyPolicy: 'OVERRIDE', returnValue: 'PREVIOUS' });
+    if (canonical(prev?.value ?? null) !== canonical(prior ?? null)) {
+      if (prev?.value) await kvs.set(onceKey, prev.value, { keyPolicy: 'OVERRIDE' });
+      return { ok: false, error: 'the same draft is being created now; check Jira before you try again' };
+    }
   }
   let result;
   try {
@@ -119,12 +126,14 @@ export async function createFromDraft(by, draft, finding, { draftHash } = {}) {
 // The new work item is the explicit link of the finding: a person who can browse it may read the
 // finding (src/discovery.js readFindingFor). At most 20 links are kept; a key already linked is
 // not added again, so a retry writes nothing new.
+// The read and the write run under the lock of the list (src/value-lock.js; review of 7 Dec, shared
+// values, site d), so two work items made from one finding at the same time both stay linked.
 async function linkFinding(finding, key) {
   if (!finding) return;
-  const links = await kvs.get(findingLinksKey(finding.findingId));
-  const kept = Array.isArray(links) ? links.filter((k) => typeof k === 'string') : [];
-  if (kept.includes(key)) return;
-  await kvs.set(findingLinksKey(finding.findingId), [...kept, key].slice(-20));
+  await updateValue(kvs, findingLinksKey(finding.findingId), (links) => {
+    const kept = Array.isArray(links) ? links.filter((k) => typeof k === 'string') : [];
+    return kept.includes(key) ? undefined : [...kept, key].slice(-20);
+  });
 }
 
 // The ticket.created event (one per draft and person: appendAuditOnce with the idempotency key).
