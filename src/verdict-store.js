@@ -157,3 +157,21 @@ export const mergeReviews = (list, records) => mergeItems(list, records, { idOf:
 export async function reviewsForReader(issueKey, list, { readRecords = readReviewRecords } = {}) {
   return joinForReader(issueKey, list, readRecords, mergeReviews);
 }
+
+// The not-checked outcomes of a work item (a claim that GitHub could not answer; src/verify-claim.js;
+// review of 7 Dec, site b): the same cure. Each outcome is also one record under its own key; the
+// list not-checked:<work item key> is a cache; the panel joins both. Two outcomes of one claim (a
+// retry after a failed save) show one time: the newest.
+export const NOT_CHECKED_PREFIX = 'not-checked-record:';
+export const NOT_CHECKED_KEPT = 5;
+export async function writeNotCheckedRecord(issueKey, entry, store = kvs) {
+  return writeItemRecord(NOT_CHECKED_PREFIX, issueKey, entry?.claimId, entry?.at, entry, store);
+}
+export async function readNotCheckedRecords(issueKey, { query } = {}) {
+  const records = await readItemRecords(NOT_CHECKED_PREFIX, issueKey, NOT_CHECKED_KEPT, query ? { query } : {});
+  return records.filter((r) => typeof r.claimId === 'string');
+}
+export const mergeNotChecked = (list, records) => mergeItems(list, records, { idOf: (r) => r.claimId, max: NOT_CHECKED_KEPT });
+export async function notCheckedForReader(issueKey, list, { readRecords = readNotCheckedRecords } = {}) {
+  return joinForReader(issueKey, list, readRecords, mergeNotChecked);
+}

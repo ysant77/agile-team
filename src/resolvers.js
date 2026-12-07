@@ -17,7 +17,7 @@ import { confirmDraft, listDrafts, rejectDraft } from './ticket-draft.js';
 import { createFromDraft } from './index.js';
 import { canonical, sha256 } from './audit.js';
 import { readVerdictProperty } from './verdicts-action.js';
-import { reviewsForReader, verdictsForReader } from './verdict-store.js';
+import { notCheckedForReader, reviewsForReader, verdictsForReader } from './verdict-store.js';
 
 const resolver = new Resolver();
 
@@ -96,7 +96,9 @@ resolver.define('getPanel', async ({ context }) => {
   // The verdict view explains the newest verdict; code set it, and the view never changes it.
   const prLinks = (await kvs.get(`pr-links:${key}`)) ?? [];
   // A claim that GitHub could not answer is not a verdict; the panel says so while no verdict is newer.
-  const notChecked = notCheckedLine(latestNotChecked(await kvs.get(notCheckedKey(key)), verdicts));
+  const listedNotChecked = await kvs.get(notCheckedKey(key));
+  const notCheckedShown = read.visible ? await notCheckedForReader(key, Array.isArray(listedNotChecked) ? listedNotChecked : []) : listedNotChecked;
+  const notChecked = notCheckedLine(latestNotChecked(notCheckedShown, verdicts));
   return { key, spec, verdicts: verdicts ?? [], view: latestView(verdicts), approval, reviews: shownReviews ?? [], signoff: signoffPanel(verdicts, signoff),
     prLink: Array.isArray(prLinks) && prLinks.length ? { ...prLinks.at(-1), count: prLinks.length } : null, notChecked };
 });
