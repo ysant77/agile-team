@@ -1,3 +1,4 @@
+import { withValueLock } from './value-lock.js';
 import { Queue } from '@forge/events';
 import { kvs } from '@forge/kvs';
 import { appendAudit, appendAuditOnce } from './audit-store.js';
@@ -225,26 +226,35 @@ const latestClaimKey = (issueKey) => `latest-claim:${issueKey}`;
 // not audited, and the reply says why.
 async function recordDecision(issueKey, parsed, meta) {
   const key = `case:${issueKey}`;
-  const kase = await kvs.get(key);
-  let authorCheck = null;
-  if (kase) {
-    const rule = deciderRule({ by: meta.by, kase, latestClaim: (await kvs.get(latestClaimKey(issueKey))) ?? null, accounts: parseGithubAccounts(process.env.GITHUB_ACCOUNTS) });
-    if (rule.refused) {
-      await addComment(issueKey, `Decision not recorded: ${rule.refused}.`);
-      console.log('decision refused', issueKey);
-      return;
+  // The read, the rule and the write of the case run under the lock of the case (src/value-lock.js;
+  // review of 7 Dec, shared values, site d): an opinion, a new case or another decision on this work
+  // item cannot lose this decision, and this decision cannot lose theirs. A lock that stays held
+  // throws: onComment gives the comment back for a later delivery.
+  const outcome = await withValueLock(kvs, key, async () => {
+    const kase = await kvs.get(key);
+    let authorCheck = null;
+    if (kase) {
+      const rule = deciderRule({ by: meta.by, kase, latestClaim: (await kvs.get(latestClaimKey(issueKey))) ?? null, accounts: parseGithubAccounts(process.env.GITHUB_ACCOUNTS) });
+      if (rule.refused) return { refused: rule.refused };
+      authorCheck = rule.authorCheck;
     }
-    authorCheck = rule.authorCheck;
-  }
-  const result = applyDecision(kase, parsed, { ...meta, authorCheck });
-  if (!result.ok) {
-    await addComment(issueKey, `Decision not recorded: ${result.error}.`);
+    const result = applyDecision(kase, parsed, { ...meta, authorCheck });
+    if (!result.ok) return { error: result.error };
+    await kvs.set(key, result.kase);
+    return { record: result.record };
+  });
+  if (outcome.refused) {
+    await addComment(issueKey, `Decision not recorded: ${outcome.refused}.`);
+    console.log('decision refused', issueKey);
     return;
   }
-  await kvs.set(key, result.kase);
-  const audit = await appendAudit({ actor: meta.by ?? 'unknown', event: 'decision', data: { issueKey, ...result.record } });
-  await addComment(issueKey, `${formatDecision(issueKey, result.record)}\nAudit seq ${audit.seq}.`);
-  console.log('decision recorded', issueKey, result.record.side);
+  if (outcome.error) {
+    await addComment(issueKey, `Decision not recorded: ${outcome.error}.`);
+    return;
+  }
+  const audit = await appendAudit({ actor: meta.by ?? 'unknown', event: 'decision', data: { issueKey, ...outcome.record } });
+  await addComment(issueKey, `${formatDecision(issueKey, outcome.record)}\nAudit seq ${audit.seq}.`);
+  console.log('decision recorded', issueKey, outcome.record.side);
 }
 
 export { lintRequirementAction } from './lint-action.js';
