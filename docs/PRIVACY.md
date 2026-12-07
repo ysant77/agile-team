@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 24 November 2026. This page applies to the Forge app "agile-team" (panel name
+Last updated: 7 December 2026. This page applies to the Forge app "agile-team" (panel name
 "Agile team verifier") for Jira. The app is a hackathon project. It is given as it is, with no
 commercial service behind it.
 
@@ -20,12 +20,30 @@ never shared with a different site.
 - **Issue properties** on the work item: the stored acceptance criteria, the verdicts and the
   sign-off.
 
-The app does not store names, email addresses or passwords. An Atlassian account id is personal
-data, so this app stores personal data.
+The app's storage keeps account ids, not names. It does not store email addresses or passwords.
+An Atlassian account id is personal data, so this app stores personal data.
+
+## What the app writes to Jira comments
+
+The app posts one verdict comment for each claim on the work item. From the release after 2.5.0,
+this comment names a person by the display name that Jira gives for the account id, in these five
+places only: who recorded the acceptance criteria, who linked the pull request, who signed off,
+who adopted a check, and who made a human decision. The comment does not hold the account id.
+When Jira does not give the name in time, or gives an error, the comment uses a role word
+("the claimant" or "another person"). The app makes the name one line of plain text before it
+writes it: it removes line breaks, control and direction characters, square brackets and
+backslashes, and it keeps at most 80 characters. Version 2.5.0 and earlier put the account id in
+these places of the comment.
+
+A Jira comment is Jira content. It is visible to the people who can browse the work item, and it
+stays when the app is uninstalled, until a person deletes it. The app does not keep the display
+name in its storage: the stored verdict and the audit record keep the account id. The panel shows
+a person from the account id with the Atlassian user component.
 
 ## How long
 
 The stored data has no expiry date today. It is removed when the app is uninstalled from the site.
+The verdict comments are Jira comments: uninstalling the app does not remove them.
 
 ## What leaves your site
 
