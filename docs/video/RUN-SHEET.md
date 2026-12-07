@@ -8,8 +8,7 @@ for the voice is `docs/video/READ-ALOUD.md`. Tick each box on the day.
 **The first sitting (4 Dec).** Captured: shots 1, 2, 3, 4, 5, 5a (a still picture) and 7. Not
 captured: 6a, 7a and 8. All claims gave the expected verdicts (`docs/SUBMISSION.md`, Appendix B).
 
-**Freeze.** The cut is frozen on 13 Dec. Record before 12 Dec, so that one day is left for the cut
-and the frame check.
+**Freeze.** The cut is frozen on 14 Dec. Plan no sitting on 13 Dec.
 
 ## 1. Rules for every shot
 
