@@ -56,6 +56,7 @@ point, make its lease stale, and start other deliveries.
 | R4. The lease ends while the comment request is in flight | **Residual race** | Two verdict comments with the same marker on the work item. One audit event; the progress is done. |
 | R5. A delivery deletes the lease in `finally` after the lease was taken over | Safe for comment, audit and progress; **residual** for the lease | The delete removes the new owner's lease. A third delivery takes a new lease while the second is alive, so two deliveries run at once. The fence stops the older one. The property list gets the same record twice. |
 | R6. A delivery lost its lease during its property update, and another claim on the same work item ends | Safe since the fix of 4 Dec (was a residual race) | `addVerdictProperty` reads the list and writes it back. The lease fence now runs between the read and the write, so the old list is not written and both entries stay. Before the fix: the late write dropped the entry of the other claim from `aat.verdicts`, and the panel, which reads its latest verdict from that list, could show an older verdict. |
+| R7. Two different claims on one work item: A reads `aat.verdicts`, B reads the same list, B writes, A writes (`test/property-update-interleaving.test.js`, 7 Dec) | **Residual race** | Both writes report success. The list keeps the record of A and loses the record of B. The panel draws one row for each list entry, so it shows claim A one time and claim B no time. The audit event of B, its comment and its progress record stay; only the property entry is lost. Each claim holds its own lease, so the fence of R6 stops neither write. |
 
 ## When a residual race can happen
 
@@ -82,10 +83,9 @@ in about 15 s, so it does not reach these gaps.
 - A Jira search that does not yet show a comment that was posted (the tests take Jira reads as
   current).
 - A KVS write that is reported as failed but took effect.
-- Two different claims on one work item whose property updates overlap without a takeover. Each
-  delivery holds its own lease, so the fence stops neither, and the later write can drop the other
-  entry. The queue runs one claim job at a time, so this needs a delivery of the platform outside
-  that limit.
+- Two different claims on one work item whose property updates overlap without a takeover: now
+  tested as R7 (7 Dec) with a Jira double. The queue runs one claim job at a time, so this needs a
+  delivery of the platform outside that limit.
 - Any proof on a live site. These are unit tests with a store double and a Jira double.
 
 ## Fixes
@@ -104,3 +104,13 @@ effect afterwards; none makes the step atomic.
    A delete of comments is a new write behaviour, so it waits for the owner's decision.
 4. **R5, deleted lease: no fix.** The fence already stops the older delivery. A delete that names
    the token needs a conditional delete, which KVS does not have for a plain key.
+5. **R7, lost property entry: not made (proposal).** The smallest fix is one more step in
+   `verifyClaim`, after the audit step: read `aat.verdicts` again and, if the record of this claim
+   is not in it, add it with the same read, fence and write (one retry at most). In R7, B writes,
+   appends its audit event, reads the list again and puts its record back if A has written over
+   it. The panel then joins the list by claim id, so a record that is in the list two times (R5)
+   shows one row. Cost: one more property read for each verdict, and one more write only when the
+   race happens. It makes the window smaller, not zero: a write of A that lands after the second
+   read of B still drops B, until the next verdict on the work item. No manifest change and no new
+   storage key. A full fix needs a store with a conditional write, for example one property for
+   each claim, and that changes how the panel reads the verdicts.
