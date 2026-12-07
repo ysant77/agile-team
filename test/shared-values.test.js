@@ -224,3 +224,23 @@ test('site d, approvals: a test approval and an AC record that overlap on one wo
   assert.equal(stored.acs?.by, 'po', 'the AC record stays');
   assert.equal(events.length, 2, 'one audit event for each action');
 });
+
+import { linkPrAction } from '../src/pr-link.js';
+
+test('site d, PR links: two links that overlap on one work item both stay, one audit event each', async () => {
+  const s = store();
+  const events = [];
+  const deps = {
+    store: s,
+    canEdit: async () => true,
+    repo: 'o/r',
+    readPr: async (n) => ({ number: n, headRepo: 'o/r' }),
+    appendAudit: async (e) => { events.push(e); return { seq: events.length, at: '2026-12-07T10:00:00.000Z' }; },
+  };
+  const link = (pr, who) => () => linkPrAction({ key: 'BANK-12', accountId: who, payload: { pr: String(pr), reason: 'the PR of this work item' } }, deps);
+  const [a, b] = await overlap(s, 'pr-links:BANK-12', link(17, 'a'), link(18, 'b'));
+  assert.equal(a.ok, true, a.error);
+  assert.equal(b.ok, true, b.error);
+  assert.deepEqual((await s.get('pr-links:BANK-12')).map((e) => e.prNumber).sort(), [17, 18], 'both links stay');
+  assert.equal(events.length, 2, 'one audit event for each link');
+});
