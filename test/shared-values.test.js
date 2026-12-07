@@ -98,3 +98,83 @@ test('site b: a retry of one claim shows one outcome, and a failed record write 
   assert.deepEqual(shown.map((e) => e.claimId), ['BANK-7:3']);
   assert.equal(comments.length, 1, 'one comment');
 });
+
+// Site c: the ticket spec aat.ticket, read and written back as the user by saveAcs and adoptCheck.
+import { saveAcsAction, adoptCheckAction } from '../src/ac-editor.js';
+import { SPEC_BUSY, SPEC_CHANGED, SPEC_LOCK_MS, specHash, specLockKey } from '../src/spec-lock.js';
+
+function specWorld(s, initial) {
+  const jira = { spec: structuredClone(initial), writes: 0, audits: [] };
+  const pause = { read: null };
+  const deps = {
+    store: s,
+    canEdit: async () => true,
+    readSpec: async () => {
+      const v = structuredClone(jira.spec);
+      if (pause.read) { const p = pause.read; pause.read = null; await p(); }
+      return v;
+    },
+    writeSpec: async (_k, next) => { jira.spec = structuredClone(next); jira.writes += 1; return { ok: true, status: 200 }; },
+    readAcs: async () => structuredClone(jira.spec?.acceptanceCriteria ?? []),
+    appendAudit: async (e) => { jira.audits.push(e); return { seq: jira.audits.length, at: '2026-12-07T10:00:00.000Z' }; },
+  };
+  return { jira, pause, deps };
+}
+const LINE_A = 'AC1 | credits only | test_passes(test_a)';
+const LINE_B = 'AC1 | credits only | test_passes(test_b)';
+
+test('site c: two saves that overlap: no save reports done while its text is lost', async () => {
+  const s = store();
+  const { jira, pause, deps } = specWorld(s, { version: 1, acceptanceCriteria: [] });
+  const aRead = gate();
+  const aGo = gate();
+  pause.read = async () => { aRead.open(); await aGo.p; }; // A has read the spec; it waits before its write
+  const a = quiet(() => saveAcsAction({ key: 'BANK-8', accountId: 'a', payload: { text: LINE_A } }, deps));
+  await aRead.p;
+  const b = await quiet(() => saveAcsAction({ key: 'BANK-8', accountId: 'b', payload: { text: LINE_B } }, deps));
+  aGo.open();
+  const ra = await a;
+  const stored = jira.spec.acceptanceCriteria[0].check.args[0];
+  for (const [r, test] of [[ra, 'test_a'], [b, 'test_b']]) {
+    if (r.ok) assert.equal(stored, test, 'a save that reports done has its text stored');
+  }
+  assert.equal(b.ok, false, 'the second save is refused while the first holds the lock');
+  assert.equal(b.error, SPEC_BUSY);
+  assert.equal(jira.writes, 1, 'one write');
+  assert.equal(jira.audits.filter((e) => e.event === 'acs.recorded').length, 1, 'one record of the ACs');
+  assert.equal(s.map.get(specLockKey('BANK-8')), undefined, 'the lock is given back');
+  // The person saves again a moment later: done.
+  assert.equal((await quiet(() => saveAcsAction({ key: 'BANK-8', accountId: 'b', payload: { text: LINE_B } }, deps))).ok, true);
+});
+
+test('site c: an adoption after the person loaded the criteria: the save is refused with a message, nothing is written', async () => {
+  const s = store();
+  const loaded = { version: 1, acceptanceCriteria: [{ acId: 'AC1', statement: 'credits only', check: { type: 'manual' } }] };
+  const { jira, deps } = specWorld(s, loaded);
+  const shownHash = specHash(loaded); // what the panel showed (getPanel answers specHash)
+  const review = { outcome: 'review', prNumber: 5, at: '2026-12-07T09:00:00.000Z', review: { proposedChecks: [{ ac: 'AC1', testName: 'test_credit', file: 'tests/test_x.py', asserts: 'x' }] } };
+  const adopted = await quiet(() => adoptCheckAction({ key: 'BANK-9', accountId: 'lead', payload: { prNumber: 5, testName: 'test_credit', reason: 'the review is right', specHash: shownHash } },
+    { ...deps, readReviews: async () => [review], recordAcs: async () => ({ ok: true, auditSeq: 9 }) }));
+  assert.equal(adopted.ok, true, adopted.error);
+  const afterAdoption = structuredClone(jira.spec);
+  const writes = jira.writes;
+  const r = await quiet(() => saveAcsAction({ key: 'BANK-9', accountId: 'po', payload: { text: LINE_A, specHash: shownHash } }, deps));
+  assert.deepEqual(r, { ok: false, error: SPEC_CHANGED });
+  assert.deepEqual(jira.spec, afterAdoption, 'the adoption is kept');
+  assert.equal(jira.writes, writes, 'nothing is written');
+  // With the hash of the new spec (the panel loaded again), the save is done.
+  assert.equal((await quiet(() => saveAcsAction({ key: 'BANK-9', accountId: 'po', payload: { text: LINE_A, specHash: specHash(afterAdoption) } }, deps))).ok, true);
+  // A caller that sends no hash (an older panel) is not checked, as before.
+  assert.equal((await quiet(() => saveAcsAction({ key: 'BANK-9', accountId: 'po', payload: { text: LINE_B } }, deps))).ok, true);
+});
+
+test('site c: a stale lock (older than SPEC_LOCK_MS) is taken over; a fresh one refuses', async () => {
+  const s = store();
+  const { deps } = specWorld(s, { version: 1, acceptanceCriteria: [] });
+  s.map.set(specLockKey('BANK-10'), { at: Date.now() - 1000, token: 'other' });
+  assert.equal((await quiet(() => saveAcsAction({ key: 'BANK-10', accountId: 'a', payload: { text: LINE_A } }, deps))).error, SPEC_BUSY);
+  assert.equal(s.map.get(specLockKey('BANK-10')).token, 'other', 'the lock of the other action stays');
+  s.map.set(specLockKey('BANK-10'), { at: Date.now() - SPEC_LOCK_MS - 1000, token: 'other' });
+  assert.equal((await quiet(() => saveAcsAction({ key: 'BANK-10', accountId: 'a', payload: { text: LINE_A } }, deps))).ok, true);
+  assert.equal(s.map.get(specLockKey('BANK-10')), undefined);
+});

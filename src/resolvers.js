@@ -3,9 +3,8 @@ import Resolver from '@forge/resolver';
 import { appendAudit, auditLength, readAudit } from './audit-store.js';
 import { monitorForViewer } from './monitor.js';
 import { kvs } from '@forge/kvs';
-import { adoptFromReviews } from './review.js';
 import { approveTest, recordAcsAction } from './approval-actions.js';
-import { saveAcsAction } from './ac-editor.js';
+import { adoptCheckAction, saveAcsAction } from './ac-editor.js';
 import { githubClient, githubFailure } from './github-evidence.js';
 import { linkPrAction } from './pr-link.js';
 import { collectJira } from './jira-evidence.js';
@@ -17,6 +16,7 @@ import { confirmDraft, listDrafts, rejectDraft } from './ticket-draft.js';
 import { createFromDraft } from './index.js';
 import { canonical, sha256 } from './audit.js';
 import { readVerdictProperty } from './verdicts-action.js';
+import { specHash } from './spec-lock.js';
 import { notCheckedForReader, reviewsForReader, verdictsForReader } from './verdict-store.js';
 
 const resolver = new Resolver();
@@ -99,7 +99,7 @@ resolver.define('getPanel', async ({ context }) => {
   const listedNotChecked = await kvs.get(notCheckedKey(key));
   const notCheckedShown = read.visible ? await notCheckedForReader(key, Array.isArray(listedNotChecked) ? listedNotChecked : []) : listedNotChecked;
   const notChecked = notCheckedLine(latestNotChecked(notCheckedShown, verdicts));
-  return { key, spec, verdicts: verdicts ?? [], view: latestView(verdicts), approval, reviews: shownReviews ?? [], signoff: signoffPanel(verdicts, signoff),
+  return { key, spec, specHash: specHash(spec), verdicts: verdicts ?? [], view: latestView(verdicts), approval, reviews: shownReviews ?? [], signoff: signoffPanel(verdicts, signoff),
     prLink: Array.isArray(prLinks) && prLinks.length ? { ...prLinks.at(-1), count: prLinks.length } : null, notChecked };
 });
 
@@ -137,28 +137,21 @@ resolver.define('signOff', async ({ payload, context }) => signOffAction(
 
 // A human adopts a proposed check from a review (DESIGN 14a). The AC then names the test; CI and
 // the verifier decide the result. As the user: only someone who can edit the issue can adopt.
-resolver.define('adoptCheck', async ({ payload, context }) => {
-  const key = context.extension.issue.key;
-  const [spec, listed] = await Promise.all([getProperty(key, 'aat.ticket'), getProperty(key, 'aat.reviews')]);
-  // The review records of the app's store only for a person who can see the work item.
-  const reviews = (await canBrowse(key)) ? await reviewsForReader(key, listed ?? []) : listed;
-  const result = adoptFromReviews({ key, ...(spec ?? {}) }, reviews, {
-    prNumber: Number(payload?.prNumber), testName: String(payload?.testName ?? ''), reason: payload?.reason,
-  });
-  if (!result.ok) return result;
-  const { key: _, ...next } = result.spec;
-  const response = await api.asUser().requestJira(route`/rest/api/3/issue/${key}/properties/aat.ticket`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(next),
-  });
-  if (!response.ok) return { ok: false, error: `Jira refused the change (HTTP ${response.status}).` };
-  const audit = await appendAudit({ actor: context.accountId, event: 'check.adopted', data: {
-    key, ac: result.proposal.ac, testName: result.proposal.testName, prNumber: Number(payload?.prNumber), reason: String(payload.reason).trim() } });
-  // The adoption changes the ACs on purpose, so the person's action also records the new ACs.
-  const recorded = await recordAcsAction({ key, accountId: context.accountId }, approvalDeps);
-  return { ok: true, auditSeq: audit.seq, acsAuditSeq: recorded.ok ? recorded.auditSeq : null };
-});
+resolver.define('adoptCheck', async ({ payload, context }) => adoptCheckAction(
+  { key: context.extension.issue.key, accountId: context.accountId, payload },
+  {
+    readSpec: (key) => getProperty(key, 'aat.ticket'),
+    // The review records of the app's store only for a person who can see the work item.
+    readReviews: async (key) => {
+      const listed = await getProperty(key, 'aat.reviews');
+      return (await canBrowse(key)) ? reviewsForReader(key, listed ?? []) : listed;
+    },
+    writeSpec,
+    appendAudit,
+    recordAcs: (args) => recordAcsAction(args, approvalDeps),
+    store: kvs,
+  },
+));
 
 // As the user: a work item the person cannot browse returns 404.
 const canBrowse = async (key) => (await api.asUser().requestJira(route`/rest/api/3/issue/${key}?fields=id`)).ok;
