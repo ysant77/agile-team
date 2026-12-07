@@ -5,7 +5,8 @@
 // of the shot manifest (docs/video/shots.json) it gives a list of segments:
 //   { "clip": "<raw recording>", "start": <s>, "seconds": <s>, "crop": "<w:h:x:y or preset>", "pad": "<colour>" }
 //   { "still": "<picture>", "seconds": <s>, "crop": "<w:h:x:y or preset>", "pad": "<colour>" }
-// "crop" and "pad" are optional. Crop presets are in the segments file ("presets"), not in the
+// "crop" and "pad" are optional. A zoom is a segment with a tight crop and "zoom": true; the
+// manifest ("edit") says which shots need a zoom and how long it is held. Crop presets are in the segments file ("presets"), not in the
 // repository, because they depend on the screen of the recording. A crop is in the pixels of the
 // clip (a Retina recording has two pixels for each screen point).
 //
@@ -119,6 +120,18 @@ export function planShots(manifest, segfile, { media, exists, only = null }) {
       }
       parts.push({ kind: isClip ? 'clip' : 'still', file, start, seconds, crop, pad });
     });
+    // The edit plan of the manifest: the first segment carries the opening; a segment marked
+    // "zoom": true carries the zoom and is at least as long as its hold time.
+    if (shot.edit?.opening && !(parts[0]?.seconds >= shot.edit.opening.seconds)) {
+      problems.push(`${name}: the first segment is ${parts[0]?.seconds ?? 0} s; the manifest asks for an opening of ${shot.edit.opening.seconds} s`);
+    }
+    if (shot.edit?.zoom) {
+      const zooms = segs.filter((g) => g?.zoom === true);
+      if (!zooms.length) problems.push(`${name}: the manifest asks for a zoom; mark its segment with "zoom": true`);
+      else if (!zooms.some((g) => Number(g.seconds) >= shot.edit.zoom.holdSeconds && g.crop !== undefined)) {
+        problems.push(`${name}: the zoom segment needs a crop and at least ${shot.edit.zoom.holdSeconds} s (the hold of the manifest)`);
+      }
+    }
     const total = round(parts.reduce((a, p) => a + (p.seconds > 0 ? p.seconds : 0), 0));
     shots.push({ id, output, target: shot.seconds, total, parts });
   }
@@ -128,10 +141,14 @@ export function planShots(manifest, segfile, { media, exists, only = null }) {
 }
 
 // The ffmpeg filter of one segment: crop, scale into 1920x1080, pad with the colour, 30 frames/s.
+// A screen recording has no new frame while the screen does not change, so a clip segment can
+// start late or end early. The first frame is held from the start (fps start_time) and the last
+// frame is held (tpad) until the segment has its full length.
 export function segmentFilter(part) {
   const crop = part.crop ? `crop=${part.crop.w}:${part.crop.h}:${part.crop.x}:${part.crop.y},` : '';
+  const fps = part.kind === 'clip' ? `fps=30:start_time=0,tpad=stop_mode=clone:stop_duration=${part.seconds}` : 'fps=30';
   return `${crop}scale=${WIDTH}:${HEIGHT}:force_original_aspect_ratio=decrease,`
-    + `pad=${WIDTH}:${HEIGHT}:(ow-iw)/2:(oh-ih)/2:color=${part.pad},setsar=1,fps=30,format=yuv420p`;
+    + `pad=${WIDTH}:${HEIGHT}:(ow-iw)/2:(oh-ih)/2:color=${part.pad},setsar=1,${fps},format=yuv420p`;
 }
 
 // The ffmpeg arguments of one segment, from the input path to the output path. No sound.

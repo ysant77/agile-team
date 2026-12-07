@@ -1,4 +1,4 @@
-# Recording plan: one sitting (30 Nov 2026; updated 4 Dec for the fourth shot list)
+# Recording plan: one sitting (30 Nov 2026; updated 4 Dec for the fourth shot list; voice and length updated 7 Dec for draft 2)
 
 For the shot list in `docs/VIDEO-SCRIPT.md` (fourth version, 4 Dec, about 3:30). The shot numbers
 here are the shot numbers there. The one-page run sheet for the day is `docs/video/RUN-SHEET.md`.
@@ -78,7 +78,21 @@ the sitting.
   music unless it is free to use or we have permission.
 - The cards are `docs/video/cards/*.png`; they have no logo.
 
+## The voice
+
+- **The owner's own voice is preferred.** A machine voice is a stand-in for the drafts only. Draft 2
+  of 7 Dec uses a machine voice, and it is marked DRAFT.
+- Read `docs/video/READ-ALOUD.md`: the plain lines of each shot with its time window. It is made
+  from `docs/VIDEO-SCRIPT.md` and `docs/video/shots.json` (`node scripts/final-cut.mjs --read-aloud`).
+  Do not add words: each sentence is a row of the claim register.
+- Record one file for each shot (`voice-01.m4a` and so on) in a quiet room, 20 cm to 30 cm from the
+  microphone. Each file ends 1 s to 2 s before the end of its shot, so that no time with no voice is
+  longer than 3 s.
+- The build sets each voice to the loudness of the manifest, about -16 LUFS (integrated), with a true
+  peak of -1.5 dB. It prints the loudness of the cut; check that it is from -17 to -15 LUFS.
+- No music.
+
 ## Length check
 
-Main cut (shots 1 to 10) 3:30. With shot 5a: 3:40. With 5a, 6a and 7a: 4:15. The limit is less than
-5 minutes; stop at 4:45 at the latest.
+Main cut (shots 1 to 10) 3:19. With shot 5a: 3:25. With 5a, 6a and 7a: 4:00. The target is about
+3:30. The limit is less than 5 minutes; stop at 4:45 at the latest.

@@ -64,8 +64,9 @@ test('the figures card keeps the misses and the qualifications on the screen', (
   const text = cardText(read('docs/video/figures-card.md'));
   assert.match(text, /^\{18 of 24\} set 9, by the automated scorer$/m);
   assert.match(text, /^\{19 of 24\} set 9, with one documented hand correction$/m);
-  assert.match(text, /^\{4 unsafe\} set 9: changes that got Supported$/m);
-  assert.match(text, /^\{18 of 30\} selected green-CI cases not Supported; 12 were$/m);
+  assert.match(text, /^\{4 of 24\} set 9: wrong changes that got Supported \(unsafe\)$/m);
+  // The 18 of 30 is a paragraph of its own: it is not set 9 and it is not pooled with it.
+  assert.match(text, /\n\n\{18 of 30\} selected green-CI cases in sets 6 to 9 did not get Supported; 12 of 30 did\n\n/);
   assert.match(text, /weak tests, an unsafe output that no test exercises, a criterion changed after the commit/);
   assert.match(text, /several builds, not a pooled rate/);
   assert.match(text, /verifies after the merge/);
@@ -86,7 +87,12 @@ test('the advice card shows the verdict path, the advice and the research apart,
 test('the figures card shows its four figures as large numerals with labels', () => {
   const html = read('docs/video/cards/figures-card.html');
   const nums = [...html.matchAll(/<span class="num">([^<]+)<\/span>/g)].map((m) => m[1]);
-  assert.deepEqual(nums, ['18 of 24', '19 of 24', '4 unsafe', '18 of 30']);
+  assert.deepEqual(nums, ['18 of 24', '19 of 24', '4 of 24', '18 of 30']);
+  // Set 9 is one row of three; the 18 of 30 is a row of its own.
+  assert.match(html, /<div class="stats" style="grid-template-columns:repeat\(3,1fr\)">(?:(?!<\/div><\/div>)[^])*18 of 24/);
+  assert.match(html, /<div class="stats" style="grid-template-columns:repeat\(1,1fr\)"><div class="stat"><span class="num">18 of 30</);
+  // The notes are large enough to read on a laptop screen (38 px on 1920, 25 px on 1280).
+  assert.match(html, /p\.note\{font-size:38px/);
   assert.match(html, /\.num\{font-size:118px/);
 });
 

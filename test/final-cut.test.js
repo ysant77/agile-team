@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
-  DRAFT_MARK, captionsSrt, checkManifest, maxSecondsFrom, placeholderHtml, planCut, registerRows, scriptVoices, voiceStem,
+  DEFAULT_LUFS, DRAFT_MARK, audioFilter, captionsSrt, checkManifest, draftBadgeHtml, editProblems, maxSecondsFrom, placeholderHtml,
+  planCut, readAloud, registerRows, scriptVoices, silences, voiceStem,
 } from '../scripts/final-cut.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -33,9 +34,10 @@ test('the manifest has no problem against the claim register and the voice scrip
   assert.deepEqual(checkManifest(manifest, { rows, voices }), []);
 });
 
-test('the main cut (no optional shot) is the 3:30 target', () => {
-  const main = manifest.shots.filter((s) => !s.optional);
-  assert.equal(main.reduce((a, s) => a + s.seconds, 0), manifest.targetSeconds);
+const mainSeconds = manifest.shots.filter((s) => !s.optional).reduce((a, s) => a + s.seconds, 0);
+
+test('the main cut (no optional shot) is at most the 3:30 target, and less than 15 s under it', () => {
+  assert.ok(mainSeconds <= manifest.targetSeconds && mainSeconds > manifest.targetSeconds - 15, `main ${mainSeconds}`);
   assert.equal(manifest.targetSeconds, 210);
   assert.deepEqual(manifest.shots.filter((s) => s.optional).map((s) => s.id), ['5a', '6a', '7a']);
 });
@@ -90,7 +92,7 @@ test('the final cut stops with the list of every missing live shot and voice fil
   assert.equal(plan.problems.filter((p) => p.includes('voice file missing')).length, 10);
 });
 
-test('with all files the final cut has no problem and is 3:30', () => {
+test('with all files the final cut has no problem and is at most 3:30', () => {
   const plan = planCut(manifest, { ...folder({ ...cards, ...allVoices, ...allLive }), draft: false });
   assert.deepEqual(plan.problems, []);
   assert.deepEqual(plan.shots.map((s) => s.id), ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
@@ -98,16 +100,16 @@ test('with all files the final cut has no problem and is 3:30', () => {
 });
 
 test('an optional shot is in the cut only when its live file exists', () => {
-  const plan = planCut(manifest, { ...folder({ ...cards, ...allVoices, ...allLive, 'shot-05a.mp4': 6 }), draft: false });
+  const plan = planCut(manifest, { ...folder({ ...cards, ...allVoices, ...allLive, 'shot-05a.mp4': 4 }), draft: false });
   assert.deepEqual(plan.shots.map((s) => s.id), ['1', '2', '3', '4', '5', '5a', '6', '7', '8', '9', '10']);
-  assert.equal(plan.shots.find((s) => s.id === '5a').seconds, 9); // the voice (10 - 1 s) is longer than the clip
+  assert.equal(plan.shots.find((s) => s.id === '5a').seconds, 5); // the voice (6 - 1 s) is longer than the clip
 });
 
 test('a cut over the time limit stops, with the length of each shot', () => {
   const long = { ...allLive, 'shot-04.mov': 60 };
   const plan = planCut(manifest, { ...folder({ ...cards, ...allVoices, ...long }), draft: false });
   assert.equal(plan.problems.length, 1);
-  assert.match(plan.problems[0], /^total 3:59 \(238\.5 s\) is over the limit 3:40 \(220 s\): 1 12 s, 2 23 s, 3 25 s, 4 60 s/);
+  assert.match(plan.problems[0], /^total 3:48 \(227\.5 s\) is over the limit 3:40 \(220 s\): 1 12 s, 2 23 s, 3 25 s, 4 60 s/);
 });
 
 test('the limit can be set below 5 minutes only', () => {
@@ -121,7 +123,7 @@ test('the timing draft puts a placeholder for each missing live shot and stops f
   const plan = planCut(manifest, { ...folder({ ...cards }), draft: true });
   assert.deepEqual(plan.problems, []);
   assert.deepEqual(plan.shots.filter((s) => s.source === 'placeholder').map((s) => s.id), ['1', '2', '3', '4', '5', '7', '8']);
-  assert.equal(plan.total, 210);
+  assert.equal(plan.total, mainSeconds);
 });
 
 test('a missing card image stops the draft and the final cut', () => {
@@ -148,4 +150,55 @@ test('git ignores the footage folder and the build folder', () => {
   const ignore = read('.gitignore');
   assert.match(ignore, /^video-footage\/$/m);
   assert.match(ignore, /^video-build\/$/m);
+});
+
+test('the edit plan: an opening of 8 to 12 s, a zoom held 3 to 5 s, both inside the shot', () => {
+  for (const s of manifest.shots) assert.deepEqual(editProblems(s), [], `shot ${s.id}`);
+  const s1 = manifest.shots.find((s) => s.id === '1');
+  assert.ok(s1.edit.opening.seconds >= 8 && s1.edit.opening.seconds <= 12);
+  for (const id of ['2', '4']) {
+    const h = manifest.shots.find((s) => s.id === id).edit.zoom.holdSeconds;
+    assert.ok(h >= 3 && h <= 5, `shot ${id} hold ${h}`);
+  }
+  const shot = (edit) => ({ id: '9', seconds: 6, edit });
+  assert.deepEqual(editProblems(shot({ opening: { what: 'x', seconds: 4 } })), ['shot 9: the opening must be 8 to 12 s, not 4']);
+  assert.deepEqual(editProblems(shot({ opening: { what: 'x', seconds: 9 } })), ['shot 9: the opening (9 s) is longer than the shot (6 s)']);
+  assert.deepEqual(editProblems(shot({ zoom: { seconds: 4 } })), ['shot 9: a zoom is held 3 to 5 s, not undefined', 'shot 9: the zoom has no "what"']);
+  assert.deepEqual(editProblems(shot({ noLabels: false, pan: 1 })), ['shot 9: unknown edit "pan"', 'shot 9: noLabels must be true or absent']);
+  assert.deepEqual(editProblems(shot([])), ['shot 9: "edit" must be an object']);
+});
+
+test('the voice is set to the loudness of the manifest; a shot with no voice is not changed', () => {
+  assert.equal(DEFAULT_LUFS, -16);
+  assert.equal(manifest.loudnessLufs, -16);
+  assert.equal(audioFilter(7), '[1:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:7[a]');
+  assert.doesNotMatch(audioFilter(7, { voice: false }), /loudnorm/);
+  assert.deepEqual(checkManifest({ ...manifest, loudnessLufs: -30 }, { rows, voices }), ['loudnessLufs -30 is not a number from -24 to -10']);
+});
+
+test('the silences come from the silencedetect log; one that is not closed runs to the end', () => {
+  const log = '[silencedetect @ 0x1] silence_start: 1.5\n[silencedetect @ 0x1] silence_end: 3.9 | silence_duration: 2.4\n'
+    + '[silencedetect @ 0x1] silence_start: 10\n';
+  const s = silences(log, 12.5);
+  assert.deepEqual(s.all, [{ start: 1.5, end: 3.9, seconds: 2.4 }, { start: 10, end: 12.5, seconds: 2.5 }]);
+  assert.deepEqual(s.longest, { start: 10, end: 12.5, seconds: 2.5 });
+  assert.equal(silences('', 5).longest, null);
+});
+
+test('the captions of a shot end with its voice when the voice is shorter than the shot', () => {
+  const srt = captionsSrt([{ id: 'x', seconds: 6, voiceSeconds: 4 }, { id: 'y', seconds: 2 }], { x: 'One two. Six ten.', y: 'Five.' });
+  assert.match(srt, /00:00:02,000 --> 00:00:04,000\nSix ten\./);
+  assert.match(srt, /00:00:06,000 --> 00:00:08,000\nFive\./);
+});
+
+test('the read-aloud sheet is current: it is made from the voice script and the manifest', () => {
+  assert.equal(read('docs/video/READ-ALOUD.md'), readAloud(manifest, voices));
+  assert.match(readAloud(manifest, voices), new RegExp(`Main cut: \\d:\\d\\d \\(${mainSeconds} s\\)\\.`));
+});
+
+test('the draft badge says DRAFT and loads nothing from outside', () => {
+  const html = draftBadgeHtml();
+  assert.match(html, /<div>DRAFT<\/div>/);
+  assert.match(html, /background:transparent/);
+  assert.doesNotMatch(html, /https?:|<img|<script|<link|url\(|@import/i);
 });

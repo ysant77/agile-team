@@ -76,7 +76,7 @@ export function cardHtml(text, source = null) {
     const stats = raw.map((l) => statLine(l.trim()));
     if (stats.every(Boolean)) {
       first = false;
-      return `<div class="stats">${stats.map((s) => `<div class="stat"><span class="num">${inline(s.value)}</span><span class="what">${inline(s.label)}</span></div>`).join('')}</div>`;
+      return `<div class="stats" style="grid-template-columns:repeat(${stats.length},1fr)">${stats.map((s) => `<div class="stat"><span class="num">${inline(s.value)}</span><span class="what">${inline(s.label)}</span></div>`).join('')}</div>`;
     }
     const row = boxRow(raw[0].trim());
     if (row) {
@@ -115,7 +115,7 @@ h1{font-size:96px;line-height:1.05;margin:0 0 44px;font-weight:800;letter-spacin
 p{font-size:42px;line-height:1.36;margin:0 0 30px;color:#26282c}
 strong{font-weight:700;color:#1d4ed8}
 p.sub{font-size:32px;color:#5b5f66;margin:-24px 0 48px}
-p.note{font-size:34px;color:#3f4349;margin:0 0 12px;font-style:italic}
+p.note{font-size:38px;color:#3f4349;margin:0 0 12px;font-style:italic}
 p.note em{font-style:italic}
 table{border-collapse:collapse;font-size:34px;margin:0 0 36px;font-variant-numeric:tabular-nums}
 th,td{padding:11px 56px 11px 0;text-align:left;border-bottom:2px solid #d9d6cc}
@@ -125,10 +125,10 @@ p.labels{display:flex;gap:28px;margin:8px 0 48px}
 .label.supported{background:#dcfff1;color:#164b35}
 .label.contradicted{background:#ffeceb;color:#ae2e24}
 .label.cannot{background:#fff7d6;color:#7f5f01}
-div.stats{display:grid;grid-template-columns:1fr 1fr;gap:34px 80px;margin:0 0 44px}
+div.stats{display:grid;gap:34px 80px;margin:0 0 44px}
 .stat{display:flex;flex-direction:column}
 .num{font-size:118px;line-height:1;font-weight:800;letter-spacing:-3px;color:#1d4ed8;font-variant-numeric:tabular-nums}
-.what{font-size:32px;line-height:1.25;color:#3f4349;margin-top:10px}
+.what{font-size:36px;line-height:1.25;color:#3f4349;margin-top:10px}
 div.row{margin:0 0 40px}
 div.boxes{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .box{display:inline-block;font-size:38px;font-weight:700;padding:18px 34px;border-radius:12px}

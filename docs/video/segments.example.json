@@ -1,20 +1,54 @@
 {
-  "about": "An example of the segments file for scripts/cut-shots.mjs. Copy it to video-footage/segments.json (git ignores that folder) and change the clip names, times and crops. The clip names here are invented. A crop is w:h:x:y in the pixels of the clip; a preset is a name for a crop. Crop out the browser header row and the breadcrumb row. Times are in seconds.",
+  "about": "An example of the segments file for scripts/cut-shots.mjs. Copy it to video-footage/segments.json (git ignores that folder) and change the clip names, times and crops. The clip names here are invented. A crop is w:h:x:y in the pixels of the clip; a preset is a name for a crop. Crop out the browser header row and the breadcrumb row. Times are in seconds. A zoom is a segment with a tight crop and \"zoom\": true; docs/video/shots.json (\"edit\") says which shots need one and how long it is held. A shot with an \"opening\" in the manifest needs a first segment at least that long.",
   "pad": "0x202124",
   "presets": {
     "page": "2880:1600:0:200",
-    "panel": "1400:1200:1480:300"
+    "panel": "1400:1200:1480:300",
+    "why": "1540:360:60:735"
   },
   "shots": {
     "1": [
-      { "clip": "raw-pr-page.mov", "start": 2.0, "seconds": 5, "crop": "page" },
-      { "clip": "raw-claim-u04.mov", "start": 4.5, "seconds": 7, "crop": "page" }
+      {
+        "clip": "raw-pr-page.mov",
+        "start": 0.6,
+        "seconds": 8,
+        "crop": "2560:1180:60:200"
+      },
+      {
+        "clip": "raw-claim-u04.mov",
+        "start": 4.5,
+        "seconds": 4,
+        "crop": "page"
+      }
     ],
     "2": [
-      { "clip": "raw-claim-u04.mov", "start": 20.0, "seconds": 23, "crop": "panel" }
+      {
+        "clip": "raw-claim-u04.mov",
+        "start": 20.0,
+        "seconds": 8,
+        "crop": "panel"
+      },
+      {
+        "clip": "raw-claim-u04.mov",
+        "start": 28.0,
+        "seconds": 5,
+        "crop": "why",
+        "zoom": true
+      },
+      {
+        "clip": "raw-claim-u04.mov",
+        "start": 33.0,
+        "seconds": 10,
+        "crop": "panel"
+      }
     ],
     "5a": [
-      { "still": "still-sign-off-refused.png", "seconds": 10, "crop": "panel", "pad": "0x101418" }
+      {
+        "still": "still-sign-off-refused.png",
+        "seconds": 6,
+        "crop": "panel",
+        "pad": "0x101418"
+      }
     ]
   }
 }

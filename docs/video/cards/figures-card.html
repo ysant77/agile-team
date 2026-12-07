@@ -6,7 +6,7 @@ h1{font-size:96px;line-height:1.05;margin:0 0 44px;font-weight:800;letter-spacin
 p{font-size:42px;line-height:1.36;margin:0 0 30px;color:#26282c}
 strong{font-weight:700;color:#1d4ed8}
 p.sub{font-size:32px;color:#5b5f66;margin:-24px 0 48px}
-p.note{font-size:34px;color:#3f4349;margin:0 0 12px;font-style:italic}
+p.note{font-size:38px;color:#3f4349;margin:0 0 12px;font-style:italic}
 p.note em{font-style:italic}
 table{border-collapse:collapse;font-size:34px;margin:0 0 36px;font-variant-numeric:tabular-nums}
 th,td{padding:11px 56px 11px 0;text-align:left;border-bottom:2px solid #d9d6cc}
@@ -16,10 +16,10 @@ p.labels{display:flex;gap:28px;margin:8px 0 48px}
 .label.supported{background:#dcfff1;color:#164b35}
 .label.contradicted{background:#ffeceb;color:#ae2e24}
 .label.cannot{background:#fff7d6;color:#7f5f01}
-div.stats{display:grid;grid-template-columns:1fr 1fr;gap:34px 80px;margin:0 0 44px}
+div.stats{display:grid;gap:34px 80px;margin:0 0 44px}
 .stat{display:flex;flex-direction:column}
 .num{font-size:118px;line-height:1;font-weight:800;letter-spacing:-3px;color:#1d4ed8;font-variant-numeric:tabular-nums}
-.what{font-size:32px;line-height:1.25;color:#3f4349;margin-top:10px}
+.what{font-size:36px;line-height:1.25;color:#3f4349;margin-top:10px}
 div.row{margin:0 0 40px}
 div.boxes{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .box{display:inline-block;font-size:38px;font-weight:700;padding:18px 34px;border-radius:12px}
@@ -30,9 +30,10 @@ p.caption{font-size:32px;color:#5b5f66;margin:14px 0 0;font-style:italic}
 footer{position:absolute;left:150px;right:150px;bottom:48px;font-size:22px;color:#7a7e85;border-top:2px solid #d9d6cc;padding-top:18px}
 </style></head><body>
 <main>
-<h1>Results on the case sets</h1>
-<div class="stats"><div class="stat"><span class="num">18 of 24</span><span class="what">set 9, by the automated scorer</span></div><div class="stat"><span class="num">19 of 24</span><span class="what">set 9, with one documented hand correction</span></div><div class="stat"><span class="num">4 unsafe</span><span class="what">set 9: changes that got Supported</span></div><div class="stat"><span class="num">18 of 30</span><span class="what">selected green-CI cases not Supported; 12 were</span></div></div>
-<p class="note"><em>The 4: weak tests, an unsafe output that no test exercises, a criterion changed after the commit.</em><br><em>18 of 30: sets 6 to 9, several builds, not a pooled rate. All counts are in the docs.</em><br><em>The app verifies after the merge. It does not block a merge.</em><br><em>A separate writer made the cases. We ran them on a local simulated tracker and code host.</em></p>
+<h1>Results on blind case sets</h1>
+<div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><span class="num">18 of 24</span><span class="what">set 9, by the automated scorer</span></div><div class="stat"><span class="num">19 of 24</span><span class="what">set 9, with one documented hand correction</span></div><div class="stat"><span class="num">4 of 24</span><span class="what">set 9: wrong changes that got Supported (unsafe)</span></div></div>
+<div class="stats" style="grid-template-columns:repeat(1,1fr)"><div class="stat"><span class="num">18 of 30</span><span class="what">selected green-CI cases in sets 6 to 9 did not get Supported; 12 of 30 did</span></div></div>
+<p class="note"><em>The 4 unsafe: weak tests, an unsafe output that no test exercises, a criterion changed after the commit.</em><br><em>18 of 30 is a count over several builds, not a pooled rate.</em><br><em>The app verifies after the merge. It does not block a merge.</em></p>
 </main>
 <footer>Sources: benchmark/RESULTS-6.md to benchmark/RESULTS-9.md; docs/SUBMISSION.md; rows 7, 8, 22 and 24 of docs/CLAIM-REGISTER.md.</footer>
 </body></html>

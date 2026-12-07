@@ -12,7 +12,13 @@
 //   node scripts/final-cut.mjs --draft          a timing draft: a missing live shot is a grey frame
 //                                               marked "DRAFT, NOT EVIDENCE"
 //   node scripts/final-cut.mjs --check          only the checks and the plan; no video is written
+//   node scripts/final-cut.mjs --read-aloud     writes docs/video/READ-ALOUD.md from the script and the manifest
 //   options: --footage <dir>  --out <dir> (default video-build/)  --max-seconds <n> (less than 300)
+//
+// The voice of each shot is set to the loudness target of the manifest (loudnessLufs, -16 LUFS)
+// with the ffmpeg filter loudnorm. A timing draft has the mark "DRAFT" in the top right corner of
+// every frame. After the build it prints the length, the integrated loudness and the longest time
+// with no voice (ffmpeg silencedetect).
 //
 // The build fails when a live shot file is missing (final cut), when a voice file is missing
 // (final cut), when a card image is missing, when the total time is over the target (3:30) plus
@@ -32,6 +38,7 @@ export const LIVE_EXT = ['.mov', '.mp4', '.m4v'];
 export const VOICE_EXT = ['.m4a', '.wav', '.aiff', '.mp3'];
 export const HARD_LIMIT = 300; // the official rule: the video is less than 5 minutes
 export const DRAFT_MARK = 'DRAFT, NOT EVIDENCE';
+export const DEFAULT_LUFS = -16;
 
 export const stem = (file) => file.replace(/\.[^./]+$/, '');
 export const voiceStem = (shot) => `voice-${shot.id.replace(/^(\d)(?!\d)/, '0$1')}`;
@@ -74,7 +81,35 @@ export function checkManifest(manifest, { rows, voices = null } = {}) {
     else if (rows) for (const r of s.rows) if (!rows.has(r)) problems.push(`${name}: row ${r} is not in the claim register`);
     if (s.optional && s.kind !== 'live') problems.push(`${name}: only a live shot can be optional`);
     if (voices && !voices[s.id]) problems.push(`${name}: no voice text in docs/VIDEO-SCRIPT.md`);
+    problems.push(...editProblems(s));
   }
+  const lufs = manifest.loudnessLufs;
+  if (lufs !== undefined && !(typeof lufs === 'number' && lufs >= -24 && lufs <= -10)) problems.push(`loudnessLufs ${lufs} is not a number from -24 to -10`);
+  return problems;
+}
+
+// The edit plan of one shot (docs/video/shots.json, "edit"): the opening segment is 8 to 12 s and
+// fits in the shot; a zoom is held 3 to 5 s and fits in the shot; noLabels is true or absent.
+export function editProblems(s) {
+  const e = s?.edit;
+  if (e === undefined) return [];
+  const name = `shot ${s.id}`;
+  if (!e || typeof e !== 'object' || Array.isArray(e)) return [`${name}: "edit" must be an object`];
+  const problems = [];
+  for (const k of Object.keys(e)) if (!['opening', 'zoom', 'noLabels'].includes(k)) problems.push(`${name}: unknown edit "${k}"`);
+  if (e.opening !== undefined) {
+    const t = e.opening?.seconds;
+    if (!(t >= 8 && t <= 12)) problems.push(`${name}: the opening must be 8 to 12 s, not ${t}`);
+    else if (t > s.seconds) problems.push(`${name}: the opening (${t} s) is longer than the shot (${s.seconds} s)`);
+    if (!e.opening?.what) problems.push(`${name}: the opening has no "what"`);
+  }
+  if (e.zoom !== undefined) {
+    const h = e.zoom?.holdSeconds;
+    if (!(h >= 3 && h <= 5)) problems.push(`${name}: a zoom is held 3 to 5 s, not ${h}`);
+    else if (h > s.seconds) problems.push(`${name}: the zoom hold (${h} s) is longer than the shot (${s.seconds} s)`);
+    if (!e.zoom?.what) problems.push(`${name}: the zoom has no "what"`);
+  }
+  if (e.noLabels !== undefined && e.noLabels !== true) problems.push(`${name}: noLabels must be true or absent`);
   return problems;
 }
 
@@ -106,7 +141,7 @@ export function planCut(manifest, { find, duration, draft = false, maxSeconds = 
       problems.push(`shot ${s.id}: live file missing: ${stem(s.file)} (${LIVE_EXT.join(', ')}) in the footage folder`);
     }
     if (!voice && !draft) problems.push(`shot ${s.id}: voice file missing: ${voiceStem(s)} (${VOICE_EXT.join(', ')}) in the footage folder`);
-    shots.push({ id: s.id, source, path, seconds: Math.round(seconds * 100) / 100, voice, rows: s.rows, expected: s.file });
+    shots.push({ id: s.id, source, path, seconds: Math.round(seconds * 100) / 100, voice, voiceSeconds, rows: s.rows, expected: s.file });
   }
   const total = Math.round(shots.reduce((a, s) => a + s.seconds, 0) * 100) / 100;
   const limit = maxSeconds ?? manifest.targetSeconds + manifest.marginSeconds;
@@ -114,6 +149,34 @@ export function planCut(manifest, { find, duration, draft = false, maxSeconds = 
     problems.push(`total ${clock(total)} (${total} s) is over the limit ${clock(limit)} (${limit} s): ${shots.map((s) => `${s.id} ${s.seconds} s`).join(', ')}`);
   }
   return { shots, total, limit, problems };
+}
+
+// The read-aloud sheet for the person who records the voice (docs/video/READ-ALOUD.md): each shot of
+// the main cut and each optional shot, its time window, and its sentences as plain lines. Made by
+// `node scripts/final-cut.mjs --read-aloud`; test/final-cut.test.js checks that the file is current.
+export function readAloud(manifest, voices) {
+  const lines = [
+    '# Read-aloud sheet (made from docs/VIDEO-SCRIPT.md and docs/video/shots.json)',
+    '',
+    'Read each block in its time window, at a calm speed. Stop for a short breath between sentences.',
+    'Each block must end before the next time; it may end up to 2 s early. Do not add words: each',
+    'sentence is a row of docs/CLAIM-REGISTER.md. Optional shots (marked "only if captured") are read',
+    'only when that shot is in the cut; they move the later times by their length.',
+    '',
+    'Record one file for each shot: voice-01.m4a, voice-02.m4a, ... voice-05a.m4a, voice-10.m4a, in a quiet',
+    'room, 20 cm to 30 cm from the microphone. The build sets the level to the target of the manifest.',
+    '',
+  ];
+  let t = 0;
+  for (const s of manifest.shots) {
+    const span = s.optional ? `only if captured, +${s.seconds} s` : `${clock(t)} to ${clock(t + s.seconds)}, ${s.seconds} s`;
+    if (!s.optional) t += s.seconds;
+    const words = (voices[s.id] ?? '').split(/\s+/).filter(Boolean).length;
+    lines.push(`## Shot ${s.id} (${span}; ${words} words)`, '');
+    for (const x of (voices[s.id] ?? '').match(/[^.!?]+[.!?]?/g)?.map((y) => y.trim()).filter(Boolean) ?? []) lines.push(x, '');
+  }
+  lines.push(`Main cut: ${clock(t)} (${t} s).`, '');
+  return lines.join('\n');
 }
 
 // The value of --max-seconds. The official limit is less than 5 minutes, so 300 or more is refused.
@@ -132,7 +195,7 @@ const stamp = (t) => {
 };
 
 // The captions as SRT: the voice text of each shot, one cue for each sentence, over the time of
-// the shot in proportion to the length of the sentence.
+// the voice (else of the shot) in proportion to the length of the sentence.
 export function captionsSrt(shots, voices) {
   const cues = [];
   let t = 0;
@@ -141,13 +204,45 @@ export function captionsSrt(shots, voices) {
     const chars = sentences.reduce((a, x) => a + x.length, 0);
     let at = t;
     for (const x of sentences) {
-      const len = (s.seconds * x.length) / chars;
+      const len = (Math.min(s.voiceSeconds ?? s.seconds, s.seconds) * x.length) / chars;
       cues.push(`${cues.length + 1}\n${stamp(at)} --> ${stamp(at + len)}\n${x}\n`);
       at += len;
     }
     t += s.seconds;
   }
   return cues.join('\n');
+}
+
+// The audio filter of one shot: the voice set to the loudness target, then padded or cut to the
+// length of the shot. With no voice the input is silence and is not changed.
+export function audioFilter(seconds, { voice = true, lufs = DEFAULT_LUFS } = {}) {
+  const norm = voice ? `loudnorm=I=${lufs}:TP=-1.5:LRA=11,` : '';
+  return `[1:a]${norm}aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:${seconds}[a]`;
+}
+
+// The times with no voice, from the log of ffmpeg silencedetect, and the longest one. A silence
+// that is not closed runs to the end of the file (total).
+export function silences(log, total) {
+  const out = [];
+  let start = null;
+  for (const line of String(log).split('\n')) {
+    const a = /silence_start: (-?[\d.]+)/.exec(line);
+    const b = /silence_end: ([\d.]+) \| silence_duration: ([\d.]+)/.exec(line);
+    if (a) start = Math.max(0, Number(a[1]));
+    if (b) { out.push({ start: start ?? 0, end: Number(b[1]), seconds: Number(b[2]) }); start = null; }
+  }
+  if (start !== null && total) out.push({ start, end: total, seconds: Math.round((total - start) * 1000) / 1000 });
+  const longest = out.reduce((m, x) => (x.seconds > (m?.seconds ?? -1) ? x : m), null);
+  return { all: out, longest };
+}
+
+// The mark of a timing draft, a small badge for the top right corner (transparent around it).
+export function draftBadgeHtml() {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>badge</title><style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
+div{position:absolute;top:28px;right:28px;font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:40px;font-weight:900;letter-spacing:4px;color:#ffffff;background:rgba(180,35,24,.88);padding:10px 26px;border-radius:8px}
+</style></head><body><div>DRAFT</div></body></html>
+`;
 }
 
 const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -186,14 +281,16 @@ function probe(path) {
 const has = (cmd) => spawnSync('which', [cmd]).status === 0;
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
-function segment(shot, file, out) {
+function segment(shot, file, out, { badge = null, lufs = DEFAULT_LUFS } = {}) {
   const d = String(shot.seconds);
   const still = shot.source !== 'live';
   const args = ['-y', '-v', 'error'];
   args.push(...(still ? ['-loop', '1', '-framerate', '30', '-t', d, '-i', file] : ['-i', file]));
   args.push(...(shot.voice ? ['-i', shot.voice] : ['-f', 'lavfi', '-t', d, '-i', 'anullsrc=r=48000:cl=stereo']));
-  const v = `[0:v]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x202124,fps=30,format=yuv420p${still ? '' : `,tpad=stop_mode=clone:stop_duration=${d}`}[v]`;
-  const a = `[1:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:${d}[a]`;
+  if (badge) args.push('-i', badge);
+  const base = `[0:v]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x202124,fps=30${still ? '' : `,tpad=stop_mode=clone:stop_duration=${d}`}`;
+  const v = badge ? `${base}[b0];[b0][2:v]overlay=0:0,format=yuv420p[v]` : `${base},format=yuv420p[v]`;
+  const a = audioFilter(d, { voice: Boolean(shot.voice), lufs });
   args.push('-filter_complex', `${v};${a}`, '-map', '[v]', '-map', '[a]', '-t', d,
     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-c:a', 'aac', '-b:a', '160k', out);
   run('ffmpeg', args);
@@ -209,6 +306,11 @@ function main(args) {
 
   const manifest = JSON.parse(readFileSync(join(root, 'docs/video/shots.json'), 'utf8'));
   const voices = scriptVoices(readFileSync(join(root, 'docs/VIDEO-SCRIPT.md'), 'utf8'));
+  if (args.includes('--read-aloud')) {
+    writeFileSync(join(root, 'docs/video/READ-ALOUD.md'), readAloud(manifest, voices));
+    console.log('Written: docs/video/READ-ALOUD.md');
+    return 0;
+  }
   const rows = registerRows(readFileSync(join(root, 'docs/CLAIM-REGISTER.md'), 'utf8'));
   const tools = ['ffmpeg', 'ffprobe'].filter((t) => !has(t));
   const problems = checkManifest(manifest, { rows, voices });
@@ -230,6 +332,15 @@ function main(args) {
 
   const work = join(outDir, draft ? 'draft-work' : 'final-work');
   mkdirSync(work, { recursive: true });
+  const lufs = manifest.loudnessLufs ?? DEFAULT_LUFS;
+  let badge = null;
+  if (draft) {
+    const html = join(work, 'draft-badge.html');
+    badge = join(work, 'draft-badge.png');
+    writeFileSync(html, draftBadgeHtml());
+    run(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
+      '--default-background-color=00000000', '--force-device-scale-factor=1', '--window-size=1920,1080', `--screenshot=${badge}`, html]);
+  }
   const list = [];
   for (const [i, s] of plan.shots.entries()) {
     let file = s.path;
@@ -241,7 +352,7 @@ function main(args) {
         '--force-device-scale-factor=1', '--window-size=1920,1080', `--screenshot=${file}`, html]);
     }
     const seg = join(work, `seg-${String(i).padStart(2, '0')}.mp4`);
-    segment(s, file, seg);
+    segment(s, file, seg, { badge, lufs });
     list.push(`file '${seg.replace(/'/g, "'\\''")}'`);
   }
   writeFileSync(join(work, 'list.txt'), `${list.join('\n')}\n`);
@@ -251,7 +362,12 @@ function main(args) {
   const video = join(outDir, draft ? 'draft-timing-NOT-EVIDENCE.mp4' : 'final-cut.mp4');
   run('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', join(work, 'list.txt'), '-i', srt,
     '-map', '0', '-map', '1', '-c', 'copy', '-c:s', 'mov_text', '-metadata:s:s:0', 'language=eng', video]);
-  console.log(`\nWritten: ${video} (${clock(probe(video) ?? 0)}) and ${srt}`);
+  const length = probe(video) ?? 0;
+  const loud = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', video, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stderr;
+  const lufsOut = [...String(loud).matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1)?.[1] ?? '?';
+  const quiet = silences(spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', video, '-af', 'silencedetect=noise=-40dB:d=0.3', '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stderr, length);
+  console.log(`\nWritten: ${video} (${clock(length)}, ${Math.round(length * 100) / 100} s) and ${srt}`);
+  console.log(`Integrated loudness: ${lufsOut} LUFS (target ${lufs}). Longest time with no voice: ${quiet.longest ? `${quiet.longest.seconds} s at ${clock(quiet.longest.start)}` : 'none'}.`);
   return 0;
 }
 
