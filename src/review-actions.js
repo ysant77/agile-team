@@ -11,6 +11,7 @@ import { cannotSee, userCanBrowse } from './action-guard.js';
 import { collectGithub, collectPrFiles, githubFailure } from './github-evidence.js';
 import { addComment } from './jira.js';
 import { collectJira } from './jira-evidence.js';
+import { writeReviewRecord } from './verdict-store.js';
 import {
   applyReviewGuards, buildReviewPacket, formatReview, REVIEW_PROMPT_VERSION, reviewGate, reviewSuggested, TRIGGERS,
 } from './review.js';
@@ -89,6 +90,9 @@ export async function getPrDiff(payload) {
   return packetForAgent(packet, reviewSuggested(verdict, ticket));
 }
 
+// The list aat.reviews, a cache of the reviews: read and written back, so two reviews that
+// overlap can lose one entry. The record of each review in the app's store is what counts
+// (src/verdict-store.js, review of 7 Dec, site a); readers join both.
 async function appendReviewProperty(issueKey, item) {
   const path = route`/rest/api/3/issue/${issueKey}/properties/aat.reviews`;
   const current = await api.asApp().requestJira(path);
@@ -126,10 +130,15 @@ export async function recordReview(payload) {
   // The head commit lets the verdict show the advice only for the code the review read.
   const record = { ...gate.record, prNumber: input.prNumber, headSha: stored.packet.pr.headSha ?? null, at: new Date().toISOString() };
   await kvs.set(reviewKey(input.issueKey, input.prNumber), { ...stored, retries: 0 });
-  // A review that is not saved on the issue is not audited or posted.
-  if (!(await appendReviewProperty(input.issueKey, record))) {
-    return { ok: false, error: `the review for ${input.issueKey} PR ${input.prNumber} was not saved on the issue; try again` };
+  // A review that is not saved is not audited or posted. It is saved when its own record is in the
+  // app's store; the list on the work item is a cache after that.
+  try {
+    await writeReviewRecord(input.issueKey, record);
+  } catch (error) {
+    console.log('review record not saved', input.issueKey, error?.message);
+    return { ok: false, error: `the review for ${input.issueKey} PR ${input.prNumber} was not saved; try again` };
   }
+  if (!(await appendReviewProperty(input.issueKey, record))) console.log('review list of the work item not updated', input.issueKey);
   const audit = await appendAudit({ actor: 'code-reviewer', event: 'review', data: {
     issueKey: input.issueKey, prNumber: input.prNumber, outcome: record.outcome, guard: record.guard,
     findings: record.review?.findings.length ?? 0, proposedChecks: (record.review?.proposedChecks ?? []).map((c) => c.testName),

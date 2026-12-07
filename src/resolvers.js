@@ -17,7 +17,7 @@ import { confirmDraft, listDrafts, rejectDraft } from './ticket-draft.js';
 import { createFromDraft } from './index.js';
 import { canonical, sha256 } from './audit.js';
 import { readVerdictProperty } from './verdicts-action.js';
-import { verdictsForReader } from './verdict-store.js';
+import { reviewsForReader, verdictsForReader } from './verdict-store.js';
 
 const resolver = new Resolver();
 
@@ -92,11 +92,12 @@ resolver.define('getPanel', async ({ context }) => {
   // The list is read as the user. Only when the person can see the work item are the records of
   // the claims (app store, review of 7 Dec, R7) joined with it.
   const verdicts = read.visible ? await verdictsForReader(key, read.verdicts) : null;
+  const shownReviews = read.visible ? await reviewsForReader(key, reviews ?? []) : reviews;
   // The verdict view explains the newest verdict; code set it, and the view never changes it.
   const prLinks = (await kvs.get(`pr-links:${key}`)) ?? [];
   // A claim that GitHub could not answer is not a verdict; the panel says so while no verdict is newer.
   const notChecked = notCheckedLine(latestNotChecked(await kvs.get(notCheckedKey(key)), verdicts));
-  return { key, spec, verdicts: verdicts ?? [], view: latestView(verdicts), approval, reviews: reviews ?? [], signoff: signoffPanel(verdicts, signoff),
+  return { key, spec, verdicts: verdicts ?? [], view: latestView(verdicts), approval, reviews: shownReviews ?? [], signoff: signoffPanel(verdicts, signoff),
     prLink: Array.isArray(prLinks) && prLinks.length ? { ...prLinks.at(-1), count: prLinks.length } : null, notChecked };
 });
 
@@ -136,7 +137,9 @@ resolver.define('signOff', async ({ payload, context }) => signOffAction(
 // the verifier decide the result. As the user: only someone who can edit the issue can adopt.
 resolver.define('adoptCheck', async ({ payload, context }) => {
   const key = context.extension.issue.key;
-  const [spec, reviews] = await Promise.all([getProperty(key, 'aat.ticket'), getProperty(key, 'aat.reviews')]);
+  const [spec, listed] = await Promise.all([getProperty(key, 'aat.ticket'), getProperty(key, 'aat.reviews')]);
+  // The review records of the app's store only for a person who can see the work item.
+  const reviews = (await canBrowse(key)) ? await reviewsForReader(key, listed ?? []) : listed;
   const result = adoptFromReviews({ key, ...(spec ?? {}) }, reviews, {
     prNumber: Number(payload?.prNumber), testName: String(payload?.testName ?? ''), reason: payload?.reason,
   });

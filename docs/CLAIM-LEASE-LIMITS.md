@@ -125,3 +125,15 @@ Fix 5 adds one storage key for each claim.
    - only the newest 50 records are read, the same bound as the list;
    - the per-claim records have no expiry; they are removed with the rest of the app's storage
      when the app is uninstalled (`docs/PRIVACY.md`).
+
+## Shared values (7 Dec 2026)
+
+A shared value is a value that more than one writer reads, changes and writes back. A Jira issue
+property has no conditional write, and Forge KVS has no compare-and-set for a plain key. So a write
+can remove the change of a writer that read the same value before it. This table lists each such
+place in `src/` and what is done about it. "Closed" means that the value that a reader uses cannot
+lose the change any more. "Narrowed" means that a window is left; the row says which.
+
+| Site | Value | Cure | Result | Test |
+|---|---|---|---|---|
+| a. `recordReview`, `src/review-actions.js` | the property `aat.reviews` | One record for each review under its own key (`review-record:`), written with `FAIL_IF_EXISTS` before the list; the list is a cache. `collectReviews`, the panel and the adoption of a check join both. A failed record write is an error (no audit event, no comment); a failed list write is logged. | Closed for the readers. The list itself can still lose an entry. | `site a: two overlapping reviews ...` in `test/review-round3.test.js` |

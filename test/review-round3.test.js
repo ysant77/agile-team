@@ -7,6 +7,8 @@ import api from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { adoptFromReviews, adoptProposal, applyReviewGuards, buildReviewPacket } from '../src/review.js';
 import { recordReview } from '../src/review-actions.js';
+import { collectReviews } from '../src/jira-evidence.js';
+import { readReviewRecords } from '../src/verdict-store.js';
 
 const s56 = JSON.parse(readFileSync(new URL('../fixtures/S56.json', import.meta.url), 'utf8'));
 const reviewStep = s56.steps.find((s) => s.kind === 'review');
@@ -76,10 +78,16 @@ test('item 4: "line N" in a risk must be an added line of some hunk', () => {
   assert.equal(guardOf(withReview((v) => { v.risks = ['Line 5 has no concurrency test.']; return v; })).outcome, 'review');
 });
 
-test('item 5: a failed save of the review property is an error, and no comment is posted', async (t) => {
+// Item 5, changed 7 Dec (shared values, site a): a review is saved when its own record is in the
+// app's store (src/verdict-store.js). The list aat.reviews is a cache after that.
+function reviewWorld(t, { failRecord = false, failList = false } = {}) {
   const store = new Map();
   t.mock.method(kvs, 'get', async (k) => structuredClone(store.get(k)));
-  t.mock.method(kvs, 'set', async (k, v) => { store.set(k, structuredClone(v)); });
+  t.mock.method(kvs, 'set', async (k, v, opts) => {
+    if (failRecord && k.startsWith('review-record:')) throw new Error('storage unavailable');
+    if (opts?.keyPolicy === 'FAIL_IF_EXISTS' && store.has(k)) throw new Error('key exists');
+    store.set(k, structuredClone(v));
+  });
   // The person can see the work item (browse check of the action, docs/ACTIONS.md).
   t.mock.method(api, 'asUser', () => ({ requestJira: async () => ({ ok: true, status: 200, json: async () => ({ id: '1' }) }) }));
   const calls = [];
@@ -89,17 +97,88 @@ test('item 5: a failed save of the review property is an error, and no comment i
     requestJira: async (path, opts) => {
       calls.push({ path: pathOf(path), method: opts?.method ?? 'GET' });
       if (pathOf(path).includes('aat.reviews')) {
-        return { ok: false, status: opts?.method === 'PUT' ? 500 : 404, json: async () => ({}) };
+        if (opts?.method === 'PUT') return { ok: !failList, status: failList ? 500 : 200, json: async () => ({}) };
+        return { ok: false, status: 404, json: async () => ({}) };
       }
       return { ok: true, status: 201, json: async () => ({}) };
     },
   }));
   store.set('review:BANK-4:61', { packet, retries: 0 });
-  const out = await recordReview({ issueKey: 'BANK-4', prNumber: 61, review: good });
+  return { store, calls };
+}
+const quietly = async (fn) => { const log = console.log; console.log = () => {}; try { return await fn(); } finally { console.log = log; } };
+
+test('item 5: a failed save of the review record is an error, and no list write, audit event or comment follows', async (t) => {
+  const { store, calls } = reviewWorld(t, { failRecord: true });
+  const out = await quietly(() => recordReview({ issueKey: 'BANK-4', prNumber: 61, review: good }));
   assert.equal(out.ok, false);
   assert.match(out.error, /review/);
-  assert.ok(calls.some((c) => c.method === 'PUT' && c.path.endsWith('/aat.reviews')), 'the save was tried');
+  assert.ok(!calls.some((c) => c.method === 'PUT' && c.path.endsWith('/aat.reviews')), 'no list write');
   assert.ok(!calls.some((c) => c.path.endsWith('/comment')), 'no comment after a failed save');
+  assert.equal([...store.keys()].filter((k) => k.startsWith('audit:')).length, 0, 'no audit event');
+});
+
+test('item 5: a failed write of the list (a cache) still saves the review once, with one audit event and one comment', async (t) => {
+  const { store, calls } = reviewWorld(t, { failList: true });
+  const out = await quietly(() => recordReview({ issueKey: 'BANK-4', prNumber: 61, review: good }));
+  assert.equal(out.ok, true);
+  assert.ok(calls.some((c) => c.method === 'PUT' && c.path.endsWith('/aat.reviews')), 'the list write was tried');
+  assert.equal([...store.keys()].filter((k) => k.startsWith('review-record:BANK-4:')).length, 1, 'one review record');
+  assert.equal([...store.values()].filter((e) => e?.event === 'review').length, 1, 'one audit event');
+  assert.equal(calls.filter((c) => c.path.endsWith('/comment')).length, 1, 'one comment');
+});
+
+// Shared values, site a (7 Dec): two reviews on one work item whose list updates overlap. The
+// list aat.reviews is read and written back, so it loses one; the readers join the records.
+test('site a: two overlapping reviews: the list loses one, collectReviews shows both, one audit event and one comment each', async (t) => {
+  const store = new Map();
+  t.mock.method(kvs, 'get', async (k) => structuredClone(store.get(k)));
+  t.mock.method(kvs, 'set', async (k, v, opts) => {
+    if (opts?.keyPolicy === 'FAIL_IF_EXISTS' && store.has(k)) throw new Error('key exists');
+    store.set(k, structuredClone(v));
+  });
+  t.mock.method(api, 'asUser', () => ({ requestJira: async () => ({ ok: true, status: 200, json: async () => ({ id: '1' }) }) }));
+  const pathOf = (r) => r?.value_ ?? String(r);
+  let list = [];
+  let comments = 0;
+  let reads = 0;
+  const aRead = { p: null, open: null };
+  aRead.p = new Promise((r) => { aRead.open = r; });
+  let aGo;
+  const aWait = new Promise((r) => { aGo = r; });
+  const requestJira = async (path, opts) => {
+    const p = pathOf(path);
+    if (p.includes('aat.reviews')) {
+      if ((opts?.method ?? 'GET') === 'GET') {
+        reads += 1;
+        const copy = structuredClone(list);
+        if (reads === 1) { aRead.open(); await aWait; } // A has read; it waits before its write
+        return { ok: true, status: 200, json: async () => ({ value: copy }) };
+      }
+      list = JSON.parse(opts.body);
+      return { ok: true, status: 200, json: async () => ({}) };
+    }
+    if (p.endsWith('/comment')) comments += 1;
+    return { ok: true, status: 201, json: async () => ({}) };
+  };
+  t.mock.method(api, 'asApp', () => ({ requestJira }));
+  store.set('review:BANK-4:61', { packet, retries: 0 });
+  store.set('review:BANK-4:62', { packet, retries: 0 });
+  const a = quietly(() => recordReview({ issueKey: 'BANK-4', prNumber: 61, review: good }));
+  await aRead.p;
+  const b = await quietly(() => recordReview({ issueKey: 'BANK-4', prNumber: 62, review: good }));
+  assert.equal(b.ok, true);
+  aGo();
+  assert.equal((await a).ok, true);
+  assert.deepEqual(list.map((r) => r.prNumber), [61], 'the list alone lost the review of PR 62 (a cache)');
+  const query = async (prefix, limit) => [...store.keys()].filter((k) => k.startsWith(prefix)).sort().slice(0, limit).map((k) => structuredClone(store.get(k)));
+  const shown = await collectReviews('BANK-4', async (path) => {
+    assert.match(pathOf(path), /aat\.reviews$/);
+    return { ok: true, status: 200, json: async () => ({ value: structuredClone(list) }) };
+  }, { readRecords: (k) => readReviewRecords(k, { query }) });
+  assert.deepEqual(shown.map((r) => r.prNumber).sort(), [61, 62], 'the reader shows both reviews, one time each');
+  assert.equal([...store.values()].filter((e) => e?.event === 'review').length, 2, 'one audit event for each review');
+  assert.equal(comments, 2, 'one comment for each review');
 });
 
 test('adoption is refused when the ticket has two ACs with the same id', () => {
