@@ -16,7 +16,11 @@ never shared with a different site.
   requests, approvals and sign-offs, and the progress of a claim. From the release after 2.5.0,
   the app also keeps each verdict as one record for each claim, with the account id of the
   claimant. This is the same verdict that the issue property holds. It is kept so that two claims
-  on one work item cannot remove the verdict of the other claim.
+  on one work item cannot remove the verdict of the other claim. In the same way, each saved model
+  review (advice, not counted) is kept as one record; it holds no account id. A claim that was not
+  checked is kept as one record with its reason; it holds no account id. The app also keeps short
+  locks for some values while it writes them: a time and a random token, with no personal data.
+  A lock is deleted after the write.
 - **Investigation data, when a user asks the app to look into a symptom.** The symptom text that
   the user typed, the hypothesis, the cited file lines, and the account id of that user.
 - **Drafts of work items** that wait for the user's confirmation, for at most 30 minutes.

@@ -12,7 +12,7 @@ import { addComment, findComment, userDisplayName } from './jira.js';
 import { namePeople } from './comment-names.js';
 import { LATEST_DONE_KEY } from './sign-off.js';
 import { addVerdictProperty, collectJira, collectReviews, readMarkRemoval } from './jira-evidence.js';
-import { writeVerdictRecord } from './verdict-store.js';
+import { NOT_CHECKED_KEPT, writeNotCheckedRecord, writeVerdictRecord } from './verdict-store.js';
 import { formatAdvice, withAdvice } from './review-advice.js';
 import { compactChecks } from './verdict-view.js';
 import { parseTwin } from './monitor.js';
@@ -94,8 +94,9 @@ export function formatNotChecked(issueKey, claim, transient) {
 // The not-checked outcomes of a work item, for the panel (lead's open item, 24 Nov). They are
 // kept apart from the verdicts: no issue property and no audit event, because nothing final was
 // decided. The last 5 are kept; the panel shows the newest while no verdict is newer.
+// Since 7 Dec (site b) each outcome is also one record of its own (src/verdict-store.js): the list
+// is read and written back, so two claims on one work item can lose an entry of the list.
 export const notCheckedKey = (issueKey) => `not-checked:${issueKey}`;
-const NOT_CHECKED_KEPT = 5;
 export function latestNotChecked(entries, verdicts) {
   const last = Array.isArray(entries) ? entries.at(-1) : null;
   if (!last || typeof last.at !== 'string') return null;
@@ -215,6 +216,8 @@ export async function verifyClaim({ issueKey, claim }, deps = {}) {
         await fence();
         const t = progress.transient;
         const entry = { claimId: claim.id, type: claim.type, kind: t.kind ?? null, reason: t.reason, retryAt: t.retryAt ?? null, at: new Date().toISOString() };
+        // The record of this outcome first: a storage error throws, and the step is not done.
+        await writeNotCheckedRecord(issueKey, entry, d.store);
         const prior = (await d.store.get(notCheckedKey(issueKey))) ?? [];
         const kept = (Array.isArray(prior) ? prior : []).filter((e) => e?.claimId !== claim.id);
         await d.store.set(notCheckedKey(issueKey), [...kept, entry].slice(-NOT_CHECKED_KEPT));

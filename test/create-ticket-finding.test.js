@@ -119,3 +119,59 @@ test('a ticket from a finding shows the report the finding answers', async (t) =
   assert.equal(r.ok, true, r.error);
   assert.match(JSON.stringify(posts[0].description), /Answers the report: \\"My balance went to -60.00 after two withdrawals.\\"/);
 });
+
+// Review of 7 Dec, shared values, site d. A KVS double with the swap returnValue 'PREVIOUS', and a
+// pause after the read of one key (the n-th read of keys with that prefix).
+function pausingKvs(t, prefix, n) {
+  const store = new Map();
+  const aRead = Promise.withResolvers();
+  const aGo = Promise.withResolvers();
+  let reads = 0;
+  t.mock.method(kvs, 'get', async (k) => {
+    const v = structuredClone(store.get(k));
+    if (k.startsWith(prefix) && (reads += 1) === n) { aRead.resolve(); await aGo.promise; }
+    return v;
+  });
+  t.mock.method(kvs, 'set', async (k, v, opts) => {
+    if (opts?.keyPolicy === 'FAIL_IF_EXISTS' && store.has(k)) throw new Error('key exists');
+    const prev = store.get(k);
+    store.set(k, structuredClone(v));
+    return opts?.returnValue === 'PREVIOUS' && prev !== undefined ? { key: k, value: structuredClone(prev) } : undefined;
+  });
+  t.mock.method(kvs, 'delete', async (k) => { store.delete(k); });
+  return { store, aRead: aRead.promise, go: aGo.resolve };
+}
+
+test('site d, finding links: two work items made from one finding at the same time both stay linked', async (t) => {
+  const { store, aRead, go } = pausingKvs(t, 'finding-links:', 1);
+  store.set(`finding:${FINDING_ID}`, finding());
+  const posts = mockUser(t);
+  const a = createTicket(draft({ findingId: FINDING_ID, summary: 'First work item from the finding' }));
+  await aRead;
+  const b = createTicket(draft({ findingId: FINDING_ID, summary: 'Second work item from the finding' }));
+  await new Promise((r) => setTimeout(r, 20));
+  go();
+  assert.equal((await a).ok, true);
+  assert.equal((await b).ok, true);
+  assert.equal(posts.length, 2);
+  assert.deepEqual(store.get(`finding-links:${FINDING_ID}`).sort(), ['BANK-301', 'BANK-302'], 'both work items stay linked');
+});
+
+test('site d, create once: two calls that find the same old entry create one work item, not two', async (t) => {
+  const { mock: m } = t;
+  m.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-01T00:00:00.000Z') });
+  // The 2nd read of the create key is call A's read of the old entry (the 1st is inside createOnce).
+  const { aRead, go } = pausingKvs(t, 'ticket-create:', 2);
+  const posts = mockUser(t);
+  assert.equal((await createTicket(draft())).ok, true, 'the first create');
+  m.timers.setTime(Date.parse('2026-12-02T01:00:00.000Z')); // the done entry is older than 24 h
+  const a = createTicket(draft());
+  await aRead;
+  const b = await createTicket(draft());
+  go();
+  const ra = await a;
+  assert.equal(b.ok, true, 'call B creates the work item again');
+  assert.equal(ra.ok, false, 'call A finds that B took the old entry over');
+  assert.match(ra.error, /being created now/);
+  assert.equal(posts.length, 2, 'one work item for the first create and one for the two calls, not three');
+});
