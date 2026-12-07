@@ -208,3 +208,59 @@ test('access matrix: a browse check that throws for one linked work item does no
   const d = { store, accountId: 'browser', canBrowse: async (key) => { if (key === 'PB-1') throw new Error('Jira 503'); return key === 'PA-1'; } };
   assert.equal((await getFindingAction({ findingId: ID }, d)).ok, true);
 });
+
+// Review of 7 Dec 2026 (CG-05): the six kinds of refused caller get one answer. The answers are
+// equal byte for byte (as JSON), hold no finding content, and nothing is written to the store.
+const SECRETS = ['withdrew', 'balance check', 'docs/rules.md', 'test_two_withdrawals', 'o/demo', 'owner', 'INV-0123456789ab', ID];
+function countingStore() {
+  const s = matrixStore();
+  s.writes = 0;
+  const { set, delete: del } = s;
+  s.set = async (...a) => { s.writes += 1; return set(...a); };
+  s.delete = async (...a) => { s.writes += 1; return del(...a); };
+  return s;
+}
+const REFUSED = [
+  { caller: 'unrelated user', accountId: 'unrelated', canBrowse: async () => false },
+  { caller: 'linked work item not visible', accountId: 'no-browse', canBrowse: async (key) => key === 'PB-1' },
+  { caller: 'permission check fails', accountId: 'browser', canBrowse: async () => { throw new Error('Jira 503'); } },
+  { caller: 'unknown id', accountId: 'browser', canBrowse: async () => true, id: 'F-0123456789ab-00000000' },
+  { caller: 'no identity', accountId: undefined, canBrowse: async () => true },
+  { caller: 'wrong investigation owner', accountId: 'inv-owner', canBrowse: async () => false },
+];
+
+test('access matrix: the six refused callers get one equal answer, with no finding content and no write', async () => {
+  const answers = [];
+  for (const row of REFUSED) {
+    const store = countingStore();
+    const r = await getFindingAction({ findingId: row.id ?? ID }, { store, accountId: row.accountId, canBrowse: row.canBrowse });
+    const text = JSON.stringify(r);
+    for (const s of SECRETS) assert.ok(!text.includes(s), `${row.caller}: no "${s}" in the answer`);
+    assert.equal(store.writes, 0, `${row.caller}: nothing is written`);
+    answers.push(text);
+  }
+  assert.equal(new Set(answers).size, 1, `one answer for all: ${[...new Set(answers)].join(' | ')}`);
+  assert.equal(answers[0], JSON.stringify(NOT_FOUND));
+});
+
+test('create-ticket: an unrelated user, an old record and an unknown id get one equal answer, and nothing is written or posted', async (t) => {
+  const answers = [];
+  for (const [label, entries, id] of [
+    ['unrelated user', [[`finding:${ID}`, record()]], ID],
+    ['record with no investigator', [[`finding:${ID}`, record({ by: undefined })]], ID],
+    ['unknown id', [[`finding:${ID}`, record()]], 'F-0123456789ab-00000000'],
+  ]) {
+    const m = mockKvs(t, entries);
+    const before = JSON.stringify([...m.entries()]);
+    const posts = mockUser(t, 'user-b');
+    const r = await createTicket({ ...draft, findingId: id });
+    // The answer may repeat the id that the caller sent; that tells the caller nothing new.
+    const text = JSON.stringify(r).split(id).join('<the id sent>');
+    for (const s of SECRETS.filter((x) => x !== 'owner')) assert.ok(!text.includes(s), `${label}: no "${s}" in the answer`);
+    assert.equal(posts.length, 0, `${label}: no work item is posted`);
+    assert.equal(JSON.stringify([...m.entries()]), before, `${label}: nothing is written`);
+    answers.push(text);
+    t.mock.restoreAll();
+  }
+  assert.equal(new Set(answers).size, 1, `one answer for all: ${[...new Set(answers)].join(' | ')}`);
+});
