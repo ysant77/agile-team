@@ -11,6 +11,8 @@ import { cannotSee, userCanBrowse } from './action-guard.js';
 import { collectGithub, collectPrFiles, githubFailure } from './github-evidence.js';
 import { addComment } from './jira.js';
 import { collectJira } from './jira-evidence.js';
+import { writeReviewRecord } from './verdict-store.js';
+import { updateValue } from './value-lock.js';
 import {
   applyReviewGuards, buildReviewPacket, formatReview, REVIEW_PROMPT_VERSION, reviewGate, reviewSuggested, TRIGGERS,
 } from './review.js';
@@ -89,6 +91,9 @@ export async function getPrDiff(payload) {
   return packetForAgent(packet, reviewSuggested(verdict, ticket));
 }
 
+// The list aat.reviews, a cache of the reviews: read and written back, so two reviews that
+// overlap can lose one entry. The record of each review in the app's store is what counts
+// (src/verdict-store.js, review of 7 Dec, site a); readers join both.
 async function appendReviewProperty(issueKey, item) {
   const path = route`/rest/api/3/issue/${issueKey}/properties/aat.reviews`;
   const current = await api.asApp().requestJira(path);
@@ -112,24 +117,34 @@ export async function recordReview(payload) {
   const raw = payload?.review ?? '';
   const guarded = applyReviewGuards(raw, stored.packet, { model: 'rovo', promptVersion: REVIEW_PROMPT_VERSION });
   const gate = reviewGate(guarded, stored.retries ?? 0);
+  // The retry count is changed on the packet as it is now, under its lock (src/value-lock.js;
+  // review of 7 Dec, shared values, site d), and only when it is still the packet that this reply
+  // was checked against: a newer packet from get-pr-diff is not written over with the old one.
+  const samePacket = (apply) => updateValue(kvs, reviewKey(input.issueKey, input.prNumber),
+    (fresh) => (fresh && fresh.at === stored.at && fresh.packet?.pr?.headSha === stored.packet?.pr?.headSha ? apply(fresh) : undefined));
   // Keep a bounded copy of every reply, refused or not, so a failure can be traced to it. The copy
   // of a saved record is pinned against the count limit (src/trace.js retention).
   await storeRawCopy(kvs, `code-reviewer:${input.issueKey}:${input.prNumber}`, guarded.raw.hash,
     rawCopy(raw, guarded, { issueKey: input.issueKey, prNumber: input.prNumber, actor: 'code-reviewer' }), { pin: gate.action !== 'retry' });
   if (gate.action === 'retry') {
     const attempt = { at: new Date().toISOString(), outcome: guarded.outcome, guard: guarded.guard, errorClass: guarded.errorClass, rawHash: guarded.raw.hash };
-    await kvs.set(reviewKey(input.issueKey, input.prNumber), {
-      ...stored, retries: (stored.retries ?? 0) + 1, attempts: [...(stored.attempts ?? []), attempt].slice(-MAX_ATTEMPTS),
-    });
+    await samePacket((fresh) => ({
+      ...fresh, retries: (fresh.retries ?? 0) + 1, attempts: [...(fresh.attempts ?? []), attempt].slice(-MAX_ATTEMPTS),
+    }));
     return { ok: false, error: gate.message };
   }
   // The head commit lets the verdict show the advice only for the code the review read.
   const record = { ...gate.record, prNumber: input.prNumber, headSha: stored.packet.pr.headSha ?? null, at: new Date().toISOString() };
-  await kvs.set(reviewKey(input.issueKey, input.prNumber), { ...stored, retries: 0 });
-  // A review that is not saved on the issue is not audited or posted.
-  if (!(await appendReviewProperty(input.issueKey, record))) {
-    return { ok: false, error: `the review for ${input.issueKey} PR ${input.prNumber} was not saved on the issue; try again` };
+  await samePacket((fresh) => ({ ...fresh, retries: 0 }));
+  // A review that is not saved is not audited or posted. It is saved when its own record is in the
+  // app's store; the list on the work item is a cache after that.
+  try {
+    await writeReviewRecord(input.issueKey, record);
+  } catch (error) {
+    console.log('review record not saved', input.issueKey, error?.message);
+    return { ok: false, error: `the review for ${input.issueKey} PR ${input.prNumber} was not saved; try again` };
   }
+  if (!(await appendReviewProperty(input.issueKey, record))) console.log('review list of the work item not updated', input.issueKey);
   const audit = await appendAudit({ actor: 'code-reviewer', event: 'review', data: {
     issueKey: input.issueKey, prNumber: input.prNumber, outcome: record.outcome, guard: record.guard,
     findings: record.review?.findings.length ?? 0, proposedChecks: (record.review?.proposedChecks ?? []).map((c) => c.testName),

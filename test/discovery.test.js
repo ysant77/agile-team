@@ -552,3 +552,33 @@ test('record-finding: an audit append that fails after the finding is stored is 
   assert.equal(third.duplicate, true);
   assert.equal(d.audit.filter((e) => e.event === 'finding.recorded').length, 1);
 });
+
+// Review of 7 Dec, shared values, site d: the open pointer of a person is read and written back.
+// Two starts with different symptoms that both find an old pointer: before the fix, each deleted
+// the pointer and wrote its own, and both investigations were open.
+test('site d, open pointer: two starts that find one old pointer open one investigation, not two', async () => {
+  const saved = clock;
+  try {
+    const { d } = await started();
+    clock = saved + DISCOVERY_LIMITS.openMaxMs; // the first investigation is old now
+    const base = d.store;
+    const aRead = Promise.withResolvers();
+    const aGo = Promise.withResolvers();
+    let reads = 0;
+    d.store = { ...base, get: async (k) => {
+      const v = await base.get(k);
+      if (k.startsWith('inv-open:') && (reads += 1) === 1) { aRead.resolve(); await aGo.promise; }
+      return v;
+    } };
+    const a = startInvestigation({ ...START, symptom: 'A second, different report.' }, d);
+    await aRead.promise;
+    const b = startInvestigation({ ...START, symptom: 'A third, different report.' }, d);
+    await new Promise((r) => setTimeout(r, 20));
+    aGo.resolve();
+    const results = [await a, await b];
+    assert.equal(results.filter((r) => r.ok).length, 1, 'one start goes on');
+    assert.match(results.find((r) => !r.ok).error, /an investigation is open/);
+  } finally {
+    clock = saved;
+  }
+});

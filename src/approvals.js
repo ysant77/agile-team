@@ -23,6 +23,8 @@ export async function readApprovals(issueKey, store) {
   return v && typeof v === 'object' ? { ...empty(), ...v } : empty();
 }
 
+// The read and the write below are not one step: callers hold the lock of the value
+// (src/approval-actions.js, src/value-lock.js).
 // Appends one approval ({ test, reason, by, at, auditSeq }) of kind "removal" or "change".
 export async function recordApproval(store, issueKey, kind, entry) {
   const list = KINDS[kind];

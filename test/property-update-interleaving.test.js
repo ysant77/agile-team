@@ -5,7 +5,9 @@
 //
 // The Jira double holds the property. Claim A stops in its fence step, after its read and before
 // its write: claim A reads the list; claim B reads the same list; B writes; A writes.
-// The test asserts the ACTUAL result. docs/CLAIM-LEASE-LIMITS.md records it as residual R7.
+// The test asserts the ACTUAL result of the list alone, which still loses B: since the fix of
+// 7 Dec the list is a cache, and the readers join it with the record of each claim in the app's
+// store (test/verdict-record-per-claim.test.js shows both claims). docs/CLAIM-LEASE-LIMITS.md, R7.
 // This is a unit test with a Jira double, not a proof on a live site.
 
 import assert from 'node:assert/strict';

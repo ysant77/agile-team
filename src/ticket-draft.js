@@ -5,6 +5,7 @@
 // exactly the stored draft from the panel. Other drafts are created at once, as before. Pure logic
 // with injected dependencies: { store, appendAudit, create(draft, by), now() }.
 
+import { updateValue, withValueLock } from './value-lock.js';
 import { randomUUID } from 'node:crypto';
 import { canonical, sha256 } from './audit.js';
 
@@ -80,8 +81,9 @@ export async function storeDraft({ by, draft, request, findingId = null }, deps)
   const at = deps.now();
   const record = { draftId, by, draft, hash, request: String(request ?? ''), findingId, state: 'pending', at, expiresAt: at + DRAFT_TTL_MS };
   await deps.store.set(draftKey(draftId), record);
-  const ids = (await deps.store.get(byKey(by))) ?? [];
-  await deps.store.set(byKey(by), [...(Array.isArray(ids) ? ids : []), draftId].slice(-MAX_PER_PERSON));
+  // The list of a person's drafts is read and written back under its lock (src/value-lock.js;
+  // review of 7 Dec, shared values, site d), so two drafts at the same time both stay listed.
+  await updateValue(deps.store, byKey(by), (ids) => [...(Array.isArray(ids) ? ids : []), draftId].slice(-MAX_PER_PERSON));
   const audit = await deps.appendAudit({ actor: by, event: 'ticket.drafted', data: { draftId, hash, projectKey: draft.projectKey, why: needsConfirmation(draft) } });
   return { ok: true, pending: true, draftId, hash, auditSeq: audit.seq };
 }
@@ -98,6 +100,18 @@ export async function listDrafts(accountId, deps) {
     }
   }
   return out;
+}
+
+// A draft moves out of "pending" one time only: the read of its state and the write of the new
+// state run under the lock of the draft (review of 7 Dec, site d), so a Create and a Reject at the
+// same time cannot both go on. Returns null when the move was made, else the state found.
+async function leavePending(deps, draftId, next) {
+  return withValueLock(deps.store, draftKey(draftId), async () => {
+    const now = await deps.store.get(draftKey(draftId));
+    if (now?.state !== 'pending') return now?.state ?? 'gone';
+    await deps.store.set(draftKey(draftId), { ...now, state: next });
+    return null;
+  });
 }
 
 // Common checks of Create and Reject. Returns { record } or { error }.
@@ -117,7 +131,8 @@ export async function confirmDraft({ draftId, accountId }, deps) {
   if (record.state === 'creating') return { ok: false, error: 'this draft is being created now; check Jira before you try again' };
   if (deps.now() > record.expiresAt) return { ok: false, error: 'this draft has expired; ask the agent for a new draft' };
   if (hashOf(record.draft) !== record.hash) return { ok: false, error: 'the stored draft changed after it was drafted, so it is not created' };
-  await deps.store.set(draftKey(draftId), { ...record, state: 'creating' });
+  const found = await leavePending(deps, draftId, 'creating');
+  if (found) return { ok: false, error: found === 'created' ? `this draft was already created; check Jira` : `this draft is ${found}; check Jira before you try again` };
   let result;
   try {
     result = await deps.create(record.draft, accountId);
@@ -138,7 +153,8 @@ export async function rejectDraft({ draftId, accountId }, deps) {
   const { record, error } = await openDraft(draftId, accountId, deps);
   if (error) return { ok: false, error };
   if (record.state !== 'pending') return { ok: false, error: `this draft is ${record.state}` };
-  await deps.store.set(draftKey(draftId), { ...record, state: 'rejected' });
+  const found = await leavePending(deps, draftId, 'rejected');
+  if (found) return { ok: false, error: `this draft is ${found}` };
   const audit = await deps.appendAudit({ actor: accountId, event: 'ticket.draft_rejected', data: { draftId, hash: record.hash } });
   return { ok: true, auditSeq: audit.seq };
 }

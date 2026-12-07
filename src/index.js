@@ -1,3 +1,4 @@
+import { updateValue, withValueLock } from './value-lock.js';
 import { Queue } from '@forge/events';
 import { kvs } from '@forge/kvs';
 import { appendAudit, appendAuditOnce } from './audit-store.js';
@@ -95,7 +96,14 @@ export async function createFromDraft(by, draft, finding, { draftHash } = {}) {
     if (prior?.state === 'pending' && now - prior.at < CREATE_PENDING_MS) {
       return { ok: false, error: 'the same draft is being created now; check Jira before you try again' };
     }
-    await kvs.set(onceKey, { state: 'pending', at: now }); // an old or stale entry
+    // An old or stale entry: take it over with one swap (review of 7 Dec, shared values, site d).
+    // The swap returns the entry it replaced. When that is not the entry read above, another call
+    // took the stale entry over first: its entry is put back, and this call creates nothing.
+    const prev = await kvs.set(onceKey, { state: 'pending', at: now }, { keyPolicy: 'OVERRIDE', returnValue: 'PREVIOUS' });
+    if (canonical(prev?.value ?? null) !== canonical(prior ?? null)) {
+      if (prev?.value) await kvs.set(onceKey, prev.value, { keyPolicy: 'OVERRIDE' });
+      return { ok: false, error: 'the same draft is being created now; check Jira before you try again' };
+    }
   }
   let result;
   try {
@@ -118,12 +126,14 @@ export async function createFromDraft(by, draft, finding, { draftHash } = {}) {
 // The new work item is the explicit link of the finding: a person who can browse it may read the
 // finding (src/discovery.js readFindingFor). At most 20 links are kept; a key already linked is
 // not added again, so a retry writes nothing new.
+// The read and the write run under the lock of the list (src/value-lock.js; review of 7 Dec, shared
+// values, site d), so two work items made from one finding at the same time both stay linked.
 async function linkFinding(finding, key) {
   if (!finding) return;
-  const links = await kvs.get(findingLinksKey(finding.findingId));
-  const kept = Array.isArray(links) ? links.filter((k) => typeof k === 'string') : [];
-  if (kept.includes(key)) return;
-  await kvs.set(findingLinksKey(finding.findingId), [...kept, key].slice(-20));
+  await updateValue(kvs, findingLinksKey(finding.findingId), (links) => {
+    const kept = Array.isArray(links) ? links.filter((k) => typeof k === 'string') : [];
+    return kept.includes(key) ? undefined : [...kept, key].slice(-20);
+  });
 }
 
 // The ticket.created event (one per draft and person: appendAuditOnce with the idempotency key).
@@ -225,26 +235,35 @@ const latestClaimKey = (issueKey) => `latest-claim:${issueKey}`;
 // not audited, and the reply says why.
 async function recordDecision(issueKey, parsed, meta) {
   const key = `case:${issueKey}`;
-  const kase = await kvs.get(key);
-  let authorCheck = null;
-  if (kase) {
-    const rule = deciderRule({ by: meta.by, kase, latestClaim: (await kvs.get(latestClaimKey(issueKey))) ?? null, accounts: parseGithubAccounts(process.env.GITHUB_ACCOUNTS) });
-    if (rule.refused) {
-      await addComment(issueKey, `Decision not recorded: ${rule.refused}.`);
-      console.log('decision refused', issueKey);
-      return;
+  // The read, the rule and the write of the case run under the lock of the case (src/value-lock.js;
+  // review of 7 Dec, shared values, site d): an opinion, a new case or another decision on this work
+  // item cannot lose this decision, and this decision cannot lose theirs. A lock that stays held
+  // throws: onComment gives the comment back for a later delivery.
+  const outcome = await withValueLock(kvs, key, async () => {
+    const kase = await kvs.get(key);
+    let authorCheck = null;
+    if (kase) {
+      const rule = deciderRule({ by: meta.by, kase, latestClaim: (await kvs.get(latestClaimKey(issueKey))) ?? null, accounts: parseGithubAccounts(process.env.GITHUB_ACCOUNTS) });
+      if (rule.refused) return { refused: rule.refused };
+      authorCheck = rule.authorCheck;
     }
-    authorCheck = rule.authorCheck;
-  }
-  const result = applyDecision(kase, parsed, { ...meta, authorCheck });
-  if (!result.ok) {
-    await addComment(issueKey, `Decision not recorded: ${result.error}.`);
+    const result = applyDecision(kase, parsed, { ...meta, authorCheck });
+    if (!result.ok) return { error: result.error };
+    await kvs.set(key, result.kase);
+    return { record: result.record };
+  });
+  if (outcome.refused) {
+    await addComment(issueKey, `Decision not recorded: ${outcome.refused}.`);
+    console.log('decision refused', issueKey);
     return;
   }
-  await kvs.set(key, result.kase);
-  const audit = await appendAudit({ actor: meta.by ?? 'unknown', event: 'decision', data: { issueKey, ...result.record } });
-  await addComment(issueKey, `${formatDecision(issueKey, result.record)}\nAudit seq ${audit.seq}.`);
-  console.log('decision recorded', issueKey, result.record.side);
+  if (outcome.error) {
+    await addComment(issueKey, `Decision not recorded: ${outcome.error}.`);
+    return;
+  }
+  const audit = await appendAudit({ actor: meta.by ?? 'unknown', event: 'decision', data: { issueKey, ...outcome.record } });
+  await addComment(issueKey, `${formatDecision(issueKey, outcome.record)}\nAudit seq ${audit.seq}.`);
+  console.log('decision recorded', issueKey, outcome.record.side);
 }
 
 export { lintRequirementAction } from './lint-action.js';

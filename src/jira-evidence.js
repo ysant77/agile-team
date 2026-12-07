@@ -1,4 +1,5 @@
 import api, { route } from '@forge/api';
+import { reviewsForReader, stripChecks } from './verdict-store.js';
 
 const asApp = (path, options) => api.asApp().requestJira(path, options);
 
@@ -57,26 +58,25 @@ export async function collectJira(issueKey, requestJira = asApp) {
   };
 }
 
-// Stored reviews (aat.reviews, written by record-review). No property means no review.
-export async function collectReviews(issueKey, requestJira = asApp) {
+// Stored reviews (aat.reviews, written by record-review), joined with the review records of the
+// app's store (review of 7 Dec, site a). No property and no record means no review. Read as the
+// app: the verifier reads them for the advice of a verdict.
+export async function collectReviews(issueKey, requestJira = asApp, { readRecords } = {}) {
   const response = await requestJira(route`/rest/api/3/issue/${issueKey}/properties/aat.reviews`);
-  if (response.status === 404) return [];
-  if (!response.ok) throw new Error(`Jira reviews of ${issueKey}: HTTP ${response.status}`);
-  const value = (await response.json()).value;
-  return Array.isArray(value) ? value : [];
+  if (response.status !== 404 && !response.ok) throw new Error(`Jira reviews of ${issueKey}: HTTP ${response.status}`);
+  const value = response.status === 404 ? [] : (await response.json()).value;
+  return reviewsForReader(issueKey, Array.isArray(value) ? value : [], readRecords ? { readRecords } : {});
 }
 
-// Older records drop their checks and their review advice, so the property stays small.
-export function stripChecks(record) {
-  if (!record || typeof record !== 'object' || !('checks' in record || 'advice' in record)) return record;
-  const { checks: _, advice: __, ...rest } = record;
-  return rest;
-}
+// Older records drop their checks and their review advice (src/verdict-store.js).
+export { stripChecks };
 
 // The list is read and written back, so a write must come soon after its read: beforeWrite (the
 // lease fence of src/verify-claim.js) runs between the two and can stop the write. A delivery that
 // lost its lease while it read the list then does not write an old list over newer entries
 // (review of 4 Dec, R6). The fence and the PUT are still two steps: the window is smaller, not zero.
+// Two different claims can still overlap here and lose one record (R7). Since 7 Dec the list is a
+// cache: each claim also writes its own record (src/verdict-store.js), and the readers join both.
 export async function addVerdictProperty(issueKey, verdict, { beforeWrite } = {}) {
   const path = route`/rest/api/3/issue/${issueKey}/properties/aat.verdicts`;
   const current = await api.asApp().requestJira(path);
