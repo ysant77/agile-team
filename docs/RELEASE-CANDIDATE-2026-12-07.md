@@ -3,7 +3,9 @@
 This page is for the owner. It names one candidate for the next deploy, the checks on the
 development environment before production, and the rollback. Nothing was deployed for this page.
 The owner runs every deploy and every check. Production runs 2.5.0, built from 40b45f8 (PR 155).
-`main` is 0da2ba8 (PR 172). The facts come from `git diff` and `git rev-parse` on these commits.
+The candidate is the fixed commit 84a517b (the merge of PR 173). `main` is now f47dd64 (PR 178),
+which is later than the candidate. The facts come from `git diff` and `git rev-parse` on these
+commits. Corrected on 7 Dec: the first version of this page named no SHA for the candidate.
 
 It replaces the choice of commit in `docs/RELEASE-READINESS-2026-12-05.md`, section 5 (215d4d5).
 The behaviour notes of that page (sections 2.1 to 2.3) stay true.
@@ -23,10 +25,12 @@ Git tree hashes (12 characters) of the parts that the deploy packs:
 | 40b45f8 | production 2.5.0 | 60ba98591501 | 3888b328558d | 46ce3fcdae7a | 5c218b998f84 | 06a778ad307f |
 | 215d4d5 | candidate of 5 Dec | 6694719a503d | 3888b328558d | 46ce3fcdae7a | 5c218b998f84 | 06a778ad307f |
 | 0da2ba8 | `main` today | 6694719a503d | 3888b328558d | 46ce3fcdae7a | 5c218b998f84 | 06a778ad307f |
-| a40f788 | head of `fix/comment-name-hardening` (not merged) | 662fa2044ebc | 3888b328558d | 46ce3fcdae7a | 5c218b998f84 | 06a778ad307f |
+| a40f788 | head of `fix/comment-name-hardening` | 662fa2044ebc | 3888b328558d | 46ce3fcdae7a | 5c218b998f84 | 06a778ad307f |
+| 84a517b | **the candidate**: merge of PR 173 (`fix/comment-name-hardening`) | 662fa2044ebc | 3888b328558d | 46ce3fcdae7a | 5c218b998f84 | 06a778ad307f |
+| f47dd64 | `main` at the end of 7 Dec (PR 178) | 8e2a71b7ec91 | 3888b328558d | 46ce3fcdae7a | 5c218b998f84 | 06a778ad307f |
 
 - **Manifest and dependencies: no change.** `manifest.yml`, `package.json` and
-  `package-lock.json` are the same in all four commits. The deploy asks for no new scope, no new
+  `package-lock.json` are the same in all six commits. The deploy asks for no new scope, no new
   egress and no new module. `read:jira-user` is already in the manifest.
 - **0da2ba8 packs the same app as 215d4d5.** The 13 PRs after 215d4d5 change no runtime file.
 - **40b45f8 to 0da2ba8, runtime files** (`git diff --stat 40b45f8 0da2ba8 -- src manifest.yml
@@ -47,15 +51,20 @@ the panel are the same as on 2.5.0.
   name becomes one line of plain text; a lookup time limit of 3 s; one pass of replacements).
   The finding-access assertions, the property interleaving test (R7) and this page change no
   runtime file.
+- **`main` after the candidate.** f47dd64 adds one file under `src/`: `src/prov-export.js` (PR
+  178, 358 lines). No handler of `manifest.yml` and no other file under `src/` imports it, so it
+  does not change what the app does. But it is in the `src/` tree, so the `src/` tree of f47dd64
+  (8e2a71b7ec91) is not the tree of the candidate (662fa2044ebc). `git diff --stat 84a517b f47dd64
+  -- src skills manifest.yml package.json package-lock.json` shows this one file only.
 
 ## 2. The candidate
 
-**Candidate: the merge commit of `fix/comment-name-hardening` on `main`.** The lead writes its
-SHA here when the PR merges. It is the right commit only if its `src/` tree is 662fa2044ebc and
-the other hashes of section 1 are the same:
+**Candidate: 84a517b, the merge commit of PR 173 (`fix/comment-name-hardening`).** Its `src/` tree
+is 662fa2044ebc. Deploy this SHA, not the head of `main`: `main` is later and has another `src/`
+tree. Check the hashes of section 1 before the deploy:
 
 ```bash
-git rev-parse --short=12 <sha>:src <sha>:skills <sha>:manifest.yml <sha>:package.json <sha>:package-lock.json
+git rev-parse --short=12 84a517b:src 84a517b:skills 84a517b:manifest.yml 84a517b:package.json 84a517b:package-lock.json
 ```
 
 Why this commit, and not 215d4d5:
@@ -67,13 +76,15 @@ Why this commit, and not 215d4d5:
 2. The difference to 215d4d5 is one file under `src/`, with the same manifest and dependencies.
 3. A commit SHA does not move. A branch name does.
 
-If the PR does not merge before the freeze on 11 Dec, the fallback is **215d4d5**, with the
-limits of point 1. Do not deploy 0da2ba8 under another name: it packs the same app as 215d4d5.
+PR 173 merged, so the fallback of the first version of this page (215d4d5) is not needed. Do not
+deploy 0da2ba8 under another name: it packs the same app as 215d4d5. The feature freeze is on
+14 Dec 2026. A change merged after 84a517b is not in this candidate; a later candidate gets its own
+SHA and its own `src/` tree.
 
 ## 3. Development smoke (the owner, two accounts)
 
 Deploy the candidate to the development environment first (`forge deploy -e development` from a
-clean checkout of the candidate SHA). Use two test accounts: account A records the criteria and
+clean checkout of 84a517b). Use two test accounts: account A records the criteria and
 links the pull requests; account B makes the claims. Use new work items of the type Bug and the
 AC lines and PR numbers of `docs/JUDGE-QUICKSTART.md`. Record the result of each line.
 
@@ -109,7 +120,7 @@ Run `forge logs -e development` (later `-e production`) for the time of the chec
 
 ## 5. Production smoke (after development passes, and only with the owner's approval)
 
-Deploy the same SHA: `forge deploy -e production` from a clean checkout of the candidate. If
+Deploy the same SHA: `forge deploy -e production` from a clean checkout of 84a517b. If
 `forge deploy` shows a scope prompt or an install upgrade, stop: section 1 shows no manifest
 change. Then run lines 1, 2, 5, 7, 8 and 9 of section 3 on production, and read the logs as in
 section 4. Record the version that `forge deploy` prints, the time and the results. Footage that
