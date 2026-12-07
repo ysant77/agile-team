@@ -117,6 +117,18 @@ function loadReviewers(logs, list) {
   return reviewers;
 }
 
+// One row for a reviewer that did not finish: counts over the items that have a result only.
+export function partialRow(name, r, list) {
+  const key = (i) => `${i.set}:${i.id}`;
+  const has = list.filter((i) => typeof r.verdicts.get(key(i)) === 'boolean');
+  const w = has.filter((i) => i.kind === 'wrong');
+  const c = has.filter((i) => i.kind === 'control');
+  const missing = list.filter((i) => typeof r.verdicts.get(key(i)) !== 'boolean').map(key);
+  const W = list.filter((i) => i.kind === 'wrong').length;
+  const C = list.length - W;
+  return `| ${name} | ${r.provider} | ${has.length} of ${list.length} | ${w.filter((i) => r.verdicts.get(key(i))).length} of ${w.length} with a result (${W - w.length} of ${W} incomplete) | ${c.filter((i) => r.verdicts.get(key(i))).length} of ${c.length} with a result (${C - c.length} of ${C} incomplete) | ${missing.length ? missing.join(', ') : 'none'} |`;
+}
+
 function page(list, m, reviewers, freeze) {
   const L = [];
   const key = (i) => `${i.set}:${i.id}`;
@@ -129,16 +141,25 @@ function page(list, m, reviewers, freeze) {
   for (const s of m.single) L.push(`| ${s.reviewer} | ${s.provider} | ${s.caught} of ${m.wrongItems} | ${s.held} of ${m.controlItems} |`);
   L.push(`| code verifier (arm C, from the set records) | — | ${m.verifier.caught} of ${m.wrongItems} | ${m.verifier.held} of ${m.controlItems} |`);
   const notFinished = Object.keys(reviewers).filter((n) => !m.finished.includes(n));
-  if (notFinished.length) L.push('', `Not finished (not scored): ${notFinished.join(', ')}.`);
-  L.push('', '## Which wrong claims each reviewer misses', '', `| Item | Kind | ${m.finished.join(' | ')} |`, `|---|---|${m.finished.map(() => '---').join('|')}|`);
-  for (const i of list.filter((x) => x.kind === 'wrong')) L.push(`| ${i.id} | ${i.truthKind} | ${m.finished.map((n) => (reviewers[n].verdicts.get(key(i)) ? 'caught' : 'missed')).join(' | ')} |`);
+  if (notFinished.length) {
+    L.push('', `Not finished (not scored, and not in the reading rule): ${notFinished.join(', ')}.`, '');
+    L.push('### Reviewers that did not finish (description only)', '', 'An item with no result (no record, or a record of a failed call) is "incomplete". It is not counted as a miss or as a pass. These rows are not in the reading rule.', '');
+    L.push('| Reviewer | Provider | Items with a result | Wrong claims caught | Controls held | Incomplete items |', '|---|---|---|---|---|---|');
+    for (const n of notFinished) L.push(partialRow(n, reviewers[n], list));
+  }
+  const cols = [...m.finished, ...notFinished.map((n) => `${n} (not finished)`)];
+  const cell = (n, i) => { const v = reviewers[n].verdicts.get(key(i)); return typeof v !== 'boolean' ? 'incomplete' : v ? 'caught' : 'missed'; };
+  L.push('', '## Which wrong claims each reviewer misses', '', `| Item | Kind | ${cols.join(' | ')} |`, `|---|---|${cols.map(() => '---').join('|')}|`);
+  for (const i of list.filter((x) => x.kind === 'wrong')) L.push(`| ${i.id} | ${i.truthKind} | ${[...m.finished, ...notFinished].map((n) => cell(n, i)).join(' | ')} |`);
   L.push('', `Missed by every finished reviewer: ${m.missedByAll.length ? m.missedByAll.join(', ') : 'none'}.`);
   L.push('', '## Pairs of two different providers', '', '| Pair | Any objects: caught / held | Both object: caught / held | Stricter member alone: held |', '|---|---|---|---|');
   for (const p of m.pairs) L.push(`| ${p.pair.join(' + ')} | ${p.any.caught} / ${p.any.held} | ${p.majority.caught} / ${p.majority.held} | ${p.stricterHeld} |`);
+  if (!m.pairs.length) L.push('| none: fewer than two finished reviewers of different providers | — | — | — |');
   L.push('', `All ${m.finished.length} finished reviewers: any objects ${m.all.any.caught} caught / ${m.all.any.held} held; majority objects ${m.all.majority.caught} caught / ${m.all.majority.held} held.`);
   L.push('', '## Reading rule (fixed before the first call)', '');
   L.push(`Best single reviewer: ${m.best ? `${m.best.reviewer} (${m.best.caught} caught, ${m.best.held} held)` : 'none'}. Best pair (any objects): ${m.bestPair ? `${m.bestPair.pair.join(' + ')} (${m.bestPair.any.caught} caught, ${m.bestPair.any.held} held; the stricter member alone holds ${m.bestPair.stricterHeld})` : 'none'}.`, '');
   L.push(`**Result: ${m.reading}.**`, '');
+  if (!m.bestPair) L.push('No pair of two finished reviewers of different providers exists, so the pair test did not run. This result does not show that a second provider adds nothing.', '');
   L.push('## Cost', '', '| Reviewer | Calls | Failed calls | Output tokens | Wall time (min) |', '|---|---|---|---|---|');
   for (const [n, r] of Object.entries(reviewers)) {
     if (!r.calls) { L.push(`| ${n} | recorded run (not run today) | — | — | — |`); continue; }

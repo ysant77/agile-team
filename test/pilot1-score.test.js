@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { items, metrics, objects } from '../bakeoff/diversity/pilot1.mjs';
+import { items, metrics, objects, partialRow } from '../bakeoff/diversity/pilot1.mjs';
 
 const list = [
   { id: 'W1', set: '9', kind: 'wrong', verifier: 'supported' },
@@ -59,4 +59,15 @@ test('a reviewer with a missing item is not scored', () => {
   const m = metrics(list, { a: rev('P1', ['W1']), b: partial });
   assert.deepEqual(m.finished, ['a']);
   assert.deepEqual(m.missedByAll, ['9:W2', '9:W3', '9:W4']);
+});
+
+test('a reviewer that did not finish shows incomplete items, not zeros', () => {
+  const r = rev('P3', ['W1', 'C1']);
+  r.verdicts.set('9:W2', null);
+  r.verdicts.set('9:C2', null);
+  const row = partialRow('c', r, list);
+  assert.match(row, /\| 4 of 6 \|/);
+  assert.match(row, /1 of 3 with a result \(1 of 4 incomplete\)/);
+  assert.match(row, /1 of 1 with a result \(1 of 2 incomplete\)/);
+  assert.match(row, /9:W2, 9:C2 \|$/);
 });

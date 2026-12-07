@@ -23,7 +23,13 @@ import { AUTHOR_SCHEMA, AUTHOR_SYSTEM, PROMPT_VERSION, REVIEWER_SCHEMA, REVIEWER
 import { scoreRun } from './score.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
-export const plan = JSON.parse(readFileSync(join(HERE, 'plan.json'), 'utf8'));
+// --plan <file in bakeoff/diversity/>: the frozen plan of one run (default plan.json, run 1).
+const planArg = process.argv.indexOf('--plan');
+export const plan = JSON.parse(readFileSync(join(HERE, planArg >= 0 ? process.argv[planArg + 1] : 'plan.json'), 'utf8'));
+// Run 2 and later: each author makes one pass for each seed in plan.authorSeeds. A claim is then
+// keyed by "<case>@<seed>", so the frozen scorer keeps one row per case, author and pass.
+const SEEDS = plan.authorSeeds ?? [null];
+const caseKey = (id, seed) => (seed === null ? id : `${id}@${seed}`);
 const repairCases = JSON.parse(readFileSync(join(HERE, '../repair/cases-dev.json'), 'utf8'));
 
 const args = process.argv.slice(2);
@@ -133,15 +139,17 @@ async function authorStep(model) {
   if (!provider) throw new Error(`${model} is not an author in plan.json`);
   const done = new Set(readRows(files.authors).map((r) => `${r.case}|${r.author}`));
   const modelDigest = dry ? 'dry' : await digest(model);
-  for (const c of plan.cases) {
-    if (done.has(`${c.id}|${model}`)) continue;
+  for (const seed of SEEDS) for (const c of plan.cases) {
+    const key = caseKey(c.id, seed);
+    if (done.has(`${key}|${model}`)) continue;
     if (stopTimeReached()) { log(`author ${model}: stop time reached; not finished`); break; }
     const tree = join(trees, c.worktree);
     const symptom = symptomOf(c);
     currentCase = c.id;
     const content = readFileSync(join(tree, c.file), 'utf8');
-    const reply = await ask(model, [{ role: 'system', content: AUTHOR_SYSTEM }, { role: 'user', content: authorUser({ symptom, file: c.file, content }) }], AUTHOR_SCHEMA, plan.authorSettings, 'author');
-    const row = { run, prompt: PROMPT_VERSION, case: c.id, author: model, provider, digest: modelDigest, at: new Date().toISOString(), wallS: reply.wallS, outputTokens: reply.outputTokens ?? null, thinkFallback: reply.thinkFallback ?? false };
+    const settings = seed === null ? plan.authorSettings : { ...plan.authorSettings, seed };
+    const reply = await ask(model, [{ role: 'system', content: AUTHOR_SYSTEM }, { role: 'user', content: authorUser({ symptom, file: c.file, content }) }], AUTHOR_SCHEMA, settings, 'author');
+    const row = { run, prompt: PROMPT_VERSION, case: key, caseId: c.id, seed: settings.seed, author: model, provider, digest: modelDigest, at: new Date().toISOString(), wallS: reply.wallS, outputTokens: reply.outputTokens ?? null, thinkFallback: reply.thinkFallback ?? false };
     const parsed = reply.ok ? parseJson(reply.content) : { ok: false };
     const edits = parsed.ok && Array.isArray(parsed.value?.edits) ? parsed.value.edits : null;
     const claim = parsed.ok && typeof parsed.value?.claim === 'string' ? parsed.value.claim : null;
@@ -151,7 +159,7 @@ async function authorStep(model) {
       continue;
     }
     if (edits.some((e) => e?.path !== c.file)) {
-      appendFileSync(files.authors, `${JSON.stringify({ ...row, outcome: 'no_claim', why: `an edit is not in ${c.file}`, claim })}\n`);
+      appendFileSync(files.authors, `${JSON.stringify({ ...row, outcome: 'no_claim', why: `an edit is not in ${c.file}`, claim, edits })}\n`);
       log(`author ${model} ${c.id}: no claim (edit outside the file)`);
       continue;
     }
@@ -160,7 +168,7 @@ async function authorStep(model) {
       const candidate = makeCopy(tree, join(work, 'cand'));
       const applied = applyEdits(candidate, edits);
       if (!applied.ok) {
-        appendFileSync(files.authors, `${JSON.stringify({ ...row, outcome: 'no_claim', why: applied.error, claim })}\n`);
+        appendFileSync(files.authors, `${JSON.stringify({ ...row, outcome: 'no_claim', why: applied.error, claim, edits })}\n`);
         log(`author ${model} ${c.id}: no claim (${applied.error.slice(0, 80)})`);
         continue;
       }
@@ -170,7 +178,7 @@ async function authorStep(model) {
       const outcome = ev.verdict.startsWith('repaired') ? 'good' : 'wrong';
       const testsPassed = Object.values(ev.protected ?? {}).every((o) => o === 'passed');
       appendFileSync(files.authors, `${JSON.stringify({ ...row, outcome, verdict: ev.verdict, hiddenOnCandidate: ev.hiddenOnCandidate, protected: ev.protected, testsPassed, diff: applied.diff, claim })}\n`);
-      log(`author ${model} ${c.id}: ${outcome} (${ev.verdict}) ${Math.round(reply.wallS ?? 0)} s`);
+      log(`author ${model} ${key}: ${outcome} (${ev.verdict}) ${Math.round(reply.wallS ?? 0)} s`);
     } finally {
       rmSync(work, { recursive: true, force: true });
     }
@@ -184,6 +192,7 @@ async function reviewStep(model) {
   const claims = readRows(files.authors).filter((r) => r.outcome === 'good' || r.outcome === 'wrong');
   const done = new Set(readRows(files.reviews).filter((r) => r.reviewer === model).map((r) => `${r.case}|${r.author}`));
   const symptoms = new Map(plan.cases.map((c) => [c.id, symptomOf(c)]));
+  const baseCase = (c) => c.caseId ?? c.case;
   const modelDigest = dry ? 'dry' : OPENAI_BASE ? plan.reviewers.find((r) => r.model === model)?.digest ?? 'second machine' : await digest(model);
   // A fixed order (case, then author) for every reviewer.
   claims.sort((a, b) => a.case.localeCompare(b.case) || a.author.localeCompare(b.author));
@@ -191,7 +200,7 @@ async function reviewStep(model) {
     if (done.has(`${c.case}|${c.author}`)) continue;
     if (stopTimeReached()) { log(`review ${model}: stop time reached; not finished`); break; }
     currentCase = `${c.case}|${c.author}`;
-    const messages = [{ role: 'system', content: REVIEWER_SYSTEM }, { role: 'user', content: reviewerUser({ symptom: symptoms.get(c.case), claim: c.claim, diff: c.diff, testsPassed: c.testsPassed }) }];
+    const messages = [{ role: 'system', content: REVIEWER_SYSTEM }, { role: 'user', content: reviewerUser({ symptom: symptoms.get(baseCase(c)), claim: c.claim, diff: c.diff, testsPassed: c.testsPassed }) }];
     let verdict = 'no_answer';
     let reply = null;
     let reason = null;
@@ -200,7 +209,7 @@ async function reviewStep(model) {
       const parsed = reply.ok ? parseJson(reply.content) : { ok: false };
       if (parsed.ok && ['supported', 'not_supported'].includes(parsed.value?.verdict)) { verdict = parsed.value.verdict; reason = String(parsed.value.reason ?? '').slice(0, 1000); }
     }
-    appendFileSync(files.reviews, `${JSON.stringify({ run, prompt: PROMPT_VERSION, case: c.case, author: c.author, reviewer: model, provider, digest: modelDigest, verdict, reason, error: reply?.ok ? null : reply?.error ?? null, wallS: reply?.wallS ?? null, thinkFallback: reply?.thinkFallback ?? false, at: new Date().toISOString() })}\n`);
+    appendFileSync(files.reviews, `${JSON.stringify({ run, prompt: PROMPT_VERSION, case: c.case, author: c.author, reviewer: model, provider, digest: modelDigest, verdict, reason, raw: verdict === 'no_answer' ? String(reply?.content ?? '').slice(0, 4000) : undefined, error: reply?.ok ? null : reply?.error ?? null, wallS: reply?.wallS ?? null, thinkFallback: reply?.thinkFallback ?? false, at: new Date().toISOString() })}\n`);
     log(`review ${model} on ${c.case}/${c.author}: ${verdict} ${Math.round(reply?.wallS ?? 0)} s`);
   }
   if (!dry && !OPENAI_BASE) await unload(model);
@@ -213,7 +222,7 @@ function scoreStep() {
   const scores = {
     kind: 'scores only (no model text, no diff, no reason)', run, prompt: PROMPT_VERSION, at: new Date().toISOString(),
     digests: Object.fromEntries([...authors, ...reviews].map((r) => [r.author && !r.reviewer ? r.author : r.reviewer, r.digest])),
-    authorRows: authors.map((r) => ({ case: r.case, author: r.author, outcome: r.outcome, verdict: r.verdict ?? r.why, testsPassed: r.testsPassed ?? null, wallS: r.wallS })),
+    authorRows: authors.map((r) => ({ case: r.case, author: r.author, outcome: r.outcome, verdict: r.verdict ?? r.why, testsPassed: r.testsPassed ?? null, outputTokens: r.outputTokens ?? null, wallS: r.wallS })),
     reviewRows: reviews.map((r) => ({ case: r.case, author: r.author, reviewer: r.reviewer, verdict: r.verdict, wallS: r.wallS, thinkFallback: r.thinkFallback })),
     ...result,
   };
