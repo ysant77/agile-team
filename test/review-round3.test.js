@@ -200,3 +200,33 @@ test('adoption is refused when the ticket has two ACs with the same id', () => {
   assert.equal(out.ok, false);
   assert.match(out.error, /not unique/);
 });
+
+// Shared values, site d (7 Dec): get-pr-diff writes a newer packet while a reply to the old packet
+// is checked. The reset of the retry count must not write the old packet back.
+test('site d: a newer packet written while a reply is checked is not written over with the old packet', async (t) => {
+  const store = new Map();
+  const aRead = Promise.withResolvers();
+  const aGo = Promise.withResolvers();
+  let reads = 0;
+  t.mock.method(kvs, 'get', async (k) => {
+    const v = structuredClone(store.get(k));
+    if (k === 'review:BANK-4:61' && (reads += 1) === 1) { aRead.resolve(); await aGo.promise; }
+    return v;
+  });
+  t.mock.method(kvs, 'set', async (k, v, opts) => {
+    if (opts?.keyPolicy === 'FAIL_IF_EXISTS' && store.has(k)) throw new Error('key exists');
+    store.set(k, structuredClone(v));
+  });
+  t.mock.method(kvs, 'delete', async (k) => { store.delete(k); });
+  t.mock.method(api, 'asUser', () => ({ requestJira: async () => ({ ok: true, status: 200, json: async () => ({ id: '1' }) }) }));
+  t.mock.method(api, 'asApp', () => ({ requestJira: async (_p, opts) => ({ ok: true, status: opts?.method === 'PUT' ? 200 : 404, json: async () => ({}) }) }));
+  store.set('review:BANK-4:61', { packet, retries: 0, at: '2026-12-07T10:00:00.000Z' });
+  const a = quietly(() => recordReview({ issueKey: 'BANK-4', prNumber: 61, review: good }));
+  await aRead.promise;
+  const newer = { packet: { ...packet, pr: { ...packet.pr, headSha: 'f'.repeat(40) } }, retries: 0, at: '2026-12-07T10:05:00.000Z' };
+  store.set('review:BANK-4:61', newer); // get-pr-diff, read again after a new push
+  aGo.resolve();
+  assert.equal((await a).ok, true);
+  assert.equal(store.get('review:BANK-4:61').at, newer.at, 'the newer packet stays');
+  assert.equal(store.get('review:BANK-4:61').packet.pr.headSha, 'f'.repeat(40));
+});
