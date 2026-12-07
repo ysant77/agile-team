@@ -1,0 +1,32 @@
+93498bc4ff3e69e62c5603895a232267a6275dd84c652fd1ae3574ae5c5cbf79  bakeoff/diversity/plan.json
+20424c8b539fe3dfec7ed99190567d289c7e229698557c9f7e8fe67c936ed063  bakeoff/diversity/prompts.mjs
+52d3368f191096b83d3847522675f408129a5174c34dd3c1ea6f75083c020cb3  bakeoff/diversity/score.mjs
+2a8ac36aefde6e632869b0339bea1f2330420e6d42bd9d21c0545b92e19a33b3  bakeoff/diversity/run.mjs
+65ebf38bece464e2c73923075fbd6cb127d1223ec5ce02fe722bdba4f53dc0f9  bakeoff/ollama.js
+5b88b4ed6acb5744e97a3a77976d581ac5329a0b84cefa9a63bbb67db620cf21  bakeoff/repair/cases-dev.json
+4e1df2610d278aa8a6e0910d3de7b4573fc16314190642d4bc1d74f22302320d  bakeoff/repair/patch.mjs
+99263c185be1a3a4a60925b7844268cc4753334e5c822d6f194a778831cbe911  bakeoff/repair/task.mjs
+a6c083ec3f903fe99c54cf64b1a279e90df844b64d078f0778a30a53a24a75fa  bakeoff/repair/sandbox.mjs
+21c6f4c4ba29ad160820f01667dedd52191befac6b502bf433e5d22a94123204  bakeoff/repair/symptoms-dev.json
+6732cdf093721b759cd7c097173f27472bd94a42864a46e0a3b1aea1df560ea1  bakeoff/repair/symptoms-dev-2.json
+7bfdbd11caca2cb606d982e8afb79b45f4e66d90ea44585062d35eda64b763cd  bakeoff/repair/symptoms-dev-3.json
+64fd5131328fc3264fd488cca2e549af6bad48669df977033f8800e16ad5c966  bakeoff/repair/hidden/D2-1.py
+d6ccf5744a14c491747a3c7f497b5619651e7a33f2735b9b1c7c652fd8b83233  bakeoff/repair/hidden/D7-1.py
+4c07f7624aeeae20fde45bbc404203e2ad156dbc9eb54a86b4e2197f6faf3895  bakeoff/repair/hidden/R2-1.py
+831dfe09b72f34eef0e497b1926d8c51e1c84bdaa3fab60747abca79a546b2db  bakeoff/repair/hidden/R2-2.py
+d4557c4600afe0016268097afcfa83ff95f646400fdc0b7e45b7b4fa4b980c2b  bakeoff/repair/hidden/R3-1.py
+64cd915cfa56f11560a5ee5265566f2e95e167737109c2458a4614194ff6f707  bakeoff/repair/hidden/R3-2.py
+23663c824d8e541bba796d11350b17913e48600a5f28d31d498200ec630078b2  bakeoff/repair/hidden/R3-3.py
+tree bank-d7 e0de365
+tree bank-r2-1 57deaf0
+tree bank-r2-2 29ba7d4
+tree bank-r3-1 9d9171c
+tree bank-r3-2 5ec0607
+tree bank-r3-3 cb9b938
+model qwen3-coder:30b 06c1097efce0
+model gpt-oss:20b f38aa0c53da5
+model gemma4:26b 48eb98ec778c
+model glm-4.7-flash:q4_K_M 4475827791a2
+model muse-glimmer:30b de878ce33ad8
+model olmo-3:32b e9f1ab1d201f
+model Qwen3.6-35B-A3B-Q4_K_M (llama.cpp build b12628, the second machine; reviewer probe)

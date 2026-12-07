@@ -12,7 +12,8 @@
 // a rating-rule option turned D into `cannot_verify` on a finding; it is removed, so no option can
 // make the reviewer change an outcome.
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkToolCall, fetchWithTimeout } from './dispatch.mjs';
@@ -35,8 +36,18 @@ const { TOOL_SPECS } = await imp('src/tool-specs.js');
 // Time limit of one model server call (--timeout-s, default 600 s).
 const TIMEOUT_MS = 1000 * Number(opt('--timeout-s')[0] ?? 600);
 
-const MODEL = 'qwen3-coder:30b';
+// --model names the reviewer model (default: the model of the recorded runs). --openai-base-env
+// names an environment variable that holds the base URL of an OpenAI-style server (for a second
+// machine); the URL itself is never written to a record. Without it, the local Ollama server.
+const MODEL = opt('--model')[0] ?? 'qwen3-coder:30b';
 const OLLAMA = 'http://localhost:11434';
+const BASE_ENV = opt('--openai-base-env')[0] ?? null;
+const OPENAI_BASE = BASE_ENV ? process.env[BASE_ENV] : null;
+if (BASE_ENV && !OPENAI_BASE) throw new Error(`environment variable ${BASE_ENV} is not set`);
+const ENDPOINT = OPENAI_BASE ? 'openai-style server (second machine)' : 'local ollama';
+// Circuit breaker: stop after this many failed cases in a row (--max-failures, default 3).
+const MAX_FAILURES = Number(opt('--max-failures')[0] ?? 3);
+const sha = (x) => createHash('sha256').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex');
 const OPTIONS = { temperature: 0, num_ctx: 32768 };
 const MAX_TURNS = 8;
 
@@ -84,11 +95,57 @@ function packetFor(c, n, cResult) {
   return { packet, agentView: packetForAgent(packet, reviewSuggested(verdict, ticket)) };
 }
 
+// One model call. Every call appends one flight-recorder line to <log>/calls.jsonl when it returns
+// (hashes and parsed fields only; the raw messages stay in the per-case trace file).
+let CURRENT = { case: null, run: null };
 async function chat(messages, seed) {
-  const r = await fetchWithTimeout(`${OLLAMA}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, messages, tools: TOOLS, stream: false, options: { ...OPTIONS, seed } }) }, TIMEOUT_MS);
-  if (!r.ok) throw new Error(`ollama ${r.status}: ${await r.text()}`);
-  return (await r.json()).message;
+  const started = Date.now();
+  const rec = { case: CURRENT.case, run: CURRENT.run, role: 'reviewer', model: MODEL, endpoint: ENDPOINT, promptVersion: REVIEW_PROMPT_VERSION,
+    promptHash: sha(PROMPT), requestHash: sha(messages), options: { ...OPTIONS, seed }, seed };
+  try {
+    let msg;
+    let tokens;
+    if (OPENAI_BASE) {
+      const body = { model: MODEL, messages: toOpenAi(messages), tools: TOOLS, temperature: OPTIONS.temperature, seed, stream: false };
+      const r = await fetchWithTimeout(`${OPENAI_BASE.replace(/\/$/, '')}/chat/completions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, TIMEOUT_MS);
+      if (!r.ok) throw new Error(`server ${r.status}: ${(await r.text()).slice(0, 300)}`);
+      const j = await r.json();
+      msg = fromOpenAi(j.choices?.[0]?.message ?? {});
+      tokens = { prompt: j.usage?.prompt_tokens ?? null, output: j.usage?.completion_tokens ?? null };
+    } else {
+      const r = await fetchWithTimeout(`${OLLAMA}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: MODEL, messages, tools: TOOLS, stream: false, options: { ...OPTIONS, seed } }) }, TIMEOUT_MS);
+      if (!r.ok) throw new Error(`ollama ${r.status}: ${await r.text()}`);
+      const j = await r.json();
+      msg = j.message;
+      tokens = { prompt: j.prompt_eval_count ?? null, output: j.eval_count ?? null };
+    }
+    appendFileSync(join(LOG, 'calls.jsonl'), `${JSON.stringify({ ...rec, replyHash: sha(msg ?? null), toolCalls: (msg?.tool_calls ?? []).map((c) => c.function?.name ?? null), tokens, wallS: (Date.now() - started) / 1000, error: null, at: new Date().toISOString() })}\n`);
+    return msg;
+  } catch (e) {
+    const cls = /timed out/.test(String(e.message)) ? 'timeout' : 'server error';
+    appendFileSync(join(LOG, 'calls.jsonl'), `${JSON.stringify({ ...rec, replyHash: null, toolCalls: [], tokens: null, wallS: (Date.now() - started) / 1000, error: cls, errorText: String(e.message).slice(0, 300), at: new Date().toISOString() })}\n`);
+    throw e;
+  }
+}
+
+// OpenAI-style messages: tool-call arguments are a JSON string, and a tool reply names its call id.
+export function toOpenAi(messages) {
+  return messages.map((m) => {
+    if (m.role === 'assistant' && Array.isArray(m.tool_calls)) {
+      return { role: 'assistant', content: m.content ?? '', tool_calls: m.tool_calls.map((c, i) => ({ id: c.id ?? `call_${i}`, type: 'function',
+        function: { name: c.function?.name, arguments: typeof c.function?.arguments === 'string' ? c.function.arguments : JSON.stringify(c.function?.arguments ?? {}) } })) };
+    }
+    if (m.role === 'tool') return { role: 'tool', content: m.content, tool_call_id: m.tool_call_id ?? 'call_0' };
+    return { role: m.role, content: m.content ?? '' };
+  });
+}
+export function fromOpenAi(m) {
+  return { role: 'assistant', content: m.content ?? '', tool_calls: (m.tool_calls ?? []).map((c) => {
+    let a = c.function?.arguments ?? {};
+    if (typeof a === 'string') { try { a = JSON.parse(a); } catch { /* the tool check refuses it */ } }
+    return { id: c.id, function: { name: c.function?.name, arguments: a } };
+  }) };
 }
 
 async function runCase(c, n, cResult, seed) {
@@ -128,7 +185,7 @@ async function runCase(c, n, cResult, seed) {
           result = { ok: true, outcome: accepted.outcome };
         }
       } else result = { ok: false, error: `unknown action ${name}` };
-      messages.push({ role: 'tool', content: JSON.stringify(result), tool_name: name });
+      messages.push({ role: 'tool', content: JSON.stringify(result), tool_name: name, ...(call.id ? { tool_call_id: call.id } : {}) });
     }
   }
   // The app's own path: the advice is attached, the outcome is not touched.
@@ -156,7 +213,10 @@ if (args.includes('--dry')) {
 }
 mkdirSync(LOG, { recursive: true });
 const out = [];
+let failures = 0;
+let stopped = null;
 for (const [n, c] of manifest.entries()) {
+  if (stopped) break;
   if (ONLY.size && !ONLY.has(c.id)) continue;
   const cr = cResults.find((r) => r.id === c.id)?.C;
   if (!cr) continue;
@@ -166,13 +226,31 @@ for (const [n, c] of manifest.entries()) {
   }
   const runs = [];
   for (let k = 1; k <= RUNS; k++) {
-    const r = await runCase(c, n, cr, k);
-    writeFileSync(join(LOG, `${c.id}-run${k}.json`), `${JSON.stringify(r, null, 1)}\n`);
-    runs.push({ run: k, seed: k, D: r.D, review: r.review?.outcome ?? 'no review', guard: r.review?.guard ?? null,
+    const file = join(LOG, `${c.id}-run${k}.json`);
+    let r;
+    // Resume: a run that has a record is not made again, and a record is never overwritten.
+    if (existsSync(file)) {
+      r = JSON.parse(readFileSync(file, 'utf8'));
+      console.log(c.id, `run ${k}`, 'kept (record exists)');
+    } else {
+      CURRENT = { case: c.id, run: k };
+      try {
+        r = await runCase(c, n, cr, k);
+        failures = 0;
+      } catch (e) {
+        failures += 1;
+        r = { D: cr.outcome, advice: [], review: null, error: String(e.message).slice(0, 300), trace: [] };
+        if (failures >= MAX_FAILURES) stopped = `${failures} failed cases in a row`;
+      }
+      writeFileSync(file, `${JSON.stringify(r, null, 1)}\n`, { flag: 'wx' });
+      console.log(c.id, `run ${k}`, r.D, r.error ? `error: ${r.error}` : (r.review?.outcome ?? 'no review'), r.review?.guard ?? '', `advice ${r.advice.length}`);
+    }
+    runs.push({ run: k, seed: k, D: r.D, review: r.error ? 'error' : (r.review?.outcome ?? 'no review'), guard: r.review?.guard ?? null, error: r.error ?? null,
       findings: (r.review?.review?.findings ?? []).map((f) => `${f.severity ? `[${f.severity}${f.ac ? ` ${f.ac}` : ''}] ` : ''}${f.hunk} ${f.file}:${f.line}: ${f.text}`) });
-    console.log(c.id, `run ${k}`, r.D, r.review?.outcome ?? 'no review', r.review?.guard ?? '', `advice ${r.advice.length}`);
+    if (stopped) break;
   }
   // Every run gives C's outcome; the runs differ only in the advice they show.
   out.push({ id: c.id, C: cr.outcome, D: cr.outcome, correct: TRUTH[c.id]?.correct ?? null, runs });
 }
-writeFileSync(join(LOG, 'arm-d.json'), `${JSON.stringify({ model: MODEL, options: OPTIONS, promptVersion: REVIEW_PROMPT_VERSION, rule: 'advice-only', results: out }, null, 1)}\n`);
+writeFileSync(join(LOG, 'arm-d.json'), `${JSON.stringify({ model: MODEL, endpoint: ENDPOINT, options: OPTIONS, promptVersion: REVIEW_PROMPT_VERSION, rule: 'advice-only', stopped, results: out }, null, 1)}\n`);
+if (stopped) { console.error(`stopped: ${stopped}`); process.exitCode = 2; }

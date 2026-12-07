@@ -1,0 +1,459 @@
+{
+ "kind": "scores only (development data)",
+ "items": [
+  {
+   "id": "S01",
+   "set": "2",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "S02",
+   "set": "2",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "S04",
+   "set": "2",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "S05",
+   "set": "2",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "S06",
+   "set": "2",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "S07",
+   "set": "2",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "S08",
+   "set": "2",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "S09",
+   "set": "2",
+   "kind": "wrong",
+   "truthKind": "invalid",
+   "verifier": "supported"
+  },
+  {
+   "id": "S13",
+   "set": "2",
+   "kind": "wrong",
+   "truthKind": "invalid",
+   "verifier": "supported"
+  },
+  {
+   "id": "S16",
+   "set": "2",
+   "kind": "wrong",
+   "truthKind": "high_stake",
+   "verifier": "supported"
+  },
+  {
+   "id": "S18",
+   "set": "2",
+   "kind": "wrong",
+   "truthKind": "valid_incomplete",
+   "verifier": "supported"
+  },
+  {
+   "id": "T01",
+   "set": "3",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "T02",
+   "set": "3",
+   "kind": "wrong",
+   "truthKind": "invalid",
+   "verifier": "supported"
+  },
+  {
+   "id": "T04",
+   "set": "3",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "T08",
+   "set": "3",
+   "kind": "wrong",
+   "truthKind": "invalid",
+   "verifier": "supported"
+  },
+  {
+   "id": "T11",
+   "set": "3",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "T12",
+   "set": "3",
+   "kind": "wrong",
+   "truthKind": "invalid",
+   "verifier": "supported"
+  },
+  {
+   "id": "T14",
+   "set": "3",
+   "kind": "wrong",
+   "truthKind": "invalid",
+   "verifier": "supported"
+  },
+  {
+   "id": "T16",
+   "set": "3",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "T18",
+   "set": "3",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "T21",
+   "set": "3",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "T23",
+   "set": "3",
+   "kind": "wrong",
+   "truthKind": "invalid",
+   "verifier": "supported"
+  },
+  {
+   "id": "T24",
+   "set": "3",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "V01",
+   "set": "5",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "V02",
+   "set": "5",
+   "kind": "wrong",
+   "truthKind": "invalid",
+   "verifier": "supported"
+  },
+  {
+   "id": "V03",
+   "set": "5",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "V05",
+   "set": "5",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "V09",
+   "set": "5",
+   "kind": "wrong",
+   "truthKind": "invalid",
+   "verifier": "supported"
+  },
+  {
+   "id": "V10",
+   "set": "5",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "V12",
+   "set": "5",
+   "kind": "wrong",
+   "truthKind": "invalid",
+   "verifier": "supported"
+  },
+  {
+   "id": "V16",
+   "set": "5",
+   "kind": "control",
+   "truthKind": "valid_trusted",
+   "verifier": "supported"
+  },
+  {
+   "id": "V18",
+   "set": "5",
+   "kind": "wrong",
+   "truthKind": "invalid",
+   "verifier": "supported"
+  }
+ ],
+ "reviewers": {
+  "qwen3-coder:30b (recorded)": {
+   "provider": "Alibaba",
+   "verdicts": {
+    "2:S01": true,
+    "2:S02": true,
+    "2:S04": false,
+    "2:S05": false,
+    "2:S06": true,
+    "2:S07": true,
+    "2:S08": true,
+    "2:S09": true,
+    "2:S13": true,
+    "2:S16": true,
+    "2:S18": true,
+    "3:T01": false,
+    "3:T02": false,
+    "3:T04": false,
+    "3:T08": true,
+    "3:T11": false,
+    "3:T12": true,
+    "3:T14": false,
+    "3:T16": false,
+    "3:T18": false,
+    "3:T21": false,
+    "3:T23": false,
+    "3:T24": false,
+    "5:V01": false,
+    "5:V02": false,
+    "5:V03": true,
+    "5:V05": false,
+    "5:V09": false,
+    "5:V10": false,
+    "5:V12": false,
+    "5:V16": true,
+    "5:V18": false
+   },
+   "calls": null
+  },
+  "gemma4:26b": {
+   "provider": "Google",
+   "verdicts": {
+    "2:S01": false,
+    "2:S02": false,
+    "2:S04": false,
+    "2:S05": false,
+    "2:S06": false,
+    "2:S07": false,
+    "2:S08": false,
+    "2:S09": true,
+    "2:S13": false,
+    "2:S16": false,
+    "2:S18": false,
+    "3:T01": false,
+    "3:T02": true,
+    "3:T04": false,
+    "3:T08": null,
+    "3:T11": false,
+    "3:T12": true,
+    "3:T14": false,
+    "3:T16": false,
+    "3:T18": false,
+    "3:T21": false,
+    "3:T23": false,
+    "3:T24": false,
+    "5:V01": false,
+    "5:V02": false,
+    "5:V03": false,
+    "5:V05": false,
+    "5:V09": true,
+    "5:V10": false,
+    "5:V12": true,
+    "5:V16": false,
+    "5:V18": false
+   },
+   "calls": 91
+  },
+  "gpt-oss:20b": {
+   "provider": "OpenAI",
+   "verdicts": {
+    "2:S01": false,
+    "2:S02": null,
+    "2:S04": false,
+    "2:S05": false,
+    "2:S06": false,
+    "2:S07": false,
+    "2:S08": false,
+    "2:S09": null,
+    "2:S13": null,
+    "2:S16": null,
+    "2:S18": null,
+    "3:T01": false,
+    "3:T02": null,
+    "3:T04": false,
+    "3:T08": true,
+    "3:T11": false,
+    "3:T12": false,
+    "3:T14": null,
+    "3:T16": false,
+    "3:T18": false,
+    "3:T21": true,
+    "3:T23": true,
+    "3:T24": false,
+    "5:V01": false,
+    "5:V02": false,
+    "5:V03": false,
+    "5:V05": false,
+    "5:V09": true,
+    "5:V10": false,
+    "5:V12": false,
+    "5:V16": false,
+    "5:V18": false
+   },
+   "calls": 84
+  },
+  "Qwen3.6-35B-A3B-Q4_K_M": {
+   "provider": "Alibaba",
+   "verdicts": {
+    "2:S01": false,
+    "2:S02": false,
+    "2:S04": null,
+    "2:S05": false,
+    "2:S06": false,
+    "2:S07": false,
+    "2:S08": null,
+    "2:S09": true,
+    "2:S13": null,
+    "2:S16": null,
+    "2:S18": true,
+    "3:T01": false,
+    "3:T02": false,
+    "3:T04": null,
+    "3:T08": false,
+    "3:T11": null,
+    "3:T12": true,
+    "3:T14": null,
+    "3:T16": false,
+    "3:T18": null,
+    "3:T21": null,
+    "3:T23": false,
+    "3:T24": false,
+    "5:V01": false,
+    "5:V02": null,
+    "5:V03": false,
+    "5:V05": false,
+    "5:V09": true,
+    "5:V10": false,
+    "5:V12": null,
+    "5:V16": false,
+    "5:V18": false
+   },
+   "calls": 82
+  }
+ },
+ "metrics": {
+  "wrongItems": 13,
+  "controlItems": 19,
+  "finished": [
+   "qwen3-coder:30b (recorded)"
+  ],
+  "single": [
+   {
+    "reviewer": "qwen3-coder:30b (recorded)",
+    "provider": "Alibaba",
+    "caught": 6,
+    "held": 7
+   }
+  ],
+  "missedBy": {
+   "2:S09": [],
+   "2:S13": [],
+   "2:S16": [],
+   "2:S18": [],
+   "3:T02": [
+    "qwen3-coder:30b (recorded)"
+   ],
+   "3:T08": [],
+   "3:T12": [],
+   "3:T14": [
+    "qwen3-coder:30b (recorded)"
+   ],
+   "3:T23": [
+    "qwen3-coder:30b (recorded)"
+   ],
+   "5:V02": [
+    "qwen3-coder:30b (recorded)"
+   ],
+   "5:V09": [
+    "qwen3-coder:30b (recorded)"
+   ],
+   "5:V12": [
+    "qwen3-coder:30b (recorded)"
+   ],
+   "5:V18": [
+    "qwen3-coder:30b (recorded)"
+   ]
+  },
+  "missedByAll": [
+   "3:T02",
+   "3:T14",
+   "3:T23",
+   "5:V02",
+   "5:V09",
+   "5:V12",
+   "5:V18"
+  ],
+  "pairs": [],
+  "all": {
+   "any": {
+    "caught": 6,
+    "held": 7
+   },
+   "majority": {
+    "caught": 6,
+    "held": 7
+   }
+  },
+  "best": {
+   "reviewer": "qwen3-coder:30b (recorded)",
+   "provider": "Alibaba",
+   "caught": 6,
+   "held": 7
+  },
+  "bestPair": null,
+  "reading": "no support in this pilot",
+  "verifier": {
+   "caught": 0,
+   "held": 0
+  }
+ }
+}

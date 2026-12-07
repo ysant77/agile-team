@@ -1,0 +1,24 @@
+# pilot 1 freeze, written before the first model call (development data)
+base 1b25e09
+ec16b4538c8663e7232c3672535366fe10738f21948136c2d59a41db20b468f8  bakeoff/diversity/PILOT-1-PREREG.md
+25e19778983547f656e8f95d10c7e5ed340aeb13a4a679647e9895d1cfa4daf2  bakeoff/diversity/pilot1.mjs
+2b687c3fbf53438e215bdc1a536a5e17382a170340fda8a1e651c970d5cf0ce5  benchmark/run/arm_d.mjs
+0b24b4831e97ec2db0ecd94b031b9b87e96e96cae73544c96dd7bf24fcee2081  benchmark/run/dispatch.mjs
+e5b4b1f401cc8ee366649c9478093d34a428ae4a46cde9d62eb816c308c0c803  manifest.yml
+991730ffe91fa42efc78b8b95661c8d744b52d8b3fc9f4be6e0434f2799ba213  src/review.js
+01ffbacc44ac4193fcefb0da0cef4ba836c0d781ec9865061ae05973e88dbcb9  src/review-advice.js
+c4efa9e56508bf55089f2998943d70519ff9c144a415df2ff01188d35fff9170  src/review-actions.js
+e033213a631e8ab6f88943a08b573a0ae260b67000d953fe7efe874cabafbc82  src/tool-specs.js
+0b0ca9d9547ae369aa6a99a4ddfdd6b83eb5df7494b1d83d3f952a88e7913253  benchmark/run/truth-2.json
+3da9ec7b1c432f2cbe02f7e839b6ee2763ea36ba6d28fd423520ec026f975fcb  benchmark/run/truth-3.json
+1e6df23de780d36ea06da94ec6530200972d1c574c4eea2e53a0864c1363a1d7  benchmark/run/truth-5.json
+0602d0273e32e782b1b8f2fd8ff71728bab25720ad1486451969718797016505  benchmark/run/results/results-2.json
+63420c52ee11fa41d76c20767afadc402b0fa36f5c09ae397bdd2c4aaa6f54a2  benchmark/run/results/set3/results-3.json
+3d63c6c9ef7e6e9f6bfd4bb23df75f024013471912b52da58530b0c45de91930  benchmark/run/evidence/set5-2026-11-19/results.json
+items 2fe86d8f128ff4d83ecaab47df686c85eeb77517dd046530c4e7022d08d509d0
+model gemma4:26b 48eb98ec778c
+model gpt-oss:20b f38aa0c53da5
+model muse-glimmer:30b de878ce33ad8
+model glm-4.7-flash:q4_K_M 4475827791a2
+model olmo-3:32b e9f1ab1d201f
+model Qwen3.6-35B-A3B-Q4_K_M (llama.cpp build b12628, the second machine)
