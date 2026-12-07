@@ -244,3 +244,15 @@ test('site d, PR links: two links that overlap on one work item both stay, one a
   assert.deepEqual((await s.get('pr-links:BANK-12')).map((e) => e.prNumber).sort(), [17, 18], 'both links stay');
   assert.equal(events.length, 2, 'one audit event for each link');
 });
+
+import { rawIndexKey, storeRawCopy } from '../src/trace.js';
+
+test('site d, reply copies: two copies in one scope at the same time are both in its index', async () => {
+  const s = store();
+  const scope = 'code-reviewer:BANK-13:5';
+  const [a, b] = await overlap(s, rawIndexKey(scope),
+    () => storeRawCopy(s, scope, 'a'.repeat(64), { text: 'reply a' }, { now: 1000 }),
+    () => storeRawCopy(s, scope, 'b'.repeat(64), { text: 'reply b' }, { now: 2000 }));
+  assert.ok(a && b, 'both copies are kept');
+  assert.deepEqual(s.map.get(rawIndexKey(scope)).map((e) => e.hash[0]).sort(), ['a', 'b'], 'both are in the index');
+});

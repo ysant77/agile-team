@@ -88,6 +88,7 @@ function reviewWorld(t, { failRecord = false, failList = false } = {}) {
     if (opts?.keyPolicy === 'FAIL_IF_EXISTS' && store.has(k)) throw new Error('key exists');
     store.set(k, structuredClone(v));
   });
+  t.mock.method(kvs, 'delete', async (k) => { store.delete(k); });
   // The person can see the work item (browse check of the action, docs/ACTIONS.md).
   t.mock.method(api, 'asUser', () => ({ requestJira: async () => ({ ok: true, status: 200, json: async () => ({ id: '1' }) }) }));
   const calls = [];
@@ -137,6 +138,7 @@ test('site a: two overlapping reviews: the list loses one, collectReviews shows 
     if (opts?.keyPolicy === 'FAIL_IF_EXISTS' && store.has(k)) throw new Error('key exists');
     store.set(k, structuredClone(v));
   });
+  t.mock.method(kvs, 'delete', async (k) => { store.delete(k); });
   t.mock.method(api, 'asUser', () => ({ requestJira: async () => ({ ok: true, status: 200, json: async () => ({ id: '1' }) }) }));
   const pathOf = (r) => r?.value_ ?? String(r);
   let list = [];
