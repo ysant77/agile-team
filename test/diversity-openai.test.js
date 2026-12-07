@@ -29,7 +29,9 @@ test('the second-machine reviewer: JSON schema, no thinking, seed 7, one record 
     writeFileSync(join(dir, 'authors.jsonl'), `${JSON.stringify({ case: 'D7-1', author: 'qwen3-coder:30b', outcome: 'wrong', claim: 'Fixed it. done', diff: '-a\n+b', testsPassed: true })}\n`);
     const model = 'Qwen3.6-35B-A3B-Q4_K_M';
     const code = await new Promise((resolve) => {
-      const p = spawn(process.execPath, ['--no-warnings', RUN, 'review', '--model', model, '--openai-base-env', 'DIV_TEST_BASE'],
+      // --stop-at 24:00 is never reached, so the test does not depend on the time of day (the plan's
+      // stop time is 14:55 SGT, and a run after it reviews nothing).
+      const p = spawn(process.execPath, ['--no-warnings', RUN, 'review', '--model', model, '--openai-base-env', 'DIV_TEST_BASE', '--stop-at', '24:00'],
         { env: { ...process.env, DIV_TEST_BASE: url, DIVERSITY_RESULTS_DIR: dir } });
       p.on('close', resolve);
     });
