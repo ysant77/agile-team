@@ -298,3 +298,19 @@ The lead set new machine windows. No model call of pilot 2 was made before this 
   glm-4.7-flash, muse-glimmer and olmo-3 as reviewers, then the first wave of pilot 1.
 - **Stop time.** The stop time moves from 14:40 to 14:55 SGT (`--stop-at` sets the end of one
   machine window).
+
+### 5.3 A new client for later runs (7 Dec 2026)
+
+`bakeoff/ollama.js` changed after the review of 7 Dec (CG-07). A reply is ok only when the stream
+ends with one final frame (done: true) with a done_reason of "stop" or "length". Before, a stream
+that ended with no final frame was ok, with 0 output tokens. The client now uses `node:http`, so
+the 300 s limit of `fetch` for the headers and for the next chunk does not stop a slow model; the
+call limits are the whole-call time and a time with no data (240 s). Each error has a class
+(`test/ollama-stream.test.js`).
+
+This is a new measurement configuration. The freeze files of run 1 of the diversity test
+(`bakeoff/diversity/scores/diversity-1-freeze.txt`) and of repair run dev-3
+(`bakeoff/repair/scores/dev-3-freeze.txt`) hold the sha256 of the old client, and their records and
+pages stay as they are. They are not scored again. A new run needs a new freeze file with the hash
+of the new client. The pilot 1 harness (`benchmark/run/arm_d.mjs`) has its own client and did not
+change; its 300 s limit stays a known limit of pilot 1.
