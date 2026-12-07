@@ -178,3 +178,49 @@ test('site c: a stale lock (older than SPEC_LOCK_MS) is taken over; a fresh one 
   assert.equal((await quiet(() => saveAcsAction({ key: 'BANK-10', accountId: 'a', payload: { text: LINE_A } }, deps))).ok, true);
   assert.equal(s.map.get(specLockKey('BANK-10')), undefined);
 });
+
+// Site d: values of the app's store that more than one action reads and writes back. Each runs
+// under the lock of its value (src/value-lock.js).
+import { approveTest, recordAcsAction } from '../src/approval-actions.js';
+import { approvalsKey, readApprovals } from '../src/approvals.js';
+
+// A holds the value after its read; B starts; A writes; B goes on. Returns both answers.
+async function overlap(s, key, first, second) {
+  const aRead = gate();
+  const aGo = gate();
+  let pausedOnce = false;
+  s.hooks.afterGet = async (k) => {
+    if (k !== key || pausedOnce) return;
+    pausedOnce = true;
+    aRead.open();
+    await aGo.p;
+  };
+  const a = first();
+  await aRead.p;
+  const b = second();
+  await new Promise((r) => setTimeout(r, 20)); // B has read (no lock) or waits for the lock
+  aGo.open();
+  const out = [await a, await b];
+  s.hooks.afterGet = null;
+  return out;
+}
+
+test('site d, approvals: a test approval and an AC record that overlap on one work item both stay', async () => {
+  const s = store();
+  const events = [];
+  const deps = {
+    store: s,
+    canEdit: async () => true,
+    readAcs: async () => [{ acId: 'AC1', statement: 's', check: { type: 'manual' } }],
+    appendAudit: async (e) => { events.push(e); return { seq: events.length, at: '2026-12-07T10:00:00.000Z' }; },
+  };
+  const [a, b] = await overlap(s, approvalsKey('BANK-11'),
+    () => approveTest({ key: 'BANK-11', accountId: 'lead', payload: { kind: 'removal', test: 'test_old', reason: 'the old test is wrong' } }, deps),
+    () => recordAcsAction({ key: 'BANK-11', accountId: 'po' }, deps));
+  assert.equal(a.ok, true);
+  assert.equal(b.ok, true);
+  const stored = await readApprovals('BANK-11', s);
+  assert.deepEqual(stored.removals.map((r) => r.test), ['test_old'], 'the approval stays');
+  assert.equal(stored.acs?.by, 'po', 'the AC record stays');
+  assert.equal(events.length, 2, 'one audit event for each action');
+});

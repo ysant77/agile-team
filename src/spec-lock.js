@@ -3,11 +3,11 @@
 // Jira property has no conditional write, so two of these writes that overlap can lose one change
 // (review of 7 Dec, shared values, site c). Two steps narrow this:
 //
-// 1. A short lock for each work item in the app's store. The key spec-lock:<work item key> is
+// 1. A short lock for each work item in the app's store. The key lock:spec:<work item key> is
 //    written with FAIL_IF_EXISTS before the read and deleted after the write, so two actions of the
 //    app on one work item run one after the other. A second action while the lock is held is
 //    refused with SPEC_BUSY: nothing is written, and the person keeps their text. A lock older than
-//    SPEC_LOCK_MS is stale (a resolver runs for at most 25 s) and is taken over with one swap.
+//    SPEC_LOCK_MS (30 s) is stale (a resolver runs for at most 25 s) and is taken over with one swap.
 // 2. The panel sends the hash of the spec that it showed (specHash). Inside the lock the action
 //    reads the spec again; when the hash is different, the criteria changed after the person
 //    loaded them, and the action is refused with SPEC_CHANGED. A caller that sends no hash (an
@@ -18,39 +18,27 @@
 // for longer than SPEC_LOCK_MS can still overlap with the action that took the lock over. The
 // delete of the lock is a read and then a delete (KVS has no conditional delete of a plain key).
 
-import { randomUUID } from 'node:crypto';
+import { ValueBusyError, lockKey, withValueLock } from './value-lock.js';
 import { canonical, sha256 } from './audit.js';
 
-export const SPEC_LOCK_MS = 30 * 1000;
-export const specLockKey = (key) => `spec-lock:${key}`;
+export { LOCK_MS as SPEC_LOCK_MS } from './value-lock.js';
+const specLockName = (key) => `spec:${key}`;
+export const specLockKey = (key) => lockKey(specLockName(key));
 export const SPEC_BUSY = 'Another change to the criteria of this work item is being saved now. Nothing was changed, and your text is kept. Save again in a few seconds.';
 export const SPEC_CHANGED = 'The criteria of this work item changed after you loaded them. Nothing was saved, and your text is kept in the box. Load the panel again, check the criteria, and save again.';
 
 // The hash of the spec as the panel read it (the property value, or null when there is none).
 export const specHash = (spec) => sha256(canonical(spec ?? null));
 
-// Runs fn while this action holds the lock of the work item. Returns fn's answer, or the SPEC_BUSY
-// refusal when another action holds the lock.
+// Runs fn while this action holds the lock of the work item (src/value-lock.js, one try: a
+// person is told at once). Returns fn's answer, or the SPEC_BUSY refusal when another action holds
+// the lock.
 export async function withSpecLock(key, store, fn, { now = Date.now } = {}) {
-  const lockKey = specLockKey(key);
-  const mine = { at: now(), token: randomUUID() };
   try {
-    await store.set(lockKey, mine, { keyPolicy: 'FAIL_IF_EXISTS' });
+    return await withValueLock(store, specLockName(key), fn, { now, tries: 1 });
   } catch (error) {
-    const held = await store.get(lockKey);
-    if (!held) throw error;
-    if (now() - held.at < SPEC_LOCK_MS) return { ok: false, error: SPEC_BUSY };
-    // A stale lock: take it over, unless another action did that first.
-    const prev = await store.set(lockKey, mine, { keyPolicy: 'OVERRIDE', returnValue: 'PREVIOUS' });
-    if ((prev?.value?.token ?? null) !== (held.token ?? null)) {
-      if (prev?.value) await store.set(lockKey, prev.value, { keyPolicy: 'OVERRIDE' });
-      return { ok: false, error: SPEC_BUSY };
-    }
-  }
-  try {
-    return await fn();
-  } finally {
-    if ((await store.get(lockKey))?.token === mine.token) await store.delete?.(lockKey);
+    if (error instanceof ValueBusyError) return { ok: false, error: SPEC_BUSY };
+    throw error;
   }
 }
 
