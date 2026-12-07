@@ -157,7 +157,9 @@ export async function runCase(id, fetchFn, { claimant = ACCOUNT_B, deps: extra =
     }));
     await claim(2);
   }
-  return { verdicts, records: props.verdicts, paths: [...new Set(seen)] };
+  // The audit events, for tests that compare two runs (test/comment-name-hardening.test.js).
+  const events = (await readA(0, 200)).filter((e) => !e.missing);
+  return { verdicts, records: props.verdicts, paths: [...new Set(seen)], audit: events };
 }
 
 // What is kept of an answer: no email, no node id, no GitHub App record, and no API URL field that the app does not
