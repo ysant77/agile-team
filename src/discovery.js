@@ -13,6 +13,7 @@
 // - A finding cites only lines that a read returned and numbers from the symptom or a read. Its
 //   status is "unconfirmed"; only a CI report can make it "reproduced" (the reproduced check).
 
+import { ValueBusyError, withValueLock } from './value-lock.js';
 import { canonical, sha256 } from './audit.js';
 import { appendAuditOnce } from './audit-store.js';
 import { createOnce } from './action-guard.js';
@@ -157,17 +158,22 @@ export async function startInvestigation({ symptom, by, repo, ref }, d) {
   // A pointer older than the age limit (or with no start time) no longer blocks: the model may
   // have stopped, used the budget or crashed, and a person is never locked out for good.
   const live = (p) => Number.isFinite(p?.at) && d.now() - p.at < lim.openMaxMs;
-  const open = await d.store.get(openKey(by));
-  if (open?.id && open.id !== id && live(open)) return refusal(open.id);
-  if (open?.id !== id) {
-    if (open) await d.store.delete(openKey(by));
-    try {
-      await d.store.set(openKey(by), { id, at: d.now() }, { keyPolicy: 'FAIL_IF_EXISTS' });
-    } catch {
-      const now = await d.store.get(openKey(by));
-      if (now?.id !== id) return refusal(now?.id ?? 'unknown');
-    }
+  // The read and the write of the pointer run under its lock (src/value-lock.js; review of 7 Dec,
+  // shared values, site d). Before: two starts that both found an old pointer could each delete
+  // it and write their own, and two investigations of one person were open.
+  let refused;
+  try {
+    refused = await withValueLock(d.store, openKey(by), async () => {
+      const open = await d.store.get(openKey(by));
+      if (open?.id && open.id !== id && live(open)) return refusal(open.id);
+      if (open?.id !== id) await d.store.set(openKey(by), { id, at: d.now() });
+      return null;
+    });
+  } catch (error) {
+    if (error instanceof ValueBusyError) return { ok: false, error: 'another investigation of yours is being started now; try again in a few seconds' };
+    throw error;
   }
+  if (refused) return refused;
   const release = () => d.store.delete(openKey(by));
   const got = await call(d, id, { action: 'start-investigation' }, `/repos/${repo}/commits/${encodeURIComponent(ref)}`);
   if (got.error) {
