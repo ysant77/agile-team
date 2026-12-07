@@ -4,6 +4,7 @@
 import { rawCopy, storeRawCopy } from './trace.js';
 import { fetch } from '@forge/api';
 import { kvs } from '@forge/kvs';
+import { ValueBusyError, updateValue } from './value-lock.js';
 import { HUMAN_DOMAINS } from './arbitration.js';
 import { appendAudit } from './audit-store.js';
 import { cannotSee, userCanBrowse } from './action-guard.js';
@@ -17,6 +18,18 @@ import { configFor } from './verify-claim.js';
 import { verify } from './verifier/verdict.js';
 
 const caseKey = (issueKey) => `case:${issueKey}`;
+// The case is one value of the app's store that openCase, recordOpinion and a human decision
+// (src/index.js) read and write back. Each write is a change of the value read under its lock
+// (src/value-lock.js; review of 7 Dec, shared values, site d).
+const CASE_BUSY = 'another change to the arbitration case of this work item is being saved now; nothing was changed; try again in a few seconds';
+async function changeCase(issueKey, change) {
+  try {
+    return { value: await updateValue(kvs, caseKey(issueKey), change) };
+  } catch (error) {
+    if (error instanceof ValueBusyError) return { busy: { ok: false, error: CASE_BUSY } };
+    throw error;
+  }
+}
 
 export function parseCaseInput(payload) {
   const issueKey = String(payload?.issueKey ?? '').trim().toUpperCase();
@@ -74,13 +87,15 @@ export async function openCase(payload) {
   }
   const built = buildPacket({ ...input, ticket, evidence });
   // Opening a case again keeps the earlier case and its opinions as history (item 10).
-  const previous = await kvs.get(caseKey(input.issueKey));
-  const history = previous ? [...(previous.history ?? []), { arbitration: previous.arbitration, opinions: previous.opinions, openedAt: previous.openedAt }].slice(-5) : [];
   // humanDecision stays null until a person records the choice; no code path fills it.
   // The GitHub author of each side: a PR author may not decide the case (src/decision.js).
   const prAuthors = Object.fromEntries(evidence.map((e) => [`PR${e.prNumber}`, e.pr.author ?? null]));
-  const stored = { ...built, prNumbers: input.prNumbers, prAuthors, openedAt: new Date().toISOString(), opinions: [], humanDecision: null, history };
-  await kvs.set(caseKey(input.issueKey), stored);
+  const written = await changeCase(input.issueKey, (previous) => {
+    const history = previous ? [...(previous.history ?? []), { arbitration: previous.arbitration, opinions: previous.opinions, openedAt: previous.openedAt }].slice(-5) : [];
+    return { ...built, prNumbers: input.prNumbers, prAuthors, openedAt: new Date().toISOString(), opinions: [], humanDecision: null, history };
+  });
+  if (written.busy) return written.busy;
+  const stored = written.value;
   const audit = await appendAudit({ actor: 'arbitration', event: 'case_opened', data: {
     issueKey: input.issueKey, prNumbers: input.prNumbers, decidedBy: built.arbitration.decidedBy,
     winner: built.arbitration.winner, basis: built.arbitration.basis,
@@ -104,15 +119,20 @@ export async function recordOpinion(payload) {
   const gate = styleGate(guarded, stored.styleRetries ?? 0);
   // A bounded copy of every reply; the copy of a saved record is pinned (src/trace.js retention).
   await storeRawCopy(kvs, `ai-team-lead:${issueKey}`, guarded.raw.hash, rawCopy(raw, guarded, { issueKey, actor: 'ai-team-lead' }), { pin: gate.action !== 'retry' });
+  // The change goes into the case as it is now, and only into the same case: a case that was
+  // opened again while the reply was checked is not changed.
+  const sameCase = (apply) => changeCase(issueKey, (fresh) => (fresh && fresh.openedAt === stored.openedAt ? apply(fresh) : undefined));
+  const reopened = { ok: false, error: `the arbitration case on ${issueKey} was opened again while the opinion was checked; call record-opinion again` };
   if (gate.action === 'retry') {
-    stored.styleRetries = (stored.styleRetries ?? 0) + 1;
-    await kvs.set(caseKey(issueKey), stored);
+    const written = await sameCase((fresh) => ({ ...fresh, styleRetries: (fresh.styleRetries ?? 0) + 1 }));
+    if (written.busy) return written.busy;
+    if (written.value === undefined) return reopened;
     return { ok: false, error: gate.message };
   }
   const record = gate.record;
-  stored.styleRetries = 0;
-  stored.opinions.push({ ...record, at: new Date().toISOString() });
-  await kvs.set(caseKey(issueKey), stored);
+  const written = await sameCase((fresh) => ({ ...fresh, styleRetries: 0, opinions: [...(fresh.opinions ?? []), { ...record, at: new Date().toISOString() }] }));
+  if (written.busy) return written.busy;
+  if (written.value === undefined) return reopened;
   const audit = await appendAudit({ actor: 'ai-team-lead', event: 'opinion', data: {
     issueKey, outcome: record.outcome, guard: record.guard, decision: record.opinion?.decision ?? null,
     confidence: record.opinion?.confidence ?? null, inputHash: record.inputHash, rawHash: record.raw?.hash ?? null,

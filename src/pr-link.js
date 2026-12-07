@@ -4,6 +4,7 @@
 // an issue property. A claim counts the latest link whose audit event matches, and only when a
 // person other than the claimant made it. Pure logic with injected dependencies.
 
+import { ValueBusyError, withValueLock } from './value-lock.js';
 import { canonical, sha256 } from './audit.js';
 
 export const PR_LINK_EVENT = 'pr.linked';
@@ -39,11 +40,21 @@ export async function linkPrAction({ key, accountId, payload }, deps) {
   if (!pr) return { ok: false, error: `pull request ${ref.prNumber} not found in ${deps.repo}` };
   if (!sameRepo(pr.headRepo, deps.repo)) return { ok: false, error: `pull request ${ref.prNumber} comes from a fork; its CI report is not posted, so it cannot be linked` };
   const data = { key, repo: deps.repo, prNumber: ref.prNumber, reason };
-  const audit = await deps.appendAudit({ actor: accountId, event: PR_LINK_EVENT, data });
-  const entries = (await deps.store.get(linksKey(key))) ?? [];
-  const next = [...(Array.isArray(entries) ? entries : []), { ...data, by: accountId, at: audit.at ?? null, auditSeq: audit.seq }].slice(-MAX_LINKS);
-  await deps.store.set(linksKey(key), next);
-  return { ok: true, prNumber: ref.prNumber, auditSeq: audit.seq };
+  // The audit event and the read and write of the link list run under the lock of the list
+  // (src/value-lock.js; review of 7 Dec, shared values, site d), so two links on one work item do
+  // not lose one. A refusal comes before the audit event.
+  try {
+    return await withValueLock(deps.store, linksKey(key), async () => {
+      const audit = await deps.appendAudit({ actor: accountId, event: PR_LINK_EVENT, data });
+      const entries = (await deps.store.get(linksKey(key))) ?? [];
+      const next = [...(Array.isArray(entries) ? entries : []), { ...data, by: accountId, at: audit.at ?? null, auditSeq: audit.seq }].slice(-MAX_LINKS);
+      await deps.store.set(linksKey(key), next);
+      return { ok: true, prNumber: ref.prNumber, auditSeq: audit.seq };
+    });
+  } catch (error) {
+    if (error instanceof ValueBusyError) return { ok: false, error: 'another pull request link of this work item is being saved now; nothing was changed; try again in a few seconds' };
+    throw error;
+  }
 }
 
 // The latest link of a work item, checked against its audit event, for a claim by `claimant`.

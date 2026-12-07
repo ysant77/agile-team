@@ -6,6 +6,7 @@
 // Limit: Forge does not tell the app which model Rovo used for a reply. The model field of a
 // record is the fixed word "rovo"; the trace cannot name the model or its version.
 
+import { ValueBusyError, withValueLock } from './value-lock.js';
 import { sha256 } from './audit.js';
 
 export const RAW_EXCERPT_MAX = 2000;
@@ -83,7 +84,23 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const asIndex = (v) => (Array.isArray(v) ? v.filter((e) => e && typeof e.hash === 'string' && Number.isFinite(e.at)) : []);
 
-export async function storeRawCopy(store, scope, hash, copy, { now = Date.now(), pin = false } = {}) {
+// The copies and the index of each scope are values that two replies can read and write back at
+// the same time. The whole update runs under one lock for all copies of the site (src/value-lock.js;
+// review of 7 Dec, shared values, site d): it is a few KVS calls, and replies are few. A copy is
+// trace data: when the lock stays held, the copy is not kept and the reply goes on.
+export async function storeRawCopy(store, scope, hash, copy, options = {}) {
+  try {
+    return await withValueLock(store, 'raw-copies', () => storeRawCopyNow(store, scope, hash, copy, options));
+  } catch (error) {
+    if (error instanceof ValueBusyError) {
+      console.log('raw copy not kept: another copy is being saved', scope);
+      return null;
+    }
+    throw error;
+  }
+}
+
+async function storeRawCopyNow(store, scope, hash, copy, { now = Date.now(), pin = false } = {}) {
   // The copy lists the scopes that keep it, so a reply shared by two scopes stays while one lists it.
   const current = await store.get(rawKey(hash));
   const scopes = [...new Set([...(Array.isArray(current?.scopes) ? current.scopes : []), scope])];

@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { nextEvent } from '../src/audit.js';
-import { ACS_EVENT, acHash } from '../src/approvals.js';
+import { ACS_EVENT, acHash, approvalsKey } from '../src/approvals.js';
 import { recordAcsAction } from '../src/approval-actions.js';
 import { checkHumanSignoff } from '../src/verifier/checks.js';
 
@@ -65,7 +65,7 @@ test('recording the ACs keeps the high-stake marks of that moment in the event a
   const r = await recordAcsAction({ key: KEY, accountId: 'po' }, deps);
   assert.equal(r.ok, true);
   assert.deepEqual(events[0].data, { key: KEY, acHash: acHash(ACS), marks: ['money_semantics'] });
-  assert.deepEqual([...store.values()][0].acs.marks, ['money_semantics']);
+  assert.deepEqual(store.get(approvalsKey(KEY)).acs.marks, ['money_semantics']); // by key: the store also holds a lock key (src/value-lock.js)
   // No high-stake mark: the event is as before.
   const events2 = [];
   await recordAcsAction({ key: KEY, accountId: 'po' }, { ...deps, readMarks: async () => ({ domain: null, labels: [] }), appendAudit: async (e) => { events2.push(e); return { seq: 0, at: 'T' }; } });

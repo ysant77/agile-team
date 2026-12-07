@@ -201,3 +201,32 @@ test('collectGithub gives the PR author as login and id', async () => {
   withUser.pulls[0].user = { login: 'dev-seven', id: 7007, type: 'User' };
   assert.deepEqual((await run(withUser)).pr.author, { login: 'dev-seven', id: 7007 });
 });
+
+// Review of 7 Dec, shared values, site d: the case is read and written back. Two decisions whose
+// updates overlap: A reads the case, B reads, B writes, A writes. Each decision now holds the lock
+// of the case (src/value-lock.js), so B waits for A, and both decisions stay.
+test('two decisions that overlap on one case both stay, with one audit event and one reply each', async (t) => {
+  const store = setup(t, { accounts: null, latest: { by: 'dev-7', commentId: '8000' } });
+  const posted = mockJira(t, { ...decide('lead-1', '9001'), ...decide('lead-2', '9002') });
+  const aRead = Promise.withResolvers();
+  const aGo = Promise.withResolvers();
+  let reads = 0;
+  const get = kvs.get;
+  t.mock.method(kvs, 'get', async (k) => {
+    const v = await get(k);
+    if (k === 'case:BANK-32' && (reads += 1) === 1) { aRead.resolve(); await aGo.promise; }
+    return v;
+  });
+  const quiet = t.mock.method(console, 'log', () => {});
+  const a = onComment({ issue: { key: 'BANK-32' }, comment: { id: '9001' } });
+  await aRead.promise;
+  const b = onComment({ issue: { key: 'BANK-32' }, comment: { id: '9002' } });
+  await new Promise((r) => setTimeout(r, 20));
+  aGo.resolve();
+  await a;
+  await b;
+  quiet.mock.restore();
+  assert.deepEqual(store.get('case:BANK-32').decisions.map((d) => d.by).sort(), ['lead-1', 'lead-2'], 'both decisions stay');
+  assert.equal(auditEvents(store).length, 2, 'one audit event for each decision');
+  assert.equal(posted.length, 2, 'one reply for each decision');
+});

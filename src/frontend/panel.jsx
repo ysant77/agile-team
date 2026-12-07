@@ -60,7 +60,7 @@ function App() {
   const acs = data.spec?.acceptanceCriteria ?? [];
 
   const adopt = async (prNumber, testName) => {
-    const result = await invoke('adoptCheck', { prNumber, testName, reason: adoptReason });
+    const result = await invoke('adoptCheck', { prNumber, testName, reason: adoptReason, specHash: data.specHash });
     setMessage(result.ok ? { source: 'adopt', appearance: 'success', text: `Check adopted. Audit seq ${result.auditSeq}. Comment the claim again to verify.` } : { source: 'adopt', appearance: 'error', text: result.error });
     if (result.ok) load();
   };
@@ -98,7 +98,7 @@ function App() {
   // Fresh-site path: a person types the AC lines and saves them; the app writes them and records
   // them with an audit event (src/ac-editor.js).
   const saveAcs = async () => {
-    const result = await invoke('saveAcs', { text: acText ?? acEditorText(acs) });
+    const result = await invoke('saveAcs', { text: acText ?? acEditorText(acs), specHash: data.specHash });
     setMessage(result.ok ? { source: 'acs', appearance: 'success', text: `${result.count} AC(s) saved and recorded. Audit seq ${result.acsAuditSeq}.` } : { source: 'acs', appearance: 'error', text: result.error });
     if (result.ok) { setAcText(null); load(); }
   };
