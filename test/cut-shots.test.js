@@ -51,13 +51,13 @@ test('a good segments file gives a plan with each total against the target, and 
   const seg = {
     presets: { page: '2880:1600:0:200' },
     shots: {
-      1: [{ clip: 'a.mov', start: 2, seconds: 5, crop: 'page' }, { clip: 'b.mov', start: 0, seconds: 7 }],
+      1: [{ clip: 'a.mov', start: 2, seconds: 8, crop: 'page' }, { clip: 'b.mov', start: 0, seconds: 4 }],
       '5a': [{ still: 's.png', seconds: 10, crop: '1400:1200:1480:300', pad: 'black' }],
     },
   };
   const plan = planShots(manifest, seg, footage({ 'a.mov': clip(30), 'b.mov': clip(7), 's.png': still }));
   assert.deepEqual(plan.problems, []);
-  assert.deepEqual(plan.shots.map((s) => [s.id, s.output, s.total, s.target]), [['1', 'shot-01.mp4', 12, 12], ['5a', 'shot-05a.mp4', 10, 10]]);
+  assert.deepEqual(plan.shots.map((s) => [s.id, s.output, s.total, s.target]), [['1', 'shot-01.mp4', 12, 12], ['5a', 'shot-05a.mp4', 10, 6]]);
   assert.deepEqual(plan.shots[0].parts[0].crop, { w: 2880, h: 1600, x: 0, y: 200 });
   assert.equal(plan.shots[0].parts[1].pad, DEFAULT_PAD);
   assert.equal(plan.shots[1].parts[0].kind, 'still');
@@ -68,9 +68,9 @@ test('a good segments file gives a plan with each total against the target, and 
 });
 
 test('a total that differs from the target is shown with its difference', () => {
-  const plan = planShots(manifest, { shots: { 4: [{ clip: 'a.mov', seconds: 26.5 }] } }, footage({ 'a.mov': clip(40) }));
+  const plan = planShots(manifest, { shots: { 3: [{ clip: 'a.mov', seconds: 21.5 }] } }, footage({ 'a.mov': clip(40) }));
   assert.deepEqual(plan.problems, []);
-  assert.match(planLines(plan)[0], /26\.5 s {2}target 30 s \(-3\.5 s\)/);
+  assert.match(planLines(plan)[0], /21\.5 s {2}target 25 s \(-3\.5 s\)/);
 });
 
 test('each check stops the cut with a clear line', () => {
@@ -111,6 +111,7 @@ test('each check stops the cut with a clear line', () => {
     'shot 1, segment 10: a still picture has no "start"',
     'shot 1, segment 11: pad "rgb(1,2,3)" is not a colour',
     'shot 1, segment 12: crop "bad" is not w:h:x:y and not a preset of the segments file',
+    'shot 1: the first segment is 5 s; the manifest asks for an opening of 8 s',
     'shot 2: no segments',
     'shot 6: a card shot, not a live shot; it is not cut from footage',
     'shot 99: not in docs/video/shots.json',
@@ -123,16 +124,17 @@ test('a .mov of the same shot in the footage folder, or an output that is an inp
   assert.deepEqual(plan.problems, [
     'shot 2: the output shot-02.mp4 is also an input; rename the input',
     'shot 2: shot-02.mov is in the footage folder; final-cut would take it before shot-02.mp4; move it away',
+    'shot 2: the manifest asks for a zoom; mark its segment with "zoom": true',
   ]);
 });
 
 test('a segment that ends at the end of the clip is inside it (0.01 s tolerance)', () => {
-  const plan = planShots(manifest, { shots: { 1: [{ clip: 'a.mov', start: 7, seconds: 5 }] } }, footage({ 'a.mov': clip(11.995) }));
+  const plan = planShots(manifest, { shots: { 3: [{ clip: 'a.mov', start: 7, seconds: 5 }] } }, footage({ 'a.mov': clip(11.995) }));
   assert.deepEqual(plan.problems, []);
 });
 
 test('--only cuts only the named shots, and names a shot that is not in the file', () => {
-  const seg = { shots: { 1: [{ clip: 'a.mov', seconds: 12 }], 2: [{ clip: 'gone.mov', seconds: 1 }] } };
+  const seg = { shots: { 1: [{ clip: 'a.mov', seconds: 12 }], 3: [{ clip: 'gone.mov', seconds: 1 }] } };
   const plan = planShots(manifest, seg, { ...footage({ 'a.mov': clip(20) }), only: ['1', '7'] });
   assert.deepEqual(plan.shots.map((s) => s.id), ['1']);
   assert.deepEqual(plan.problems, ['shot 7: --only names it, but it is not in the segments file']);
@@ -146,7 +148,9 @@ test('a segments file with no "shots" object is a problem', () => {
 test('the ffmpeg arguments crop, scale into 1920x1080 on the pad colour, and drop the sound', () => {
   const part = { kind: 'clip', file: 'a.mov', start: 2.5, seconds: 6, crop: { w: 2880, h: 1600, x: 0, y: 200 }, pad: '0x202124' };
   assert.equal(segmentFilter(part),
-    'crop=2880:1600:0:200,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x202124,setsar=1,fps=30,format=yuv420p');
+    'crop=2880:1600:0:200,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x202124,setsar=1,fps=30:start_time=0,tpad=stop_mode=clone:stop_duration=6,format=yuv420p');
+  // A still has no gap to fill: no start time and no hold.
+  assert.match(segmentFilter({ ...part, kind: 'still' }), /,fps=30,format=yuv420p$/);
   const args = segmentArgs(part, 'in.mov', 'out.mp4');
   assert.deepEqual(args.slice(0, 9), ['-y', '-v', 'error', '-ss', '2.5', '-t', '6', '-i', 'in.mov']);
   assert.ok(args.includes('-an'));
@@ -164,4 +168,21 @@ test('the example segments file has only invented names and passes the checks of
   assert.deepEqual(plan.problems, []);
   for (const n of names) assert.match(n, /^(raw|still)-[a-z0-9-]+\.(mov|png)$/);
   assert.doesNotMatch(JSON.stringify(example), /\/Users\/|@|atlassian\.net|[A-Z]{2,}-\d+/);
+});
+
+test('the edit plan of the manifest: the opening, the zoom and its hold are checked', () => {
+  const a = footage({ 'a.mov': clip(60) });
+  const ok = planShots(manifest, { shots: {
+    1: [{ clip: 'a.mov', seconds: 8 }, { clip: 'a.mov', seconds: 4 }],
+    2: [{ clip: 'a.mov', seconds: 10 }, { clip: 'a.mov', seconds: 5, crop: '1400:400:0:600', zoom: true }, { clip: 'a.mov', seconds: 8 }],
+  } }, a);
+  assert.deepEqual(ok.problems, []);
+  const short = planShots(manifest, { shots: {
+    2: [{ clip: 'a.mov', seconds: 20 }, { clip: 'a.mov', seconds: 3, crop: '1400:400:0:600', zoom: true }],
+    4: [{ clip: 'a.mov', seconds: 30, zoom: true }],
+  } }, a);
+  assert.deepEqual(short.problems, [
+    'shot 2: the zoom segment needs a crop and at least 5 s (the hold of the manifest)',
+    'shot 4: the zoom segment needs a crop and at least 4.5 s (the hold of the manifest)',
+  ]);
 });
