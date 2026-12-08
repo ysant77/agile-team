@@ -6,6 +6,7 @@ The owner runs every deploy and every check. Production runs 2.5.0, built from 4
 The candidate is the fixed commit 84a517b (the merge of PR 173). `main` is now f47dd64 (PR 178),
 which is later than the candidate. The facts come from `git diff` and `git rev-parse` on these
 commits. Corrected on 7 Dec: the first version of this page named no SHA for the candidate.
+Updated on 8 Dec: the candidate is now 1b46672; section 8 gives its development smoke.
 
 It replaces the choice of commit in `docs/RELEASE-READINESS-2026-12-05.md`, section 5 (215d4d5).
 The behaviour notes of that page (sections 2.1 to 2.3) stay true.
@@ -142,3 +143,72 @@ If a line of section 3 or 5 fails on production:
 - A live run of the claim-lease races (R1 to R7): unit tests only (`docs/CLAIM-LEASE-LIMITS.md`).
 - Discovery on production: production has no discovery configuration.
 - A site of a judge: no claim was made on a site without Rovo, or on a paid plan.
+
+## 8. Development smoke of 1b46672 (8 Dec 2026)
+
+The owner approved one deploy of 1b46672 to the development environment and a smoke there. It
+replaces 84a517b as the candidate. No production deploy, no manifest change, no new scope. Two
+synthetic accounts were used, each in its own browser: account A (records the criteria, links
+the PRs, signs off; also the CLI) and account B (the claimant). Nobody typed a password for
+this smoke; both sign-ins were made by the owner.
+
+| Item | Value |
+|---|---|
+| Candidate | 1b46672 (`main`, merge of PR 182) |
+| `src/` tree | 9f128e13e6cf |
+| `manifest.yml` | the same as at 84a517b (`git diff 84a517b 1b46672 -- manifest.yml` is empty) |
+| `forge lint` | 0 errors, 1 warning: the `app.rovo` field is necessary before 5 Jan 2027 (the same manifest as 84a517b, so the same warning) |
+| CI commands (clean worktree) | syntax loop 0 failures; `npm test` 1356 tests, 1351 pass, 0 fail, 5 skipped; gitleaks: no leaks |
+| Deploy | `forge deploy -e development --non-interactive`, Node 24, 8 Dec 16:16:33 to 16:17:50 SGT, exit 0, no prompt |
+| Development version | 5.23.0; the development install is "Up-to-date" (major 5, no upgrade asked) |
+| Production | not changed: the last production deploy is still the one of 1 Dec 14:16 UTC (major 2, 2.5.0) |
+
+Work items used:
+
+- an older demo Bug that the judge cases do not use (lines b to e, account A only). Its AC text
+  was changed for line d and then put back; the issue property is the same as before the smoke;
+- the U04, U01 and U12 judge work items of 24 Nov (line a);
+- one new Bug for the full U12 path, made for this smoke by account A, with the label
+  `money_semantics`, the U12 AC line and PR 20.
+
+| Line | Check | Result | Evidence |
+|---|---|---|---|
+| a | U04: account B claims | pass | Contradicted, 10 s after the comment; reason: the AC test passes on base, so it does not reproduce the problem |
+| a | U01: account B claims | pass | Supported; the panel shows "Checks: 11 verified, 0 contradicted, 0 unknown" |
+| a | U12 (new work item): account B claims | pass | Cannot verify; reason: `money_semantics` needs a sign-off of the merged change, and none is recorded |
+| a | U12: account B presses **Sign off the merged change** | pass | refused: "You made the latest "done" claim on this work item, so you cannot sign it off. Another person must sign off." |
+| a | U12: account A signs off with a reason; account B claims again | pass | "Signed off. Audit seq 71"; then Supported; the panel shows "Checks: 12 verified, 0 contradicted, 0 unknown" |
+| a | U12 judge work item of 24 Nov: account B claims | pass | Supported (the sign-off of 24 Nov is on it). The panel shows no sign-off button there, because the merged commit is already signed off; the refusal was seen on the new work item |
+| a | Names in the comments | pass | "by <name of A>" in `acs_recorded`, `pr_link`, `human_signoff` and "human decision by <name of A>"; no account id in the new comments (the U12 comments of 24 Nov, made on 2.5.0, still show account ids) |
+| a | One comment for each claim | pass | one verdict comment for each of the 5 claims of account B |
+| a | Sample replay is inert | pass | "Show sample: Contradicted (case U04)" shows the sample; comments 4 before and 4 after; verdict list 2 before and 2 after |
+| b | Two claims on one work item, sent close together: both show | pass, no overlap | two `claim: fixed` comments sent in one call (queued 0.2 s apart); two verdicts, 15 s apart (the second delivery ran after the first); both are in the list, in the panel and in the comments. The writes did not overlap, so the R7 path (a record that is only in app storage) was not exercised |
+| b | get-verdicts | pass | account A asked the Agile Team Lead agent in Rovo chat for the verdicts of the new U12 work item; it gave the same two verdicts as the panel and the list (Cannot verify at 08:51:16 UTC, Supported at 08:52:44 UTC); the log has one `get-verdicts ... 2` line |
+| b | A record only in app storage is shown by the readers | not run | not possible without a change of data outside the app |
+| c | Order with more than one verdict record | pass | stored list: oldest first, newest last; the panel shows the list in reverse, newest first (`src/frontend/panel.jsx`), so the newer claim shows above the older one |
+| d | Save the ACs from the panel | pass | "2 AC(s) saved and recorded. Audit seq 58" (no change) and seq 59 (changed text); the new U12 work item: "1 AC(s) saved and recorded" |
+| d | A save from a stale panel | pass | the SPEC_CHANGED text shows; the text of the person stays in the box; the issue property keeps the text of seq 59 |
+| d | SPEC_BUSY | not run | not caused on purpose |
+| e | Value lock on the live store: a PR link is saved and shows | pass | "PR #4 linked. Audit seq 54"; the panel shows the link; also PR 20 on the new work item and the sign-off (both under a value lock) |
+| e | No lock key left | pass (indirect) | a second link was saved with no busy refusal (audit seq 55, "2 links, the latest counts"); the lock code deletes its own lock after the write (`src/value-lock.js`); no busy or lock line in the logs. The store was not read directly. The two links were about one minute apart, which is more than the 30 s lock time, so this check does not separate a deleted lock from a stale one |
+| f | Review record; not-checked line | not run | a review needs an Agile Code Reviewer run on a pull request; a not-checked line needs a GitHub failure. Neither was reached in a normal way in this sitting |
+| g | Logs | pass | for every claim one `claim queued` and one `verdict` line, each with `"authenticated":true` and `rateRemaining` from 4969 down to 4905; one `get-verdicts` line. No error, no stack trace, no token, no display name |
+
+Notes:
+
+- The two claims of line b gave Cannot verify, as expected: the claimant linked the PR, so the
+  link does not count (`pr_link`), and no PR title names that work item on the configured
+  repository.
+- The panel text boxes lost keystrokes when a browser tool typed into them; a set of the whole
+  value worked. This was not seen as a fault of the app, but a person typing was not tested.
+
+### Residual risks
+
+- The R7 race (two verdict writes at the same time) was not caused live: the deliveries of one
+  site ran one after the other. The readers' join of app-storage records is shown by unit tests
+  only.
+- The live key order of a KVS prefix query is not tested with more than two new records on one
+  work item.
+- SPEC_BUSY, the review record and the not-checked record were not seen live.
+- The lock check of line e is indirect.
+- The new U12 work item and the smoke comments stay on the development site.
