@@ -6,6 +6,7 @@ The owner runs every deploy and every check. Production runs 2.5.0, built from 4
 The candidate is the fixed commit 84a517b (the merge of PR 173). `main` is now f47dd64 (PR 178),
 which is later than the candidate. The facts come from `git diff` and `git rev-parse` on these
 commits. Corrected on 7 Dec: the first version of this page named no SHA for the candidate.
+Updated on 8 Dec: the candidate is now 1b46672; section 8 gives its development smoke.
 
 It replaces the choice of commit in `docs/RELEASE-READINESS-2026-12-05.md`, section 5 (215d4d5).
 The behaviour notes of that page (sections 2.1 to 2.3) stay true.
@@ -142,3 +143,71 @@ If a line of section 3 or 5 fails on production:
 - A live run of the claim-lease races (R1 to R7): unit tests only (`docs/CLAIM-LEASE-LIMITS.md`).
 - Discovery on production: production has no discovery configuration.
 - A site of a judge: no claim was made on a site without Rovo, or on a paid plan.
+
+## 8. Development smoke of 1b46672 (8 Dec 2026)
+
+The owner approved one deploy of 1b46672 to the development environment and a smoke there. It
+replaces 84a517b as the candidate. No production deploy, no manifest change, no new scope, no
+new sign-in. One synthetic account (account A) was signed in, in the browser and in the CLI.
+
+| Item | Value |
+|---|---|
+| Candidate | 1b46672 (`main`, merge of PR 182) |
+| `src/` tree | 9f128e13e6cf |
+| `manifest.yml` | the same as at 84a517b (`git diff 84a517b 1b46672 -- manifest.yml` is empty) |
+| `forge lint` | 0 errors, 1 warning: the `app.rovo` field is necessary before 5 Jan 2027 (the same manifest as 84a517b, so the same warning) |
+| CI commands (clean worktree) | syntax loop 0 failures; `npm test` 1356 tests, 1351 pass, 0 fail, 5 skipped; gitleaks: no leaks |
+| Deploy | `forge deploy -e development --non-interactive`, Node 24, 8 Dec 16:16:33 to 16:17:50 SGT, exit 0, no prompt |
+| Development version | 5.23.0; the development install is "Up-to-date" (major 5, no upgrade asked) |
+| Production | not changed: the last production deploy is still the one of 1 Dec 14:16 UTC (major 2, 2.5.0) |
+
+Work item used: an older demo Bug of the demo space that the judge cases do not use. Its AC
+text was changed for line d and then put back; the issue property is the same as before the
+smoke.
+
+| Line | Check | Result | Evidence |
+|---|---|---|---|
+| a | U04 Contradicted; U01 Supported; U12 Cannot verify, then Supported after an independent sign-off | not run | needs account B (the claimant); see "What the owner does" |
+| a | Self sign-off is refused | not run | needs account B |
+| a | Sample replay is inert | pass | "Show sample: Contradicted (case U04)" shows the sample; comments 4 before and 4 after; verdict list 2 before and 2 after |
+| b | Two claims on one work item, sent close together: both show | pass, no overlap | two `claim: fixed` comments sent in one call (queued 0.2 s apart); two verdicts, 15 s apart (the second delivery ran after the first); both are in the list, in the panel and in the comments (one comment for each claim). The writes did not overlap, so the R7 path (a record that is only in app storage) was not exercised |
+| b | get-verdicts shows both | not run | the Rovo action was not called |
+| b | A record only in app storage is shown by the readers | not run | not possible without a change of data outside the app |
+| c | Order with more than one verdict record | pass | stored list: oldest first, newest last; the panel shows the list in reverse, newest first (`src/frontend/panel.jsx`), so the claim of 08:21 shows above the claim of 08:20 |
+| d | Save the ACs from the panel | pass | "2 AC(s) saved and recorded. Audit seq 58" (no change) and seq 59 (changed text) |
+| d | A save from a stale panel | pass | the SPEC_CHANGED text shows; the text of the person stays in the box; the issue property keeps the text of seq 59 |
+| d | SPEC_BUSY | not run | not caused on purpose |
+| e | Value lock on the live store: a PR link is saved and shows | pass | "PR #4 linked. Audit seq 54"; the panel shows the link |
+| e | No lock key left | pass (indirect) | a second link was saved with no busy refusal (audit seq 55, "2 links, the latest counts"); the lock code deletes its own lock after the write (`src/value-lock.js`); no busy or lock line in the logs. The store was not read directly. The two links were about one minute apart, which is more than the 30 s lock time, so this check does not separate a deleted lock from a stale one |
+| f | Review record; not-checked line | not run | a review needs an Agile Code Reviewer run; a not-checked line needs a GitHub failure. Neither was reached in a normal way |
+| g | Logs | pass | 4 lines for the smoke: 2 `claim queued`, 2 `verdict ... cannot_verify` with `"authenticated":true` and `rateRemaining` 4957 and 4950. No error, no stack trace, no token, no display name |
+
+Notes:
+
+- Both claims gave Cannot verify, as expected: the claimant linked the PR, so the link does not
+  count (`pr_link`), and no PR title names the work item on the configured repository.
+- The panel text boxes lost keystrokes when the browser tool typed into them; a set of the whole
+  value worked. This was not seen as a fault of the app, but a person typing was not tested.
+
+### What the owner does for the lines that need account B
+
+1. In Chrome, open a separate profile or a private window, so that the session of account A
+   stays as it is. Sign in there as account B (the claimant account used for the judge cases on
+   24 Nov) on the development site.
+2. On the U04 judge work item, comment `claim: done`. Expected: Contradicted, in about 15 s.
+3. On the U01 judge work item, comment `claim: done`. Expected: Supported.
+4. On the U12 judge work item (label `money_semantics`), open the "Agile team verifier" panel and
+   press **Sign off the merged change**. Expected: refused, because the claimant cannot sign off.
+5. On the U12 judge work item, comment `claim: done`. A sign-off by account A of 24 Nov is
+   already on this work item, so the expected verdict is Supported. The step "Cannot verify,
+   then Supported" needs a new U12 work item (section 3, lines 3 to 5).
+6. Tell the lead when this is done. Account A then reads the verdicts, the panel and the logs.
+
+### Residual risks
+
+- The R7 race (two verdict writes at the same time) was not caused live. The readers' join of
+  app-storage records is shown by unit tests only.
+- The live key order of a KVS prefix query is not tested with more than two new records.
+- SPEC_BUSY, the review record and the not-checked record were not seen live.
+- Only account A ran checks. The two-account rules were seen only where account A was refused
+  (the claimant's own PR link does not count).
