@@ -212,3 +212,54 @@ Notes:
 - SPEC_BUSY, the review record and the not-checked record were not seen live.
 - The lock check of line e is indirect.
 - The new U12 work item and the smoke comments stay on the development site.
+
+## 9. Production release of 1b46672 (8 Dec 2026): first attempt stopped, then released
+
+The owner approved a production release of 1b46672 if it is suitable, with pre-checks first and
+a deploy start before 17:25 SGT. A pre-check failed, so nothing was deployed. Production still
+runs 2.5.0 (built from 40b45f8, deployed on 1 Dec).
+
+| Pre-check | Result | Evidence |
+|---|---|---|
+| a. Clean checkout of exactly 1b46672 | pass | a detached worktree with no local change; `src/` tree 9f128e13e6cf; the `manifest.yml` and `package-lock.json` blobs are the same as at 40b45f8 |
+| b. Both synthetic accounts have access to the production site of the judge cases | fail | account A has access (an account read and a work item search work). The browser session used for the claimant is the claimant of the development site only; on the production site its account read and a work item read give 401. The claimant of the production judge cases of 4 Dec is a different account, which was not signed in. No sign-in, access request or invite was made |
+| c. No prompt for a new scope or a major upgrade | not run | no deploy command was run |
+| d. Deploy start before 17:25 SGT | not reached | no word to go on came before 17:25 SGT |
+
+What a later release needs: the claimant account of the production judge cases signed in, in a
+browser session apart from account A; then pre-checks a to d again, the deploy of section 5,
+the production smoke, and the rollback of section 6 if a line fails.
+
+### Update, 8 Dec 2026, 17:41 to 17:49 SGT: released
+
+The owner signed in a second account with access to the production site and approved the
+release again. Pre-check b was repeated and passed: in each browser the account read and a
+read of the U04 judge work item gave 200, and the two accounts have different account ids. The
+claimant of this smoke is that second account; it is not the claimant of the recording of 4 Dec.
+
+The deploy command was refused by the permission check of the session that ran the checks, so
+the owner ran `forge deploy -e production` from the clean checkout of 1b46672.
+
+| Item | Value |
+|---|---|
+| Deploy | production, 8 Dec 09:45:09 UTC (17:45 SGT), status Success, major version 2 (`forge deploy list`); both production installs "Up-to-date" |
+| Checkout | 1b46672, no local change, `src/` tree 9f128e13e6cf |
+| Manifest | the same as at 40b45f8: no new scope, no major upgrade |
+
+Production smoke on the existing judge work items of 4 Dec, one claim for each case, no new
+work item, no retry:
+
+| Line (section 3) | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | U04: the second account claims | pass | Contradicted; reason: the AC test passes on base, so it does not reproduce the problem |
+| 2 | U01: the second account claims | pass | Supported |
+| 5 | U12 (signed off by account A on 4 Dec): the second account claims | pass | Supported; `human_signoff` names account A |
+| 6 | Sample replay is inert | pass | on the U04 work item: 4 comments and 2 verdicts before and after "Show sample: Contradicted (case U04)" |
+| 7 | One verdict comment for each claim | pass | each of the 3 work items got the claim and one verdict comment |
+| 8 | Names in the comment forms | pass | "by <name of A>" in `acs_recorded` and `pr_link`; on U12 also in `human_signoff` and "human decision by" |
+| 9 | No account id in the comments | pass | no account id in the 3 new verdict comments |
+| logs | Section 4 | pass | 3 `claim queued` and 3 `verdict` lines, each with `"authenticated":true` and `rateRemaining` 4976, 4966 and 4956; no error, no stack trace, no token, no display name |
+| 3, 4 | U12 Cannot verify and the refused self sign-off | not run | needs a new work item; seen on the development smoke (section 8) |
+| 10, 11 | Lookup failure; finding access | not run | not possible on purpose (10); production has no discovery configuration (11) |
+
+No line failed, so the rollback of section 6 was not used. Production now runs 1b46672.
