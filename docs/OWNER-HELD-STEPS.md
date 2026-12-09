@@ -12,7 +12,7 @@ a fresh free site (two accounts, type Bug) U01 was Supported on 2.5.0 on 1 Dec (
 sitting on 2.5.0 (4 Dec) five more claims gave the expected verdicts (U04 Contradicted; U01
 Supported twice; U12 Cannot verify, then Supported), so thirteen production claims gave the
 expected verdicts (13 of 13), and the panel refused a sign-off by the claimant
-(`docs/SUBMISSION.md`, Appendix B). **Update 9 Dec:** production runs the 8 Dec production release (1b46672), deployed on 8 Dec
+(`docs/SUBMISSION.md`, Appendix B). **Update 9 Dec:** production runs 2.6.0 (built from 1b46672), deployed on 8 Dec
 (the owner ran the deploy). On it three more claims gave the expected verdicts (U04 Contradicted;
 U01 Supported; U12 Supported), so sixteen production claims gave the expected verdicts (16 of 16),
 and the verdict comments name people in place of account ids. Still not verified on a live site: a reviewer agent on
@@ -87,7 +87,7 @@ prizes are defined by modules (Best Agents: `rovo:agent`, `rovo:agentConnector`,
 published or submitted for listing). One entry can win one grand prize and one bonus prize; the
 entry selects its bonus prizes with a write-up for each. **Decided on 30 Nov:** see "Bonus prizes" below.
 
-**The 8 Dec production release (1b46672; recorded 9 Dec 2026).** Production runs the build of
+**Production 2.6.0 (1b46672; recorded 9 Dec 2026).** Production runs the build of
 `main` 1b46672 since 8 Dec, 17:45 SGT; the record is `docs/RELEASE-CANDIDATE-2026-12-07.md`,
 section 9. The paragraph below is the state before it.
 

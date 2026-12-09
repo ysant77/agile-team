@@ -13,8 +13,8 @@ never shared with a different site.
   acted (the person who made a claim, recorded acceptance criteria, linked a pull request, gave an
   approval or a sign-off, or created a work item), the time, and the work item key.
 - **Work data.** Acceptance criteria and their checks, verdicts and their reasons, links to pull
-  requests, approvals and sign-offs, and the progress of a claim. From the release after 2.5.0 (the 8 Dec
-  production release, 1b46672), the app also keeps each verdict as one record for each claim, with the account id of the
+  requests, approvals and sign-offs, and the progress of a claim. From the release after 2.5.0 (2.6.0,
+  built from 1b46672), the app also keeps each verdict as one record for each claim, with the account id of the
   claimant. This is the same verdict that the issue property holds. It is kept so that two claims
   on one work item cannot remove the verdict of the other claim. In the same way, each saved model
   review (advice, not counted) is kept as one record; it holds no account id. A claim that was not
@@ -32,8 +32,7 @@ An Atlassian account id is personal data, so this app stores personal data.
 
 ## What the app writes to Jira comments
 
-The app posts one verdict comment for each claim on the work item. From the release after 2.5.0 (the 8 Dec production
-release, 1b46672), this comment names a person by the display name that Jira gives for the account id, in these five
+The app posts one verdict comment for each claim on the work item. From the release after 2.5.0 (2.6.0, built from 1b46672), this comment names a person by the display name that Jira gives for the account id, in these five
 places only: who recorded the acceptance criteria, who linked the pull request, who signed off,
 who adopted a check, and who made a human decision. The comment does not hold the account id.
 When Jira does not give the name in time, or gives an error, the comment uses a role word

@@ -10,7 +10,7 @@ captured: 6a, 7a and 8. All claims gave the expected verdicts (`docs/SUBMISSION.
 
 **Freeze.** The cut is frozen on 14 Dec. Plan no sitting on 13 Dec.
 
-**Version (9 Dec).** Production runs the 8 Dec production release (1b46672). A new claim on it
+**Version (9 Dec).** Production runs 2.6.0 (built from 1b46672). A new claim on it
 gives a verdict comment with names, not account ids. The verdict comments of 4 Dec on the same
 work items still show account ids, so the rule below stays: no verdict comment in a frame.
 

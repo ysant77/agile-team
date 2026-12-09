@@ -1,6 +1,6 @@
 # Release readiness after 2.5.0 (5 Dec 2026)
 
-**Update 9 Dec.** This page is the state of 5 Dec. Production now runs the 8 Dec production release
+**Update 9 Dec.** This page is the state of 5 Dec. Production now runs 2.6.0
 (1b46672), not 215d4d5; see `docs/RELEASE-CANDIDATE-2026-12-07.md`, section 9.
 
 This page is for the owner, to decide whether production gets a new deploy before the final

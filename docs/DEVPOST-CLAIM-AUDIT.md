@@ -33,7 +33,7 @@ this audit changed.
 | "Weak tests, and harmful changes that no test exercises, still pass." | 7, 8 | none |
 | "Three Rovo agents help: ... and a person decides." | 38 (new), 32 | row added; "and a person decides" added from row 1 |
 | "Model advice is not counted in the verdict. As a gate on set 5 ... advice only." | 9 | none |
-| "The app is deployed to production ... thirteen production claims gave the expected verdicts (...)." | 19 | after the recording sitting (4 Dec): eight changed to thirteen, with the five claims of the sitting (below); 9 Dec: thirteen changed to sixteen, with the three claims of the 8 Dec production release |
+| "The app is deployed to production ... thirteen production claims gave the expected verdicts (...)." | 19 | after the recording sitting (4 Dec): eight changed to thirteen, with the five claims of the sitting (below); 9 Dec: thirteen changed to sixteen, with the three claims of production 2.6.0 |
 | "This is thirteen claims, not a measurement." | 19 (status "live, n = k") | eight changed to thirteen; 9 Dec: thirteen changed to sixteen |
 | "Rovo Dev Code Reviewer uses a model ... named checks and evidence give the verdict, and a person decides." | 42 (new), 1 | row added |
 | "What's next (not built). ..." | 40 (new) | marked "not built"; "blocks Done" reworded to "keeps a work item from Done" |
@@ -82,7 +82,7 @@ sitting), shots 6a and 7a (row 35), and the final voice of the video.
 
 ## PR 157 (no account id in the verdict comment)
 
-**Update 9 Dec.** PR 157 is in the 8 Dec production release (1b46672), with the hardening of PR 173.
+**Update 9 Dec.** PR 157 is in 2.6.0 (built from 1b46672), with the hardening of PR 173.
 On the release the three new verdict comments named the people and held no account id (row 46).
 The text below is the state of 4 Dec, before the release.
 

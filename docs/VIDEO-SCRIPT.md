@@ -44,8 +44,7 @@ pull requests (`fixtures/judge-live/`, replayed by `scripts/judge-live.mjs`). If
 is different from the text in this file, stop and write the difference in the run notes. Do not
 record over a different result.
 
-**Version.** The 4 Dec footage is of production 2.5.0. Production now runs the 8 Dec production
-release (1b46672; `docs/RELEASE-CANDIDATE-2026-12-07.md`, section 9). On the release the verdict
+**Version.** The 4 Dec footage is of production 2.5.0. Production now runs 2.6.0 (1b46672; `docs/RELEASE-CANDIDATE-2026-12-07.md`, section 9). On the release the verdict
 comments name people in place of account ids. The panel files did not change in a way that shows
 (`src/frontend/panel.jsx` sends one more value on save) and the checks did not change
 (`src/verifier/` is the same), so the panel texts of shots 1 to 7 are the same; the footage of
@@ -89,7 +88,7 @@ Length: the main cut (shots 1 to 10) is 3:19. With 5a it is 3:25. With 5a, 6a an
 
 - **5a (claimant refusal).** Seen once on production 2.5.0 in the sitting of 4 Dec (row 11), and
   captured as a still picture in the dark theme. The same text was seen on the development build
-  of the 8 Dec release (8 Dec); it is not re-verified on production on the release. Draft 2 uses it.
+  of 2.6.0 (8 Dec); it is not re-verified on production on the release. Draft 2 uses it.
 - **6a (reviewer advice).** A reviewer agent was not verified on production (row 35). Record it on
   development only, by the steps of the run sheet, or cut it. Shot 6 says the same point as a card.
 - **7a (monitor).** The monitor page was not checked on the fresh site. Record it by the steps of the

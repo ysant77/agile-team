@@ -138,9 +138,8 @@ verdict.
 **Discovery (a model looks for a defect): not met** in two rounds. We present it as a grounded,
 unconfirmed lead that a person classifies, not as a defect finder.
 
-**On a real Jira site.** Production runs the 8 Dec production release (1b46672), deployed on 8 Dec
-2026; 2.5.0 (built from `main` 40b45f8) ran from 1 Dec to 8 Dec, and 2.4.0 from 30 Nov. On the 8 Dec
-release, three more claims gave the expected verdicts (U04 Contradicted, U01 Supported, U12
+**On a real Jira site.** Production runs 2.6.0 (built from 1b46672), deployed on 8 Dec
+2026; 2.5.0 (built from `main` 40b45f8) ran from 1 Dec to 8 Dec, and 2.4.0 from 30 Nov. On 2.6.0, three more claims gave the expected verdicts (U04 Contradicted, U01 Supported, U12
 Supported after the sign-off of 4 Dec), and the verdict comments name people in place of account
 ids (Appendix B). Earlier, three production claims gave the
 expected verdicts (U01 Supported on 24 Nov; U04 Contradicted on 2.1.0 and U01 Supported on 2.3.0,
@@ -149,7 +148,7 @@ U20, U12 and T08. **Update 4 Dec:** with the four claims on 2.4.0 (1 Dec) and on
 2.5.0 (1 Dec, recorded 4 Dec), eight production claims gave the expected verdicts (8 of 8). With
 the five claims of the recording sitting on 2.5.0 (4 Dec), thirteen production claims gave the
 expected verdicts (13 of 13); this is not a measurement of accuracy. **Update 9 Dec:** with the
-three claims on the 8 Dec release, sixteen production claims gave the expected verdicts (16 of
+three claims on 2.6.0, sixteen production claims gave the expected verdicts (16 of
 16); this is still not a measurement of accuracy. The dated log is in Appendix B.
 
 ## Limits
@@ -229,8 +228,8 @@ Supported on Z08 and a false block on Z03.
 ## Appendix B: live claims and production log
 
 **Production release of 1b46672 (8 Dec):** the owner deployed 1b46672 to production on 8 Dec at
-17:45 SGT (status Success, major version 2, no new scope, no install upgrade). The minor version
-number is not recorded here. The smoke used the three judge work items of the recording sitting
+17:45 SGT (status Success, major version 2, no new scope, no install upgrade). The deploy output
+names the version 2.6.0. The smoke used the three judge work items of the recording sitting
 of 4 Dec, one new claim on each, by a second account that is not the person who recorded the
 criteria or linked the PR (it is also not the claimant of 4 Dec). The time is from the
 `claim queued` log line to the `verdict` log line; the three deliveries ran one after the other,

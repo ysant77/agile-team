@@ -8,11 +8,20 @@ which is later than the candidate. The facts come from `git diff` and `git rev-p
 commits. Corrected on 7 Dec: the first version of this page named no SHA for the candidate.
 Updated on 8 Dec: the candidate is now 1b46672; section 8 gives its development smoke.
 
-**State on 9 Dec 2026.** Production runs the 8 Dec production release (1b46672), deployed by the
-owner on 8 Dec at 17:45 SGT (section 9). The minor version number is not recorded here. Sections 1
+**State on 9 Dec 2026.** Production runs 2.6.0 (built from 1b46672), deployed by the
+owner on 8 Dec at 17:45 SGT (section 9). The version is 2.6.0: the deploy output says
+that "[2.6.0]" was deployed to production. Sections 1
 to 7 are kept as written on 7 Dec: where they say that production runs 2.5.0, or name 84a517b as
 the candidate, they describe the state before the release. The rollback of section 6 now means:
 deploy 40b45f8 again to go back to 2.5.0.
+
+**Runs on Atlassian.** The deploy output of 8 Dec says that 2.6.0 is not eligible for the Runs on
+Atlassian program. `forge eligibility` (read only, 9 Dec) gives the reason "App is egressing data"
+for production major 2 (2.6.0) and for development (5.23.0). Production major 1 (1.1.0) is
+eligible. The egress is the declared `api.github.com` fetch, which major 2 added (`forge version
+list`: major 2 has one `fetch.backend` egress, major 1 none). `manifest.yml` is the same at 40b45f8
+and 1b46672, so 2.5.0 had the same egress; its state was not read live, because the command reads
+the latest version of a major version only. No document of this repository claims eligibility.
 
 It replaces the choice of commit in `docs/RELEASE-READINESS-2026-12-05.md`, section 5 (215d4d5).
 The behaviour notes of that page (sections 2.1 to 2.3) stay true.

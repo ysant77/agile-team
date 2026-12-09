@@ -1,4 +1,4 @@
-# Devpost form text (30 Nov 2026; claim audit 4 Dec 2026; the 8 Dec production release added 9 Dec)
+# Devpost form text (30 Nov 2026; claim audit 4 Dec 2026; production 2.6.0 added 9 Dec)
 
 Text to paste into the Devpost form. Every figure is copied from `docs/SUBMISSION.md` and its
 sources; every sentence is allowed by `docs/CLAIM-REGISTER.md`. Do not round the figures and do not
@@ -70,7 +70,7 @@ words.
 > link; sixteen production claims gave the expected verdicts: eight before 4 Dec (Supported,
 > Contradicted, Supported, Supported, Contradicted, Cannot verify, Supported, Supported), five
 > on production 2.5.0 on 4 Dec (U04 Contradicted; U01 Supported twice; U12 Cannot verify, then
-> Supported after a sign-off by another person) and three on the 8 Dec production release (U04
+> Supported after a sign-off by another person) and three on production 2.6.0 (U04
 > Contradicted; U01 Supported; U12 Supported). This is sixteen claims, not a measurement.
 >
 > **How it differs from Atlassian's own check.** Rovo Dev Code Reviewer uses a model to compare the
@@ -125,7 +125,7 @@ Limit: unknown. About 290 words. The full route, with the AC line of each case, 
 >
 > Expected: U01 Supported; U04 Contradicted; U20 Contradicted; U12 Cannot verify, then Supported;
 > T08 Supported (the reviewer's advice shows only if the Agile Code Reviewer was run on PR 21
-> first). U01, U04 and U12 were seen on production (also on 2.5.0, 4 Dec, and on the 8 Dec release); U20 and T08 only on a development site
+> first). U01, U04 and U12 were seen on production (also on 2.5.0, 4 Dec, and on 2.6.0); U20 and T08 only on a development site
 > (22 Nov). A one-page version with three cases is `docs/JUDGE-QUICKSTART.md`.
 
 Owner check before you paste: the claim in step 1 ("no other setting") is true for production on
