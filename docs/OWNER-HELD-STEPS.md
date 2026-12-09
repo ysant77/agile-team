@@ -12,7 +12,10 @@ a fresh free site (two accounts, type Bug) U01 was Supported on 2.5.0 on 1 Dec (
 sitting on 2.5.0 (4 Dec) five more claims gave the expected verdicts (U04 Contradicted; U01
 Supported twice; U12 Cannot verify, then Supported), so thirteen production claims gave the
 expected verdicts (13 of 13), and the panel refused a sign-off by the claimant
-(`docs/SUBMISSION.md`, Appendix B). Still not verified on a live site: a reviewer agent on
+(`docs/SUBMISSION.md`, Appendix B). **Update 9 Dec:** production runs the 8 Dec production release (1b46672), deployed on 8 Dec
+(the owner ran the deploy). On it three more claims gave the expected verdicts (U04 Contradicted;
+U01 Supported; U12 Supported), so sixteen production claims gave the expected verdicts (16 of 16),
+and the verdict comments name people in place of account ids. Still not verified on a live site: a reviewer agent on
 production, a call from an MCP client, and the monitor page on the fresh site. The install was not
 observed on 4 Dec: the app was already installed on the site of the sitting.
 The text below is the dated record of the steps; lines such as
@@ -84,7 +87,11 @@ prizes are defined by modules (Best Agents: `rovo:agent`, `rovo:agentConnector`,
 published or submitted for listing). One entry can win one grand prize and one bonus prize; the
 entry selects its bonus prizes with a write-up for each. **Decided on 30 Nov:** see "Bonus prizes" below.
 
-**Production 2.5.0 (deployed 1 Dec; recorded 4 Dec 2026).** Production runs **2.5.0**, built from `main` 40b45f8. Since
+**The 8 Dec production release (1b46672; recorded 9 Dec 2026).** Production runs the build of
+`main` 1b46672 since 8 Dec, 17:45 SGT; the record is `docs/RELEASE-CANDIDATE-2026-12-07.md`,
+section 9. The paragraph below is the state before it.
+
+**Production 2.5.0 (deployed 1 Dec; recorded 4 Dec 2026).** Production ran **2.5.0** from 1 Dec to 8 Dec, built from `main` 40b45f8. Since
 2.5.0 the panel shows display names. On a fresh free site with two accounts and the work type Bug
 (account A records the criterion and links the PR; account B claims), U01 was Supported on 1 Dec (recorded 4 Dec) with 11
 checks and the line "reproduced", as on 2.4.0. U04 (Contradicted on 2.4.0) and U12 (Cannot verify,

@@ -8,6 +8,12 @@ which is later than the candidate. The facts come from `git diff` and `git rev-p
 commits. Corrected on 7 Dec: the first version of this page named no SHA for the candidate.
 Updated on 8 Dec: the candidate is now 1b46672; section 8 gives its development smoke.
 
+**State on 9 Dec 2026.** Production runs the 8 Dec production release (1b46672), deployed by the
+owner on 8 Dec at 17:45 SGT (section 9). The minor version number is not recorded here. Sections 1
+to 7 are kept as written on 7 Dec: where they say that production runs 2.5.0, or name 84a517b as
+the candidate, they describe the state before the release. The rollback of section 6 now means:
+deploy 40b45f8 again to go back to 2.5.0.
+
 It replaces the choice of commit in `docs/RELEASE-READINESS-2026-12-05.md`, section 5 (215d4d5).
 The behaviour notes of that page (sections 2.1 to 2.3) stay true.
 

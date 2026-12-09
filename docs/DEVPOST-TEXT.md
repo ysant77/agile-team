@@ -1,4 +1,4 @@
-# Devpost form text (30 Nov 2026; claim audit 4 Dec 2026)
+# Devpost form text (30 Nov 2026; claim audit 4 Dec 2026; the 8 Dec production release added 9 Dec)
 
 Text to paste into the Devpost form. Every figure is copied from `docs/SUBMISSION.md` and its
 sources; every sentence is allowed by `docs/CLAIM-REGISTER.md`. Do not round the figures and do not
@@ -67,10 +67,11 @@ words.
 > so it gives advice only.
 >
 > **On a real site.** The app is deployed to production and can be installed from its install
-> link; thirteen production claims gave the expected verdicts: eight before 4 Dec (Supported,
-> Contradicted, Supported, Supported, Contradicted, Cannot verify, Supported, Supported) and five
+> link; sixteen production claims gave the expected verdicts: eight before 4 Dec (Supported,
+> Contradicted, Supported, Supported, Contradicted, Cannot verify, Supported, Supported), five
 > on production 2.5.0 on 4 Dec (U04 Contradicted; U01 Supported twice; U12 Cannot verify, then
-> Supported after a sign-off by another person). This is thirteen claims, not a measurement.
+> Supported after a sign-off by another person) and three on the 8 Dec production release (U04
+> Contradicted; U01 Supported; U12 Supported). This is sixteen claims, not a measurement.
 >
 > **How it differs from Atlassian's own check.** Rovo Dev Code Reviewer uses a model to compare the
 > pull request with the text of the criteria and gives advice. This app does not read that text;
@@ -124,7 +125,7 @@ Limit: unknown. About 290 words. The full route, with the AC line of each case, 
 >
 > Expected: U01 Supported; U04 Contradicted; U20 Contradicted; U12 Cannot verify, then Supported;
 > T08 Supported (the reviewer's advice shows only if the Agile Code Reviewer was run on PR 21
-> first). U01, U04 and U12 were seen on production (also on 2.5.0, 4 Dec); U20 and T08 only on a development site
+> first). U01, U04 and U12 were seen on production (also on 2.5.0, 4 Dec, and on the 8 Dec release); U20 and T08 only on a development site
 > (22 Nov). A one-page version with three cases is `docs/JUDGE-QUICKSTART.md`.
 
 Owner check before you paste: the claim in step 1 ("no other setting") is true for production on
@@ -179,5 +180,16 @@ These items stay open, and the text above does not state them as done:
   sitting (row 35).
 - **The video:** the final voice is not recorded, and the video link is not added.
 
-The verdict comment without account ids (PR 157) is on `main`, not on production 2.5.0. No text
-here says that production has it.
+## After the production release (8 Dec)
+
+The owner deployed 1b46672 to production on 8 Dec (`docs/RELEASE-CANDIDATE-2026-12-07.md`,
+section 9). Closed in the text above:
+
+- **Row 19** (the production count): sixteen production claims, 16 of 16 as expected. The three
+  new claims are U04 Contradicted, U01 Supported and U12 Supported, on the judge work items of 4 Dec.
+- **Row 46** (names in the verdict comment): the three new verdict comments name the people and
+  hold no account id. The text above does not say this yet; row 46 allows it.
+
+Still open, and not stated as done: the install on a fresh site on the release; U12 Cannot verify
+and the refused sign-off on production on the release (seen on the development build of the same
+commit); the "Checks:" lines on the release; reviewer advice on production; the monitor page.

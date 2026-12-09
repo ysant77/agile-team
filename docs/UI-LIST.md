@@ -3,7 +3,9 @@
 Every screen that a person sees and where it is. Every section below is on development 5.22.0 (with PR 147) and on
 production 2.4.0 (`main` 1614a2f), deployed on 30 Nov, except where a row says otherwise. **Update
 4 Dec:** production runs 2.5.0, built from `main` 40b45f8; since 2.5.0 the panel shows display
-names. The rows below were checked on 2.4.0; a row that says "production 2.4.0" is the dated record. The column
+names. **Update 9 Dec:** production runs the 8 Dec production release (1b46672), deployed on 8 Dec; its panel shows the same texts, plus two refusal texts for a save of the criteria
+("The criteria of this work item changed after you loaded them. ..." and "Another change to the
+criteria of this work item is being saved now. ..."). The rows below were checked on 2.4.0; a row that says "production 2.4.0" is the dated record. The column
 "Version" gives the first development version that showed the section.
 
 ## Jira issue panel (`aat-issue-panel`, `src/frontend/panel.jsx`)

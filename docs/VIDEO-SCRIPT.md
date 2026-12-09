@@ -44,9 +44,14 @@ pull requests (`fixtures/judge-live/`, replayed by `scripts/judge-live.mjs`). If
 is different from the text in this file, stop and write the difference in the run notes. Do not
 record over a different result.
 
-**Version.** The 4 Dec footage is of production 2.5.0. The release candidate after 2.5.0 is
-84a517b (`docs/RELEASE-CANDIDATE-2026-12-07.md`). If the owner deploys it before the sitting, the
-verdict comments name people in place of account ids; the panel texts of shots 1 to 7 are the same.
+**Version.** The 4 Dec footage is of production 2.5.0. Production now runs the 8 Dec production
+release (1b46672; `docs/RELEASE-CANDIDATE-2026-12-07.md`, section 9). On the release the verdict
+comments name people in place of account ids. The panel files did not change in a way that shows
+(`src/frontend/panel.jsx` sends one more value on save) and the checks did not change
+(`src/verifier/` is the same), so the panel texts of shots 1 to 7 are the same; the footage of
+4 Dec stays valid. It still must not show a verdict comment of 4 Dec, because those comments show
+account ids. The voice of shot 8 now says sixteen production claims (row 19); until 9 Dec it said
+thirteen.
 
 ## Source labels
 
@@ -74,7 +79,7 @@ to the verdict.
 | 6a | +0:20 | live recording; **only if captured live; else cut** | One Rovo advice action on development (`docs/video/RUN-SHEET.md`, shot 6a): T08 after a review by the Agile Code Reviewer, lozenge **Supported**, then "Advice from a model, not counted". | "Model advice is shown and is not counted in the verdict. As a gate on set 5, a model reviewer caught 0 of the 4 unsafe cases that the code checks had passed, so it is advice only." | 1, 9, 35 |
 | 7 | 2:20-2:37 | live recording | One account. A work item with no verdict: under "Sample results (recorded)" press **Show sample: Contradicted (case U04)**. The warning "It is not a verdict on this work item". Then **Close the sample**. | "With one account, the panel shows a recorded result of a real run on the demo cases; a sample is not a verdict on the work item. Showing a sample writes nothing to the work item: no comment, no verdict and no audit event." | 27 |
 | 7a | +0:15 | live recording; **only if captured live; else cut** | The page **Agile team monitor**, at "Audit chain". Frame check applies. | "Every verdict, approval, link and sign-off is an event in a hash chain that the monitor page checks." | 15, 35 |
-| 8 | 2:37-2:47 | live recording | The install path on a fresh site: the install link, the site pick (name hidden), the scopes; then the panel on a new work item. Frame check applies. | "The app is deployed to production and can be installed from its install link. Thirteen production claims gave the expected verdicts." | 19 |
+| 8 | 2:37-2:47 | live recording | The install path on a fresh site: the install link, the site pick (name hidden), the scopes; then the panel on a new work item. Frame check applies. | "The app is deployed to production and can be installed from its install link. Sixteen production claims gave the expected verdicts." | 19 |
 | 9 | 2:47-3:11 | card | The figures card (`docs/video/cards/figures-card.png`). | "On blind set 9, the automated scorer counted 18 of 24 cases right, and 19 of 24 with one documented hand correction. 4 of the 24 were wrong changes that got Supported. In blind sets 6 to 9, 18 of 30 selected green-CI cases did not get Supported, and 12 did. This is a count over several builds, not a pooled rate. The app verifies after the merge." | 34 (22, 24) |
 | 10 | 3:11-3:19 | card | The end card (`docs/video/cards/end-card.png`). | "Named checks establish the evidence. Agents assist the team. People keep the final decision." | 33 |
 
@@ -83,7 +88,8 @@ Length: the main cut (shots 1 to 10) is 3:19. With 5a it is 3:25. With 5a, 6a an
 **Conditional shots.**
 
 - **5a (claimant refusal).** Seen once on production 2.5.0 in the sitting of 4 Dec (row 11), and
-  captured as a still picture in the dark theme. Draft 2 uses it.
+  captured as a still picture in the dark theme. The same text was seen on the development build
+  of the 8 Dec release (8 Dec); it is not re-verified on production on the release. Draft 2 uses it.
 - **6a (reviewer advice).** A reviewer agent was not verified on production (row 35). Record it on
   development only, by the steps of the run sheet, or cut it. Shot 6 says the same point as a card.
 - **7a (monitor).** The monitor page was not checked on the fresh site. Record it by the steps of the
@@ -152,7 +158,7 @@ bracketed lines are not read. The times are in `docs/video/READ-ALOUD.md`.
 > that the monitor page checks.
 >
 > [8, install] The app is deployed to production and can be installed from its install link.
-> Thirteen production claims gave the expected verdicts.
+> Sixteen production claims gave the expected verdicts.
 >
 > [9, figures] On blind set 9, the automated scorer counted 18 of 24 cases right, and 19 of 24 with
 > one documented hand correction. 4 of the 24 were wrong changes that got Supported. In blind sets 6

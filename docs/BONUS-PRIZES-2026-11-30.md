@@ -37,7 +37,8 @@ of this note stay open (who does each: `docs/OWNER-HELD-STEPS.md`, "Bonus prizes
 - **Production.** Production runs 2.4.0 (`main` 1614a2f, 30 Nov; `manifest.yml` unchanged since
   2.3.0). The manifest has all the modules below, so they are installed with production 2.4.0.
   **Update 4 Dec:** production runs 2.5.0, built from `main` 40b45f8. Still not verified on
-  production: a reviewer agent and a call from an MCP client.
+  production: a reviewer agent and a call from an MCP client. **Update 9 Dec:** production runs the 8 Dec production release (1b46672), deployed on 8 Dec
+  (`manifest.yml` unchanged, so the same modules). The same two items are still not verified.
 - **A site without Rovo.** The owner installed the app on a new free site on 30 Nov; the install
   screen showed no message about Rovo or a paid plan. The free site showed Rovo (reported on 1 Dec), so it is not a site
 without Rovo, and "works on a site without Rovo" is not proven. No claim was made there.
