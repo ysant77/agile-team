@@ -213,7 +213,7 @@ Notes:
 - The lock check of line e is indirect.
 - The new U12 work item and the smoke comments stay on the development site.
 
-## 9. Production release of 1b46672: not today (8 Dec 2026)
+## 9. Production release of 1b46672 (8 Dec 2026): first attempt stopped, then released
 
 The owner approved a production release of 1b46672 if it is suitable, with pre-checks first and
 a deploy start before 17:25 SGT. A pre-check failed, so nothing was deployed. Production still
