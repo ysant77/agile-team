@@ -249,7 +249,8 @@ so the later times include the wait.
   and after).
 - Not re-verified on the release: the "Checks:" lines (not recorded on 8 Dec), U12 Cannot verify
   and the refused sign-off by the claimant (both seen on the development smoke of the same build
-  on 8 Dec), the reviewer advice, the monitor page, discovery, and an install on a new site.
+  on 8 Dec), the reviewer advice, the monitor page and discovery.
+- Install on a site without the app (9 Dec, 2.6.0): a site of the owner's own organization that had no Jira and no app got Jira Free on 9 Dec for this check. The owner's admin account (account A) opened the install link, picked that site and installed 2.6.0: the install page listed 8 permissions, the 7 scopes of `manifest.yml` and one outside domain; no other consent screen showed; the result was "Installation successful", and `forge install list` showed one more production install. On a new Bug work item with no setup, the panel opened from the apps button and showed the first-contact steps ("1. Edit the acceptance criteria", "No acceptance criteria with checks yet"), the sample buttons and "No claims yet". No claim was made there. This is an install by the owner's account on the owner's site, not an install by a second person or a judge.
 - The full record: `docs/RELEASE-CANDIDATE-2026-12-07.md`, section 9.
 
 With the thirteen earlier production claims, sixteen production claims gave the expected verdict
