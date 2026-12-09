@@ -12,7 +12,7 @@ Two people, two windows:
   presses the refused sign-off (shot 5a).
 
 Both accounts are on the same Jira site, with the work type Bug. Use demo accounts whose names may
-be shown: since production 2.5.0 the panel shows display names.
+be shown: since production 2.5.0 the panel shows display names, and since 2.6.0 (built from 1b46672) the verdict comment does too.
 
 ## Order of the sitting (about 60 minutes)
 
@@ -47,7 +47,7 @@ The AC line of each case is in `docs/JUDGE-PATH.md`, "The AC line of each case";
 
 Do not use work items that already have verdicts: a new claim on a work item with an old sign-off
 is Supported at once. U04 and U12 were seen on production 2.4.0 only; check them on 2.5.0 before
-the sitting.
+the sitting. (Done: both were seen on 2.5.0 on 4 Dec, and again on production 2.6.0.)
 
 ## What to cut
 
@@ -60,7 +60,8 @@ the sitting.
 ## Frame check (each frame of the cut)
 
 - **Account ids.** Since production 2.5.0 the panel shows display names. The verdict comment
-  shows names only from PR 157, which is on `main` and not on production 2.5.0. Check each verdict line
+  shows names only from PR 157, which is in 2.6.0 (built from 1b46672) and not in
+  2.5.0. Comments made on 2.5.0 or earlier keep their account ids. Check each verdict line
   on the recording site before the sitting. On production 2.4.0 and older versions the
   verdict lines show account ids: "acs_recorded: ... (audit seq N, by
   ...)", "pr_link: PR #N linked by ...", "human_signoff: ... signed off by ...". Frame the verdict

@@ -10,6 +10,10 @@ captured: 6a, 7a and 8. All claims gave the expected verdicts (`docs/SUBMISSION.
 
 **Freeze.** The cut is frozen on 14 Dec. Plan no sitting on 13 Dec.
 
+**Version (9 Dec).** Production runs 2.6.0 (built from 1b46672). A new claim on it
+gives a verdict comment with names, not account ids. The verdict comments of 4 Dec on the same
+work items still show account ids, so the rule below stays: no verdict comment in a frame.
+
 ## 1. Rules for every shot
 
 - **Synthetic accounts only.** Use the demo accounts "Account A" and "Account B" and the demo site.
@@ -31,7 +35,7 @@ captured: 6a, 7a and 8. All claims gave the expected verdicts (`docs/SUBMISSION.
 ### Shot 8: the install on a fresh site (10 s; required; row 19)
 
 The voice: "The app is deployed to production and can be installed from its install link.
-Thirteen production claims gave the expected verdicts."
+Sixteen production claims gave the expected verdicts."
 
 Steps:
 
@@ -70,7 +74,7 @@ Steps:
 
 Must be on the screen: the verdict lozenge; the line "Advice from a model, not counted".
 
-Must not be on the screen: the Rovo chat; the verdict comment (it can show account ids); the site
+Must not be on the screen: the Rovo chat; the verdict comment (comments of 2.5.0 and older show account ids); the site
 name; a label that says the shot is on production (it is on development).
 
 ### Shot 7a: the audit chain on the monitor page (15 s; optional; rows 15, 35)

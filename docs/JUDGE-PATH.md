@@ -1,4 +1,4 @@
-# Judge path (updated 1 Dec 2026; production 2.5.0 recorded 4 Dec)
+# Judge path (updated 1 Dec 2026; production 2.5.0 recorded 4 Dec; production 2.6.0 added 9 Dec)
 
 A route through the app on your own Jira site: the three verdict states on five real benchmark
 cases, a sign-off by a second person, and a model's advice that is not counted. Each case is from
@@ -10,7 +10,7 @@ copied from the result files. The video (`docs/VIDEO-SCRIPT.md`) is a shorter cu
 A one-page version of this route is in `docs/JUDGE-QUICKSTART.md`.
 
 This route needs no REST console and no help from the owner after the install. The app is on
-production (2.5.0 since 1 Dec, built from `main` 40b45f8; 2.4.0 before), the five judge pull requests (17 to 21) are merged on the demo cases
+production (2.6.0 since 8 Dec, built from `main` 1b46672; 2.5.0 from 1 Dec to 8 Dec, built from `main` 40b45f8; 2.4.0 before), the five judge pull requests (17 to 21) are merged on the demo cases
 repository, and the install link is in the Devpost entry. The app reads only that repository.
 Design: `docs/DESIGN-FRESH-SITE.md`. The verdict path does not call Rovo, but a claim on a site
 without Rovo was not made: the free test site showed Rovo, so "works without Rovo" is not proven.
@@ -33,7 +33,8 @@ On a work item of that site with a real Contradicted verdict, "Show sample: Supp
 showed the warning that the sample is not a verdict on the work item and that showing it wrote
 nothing; after "Close the sample" the real verdict was unchanged and the warning was gone.
 In "2. Linked pull request" the panel shows the name of the person who linked the PR, with an
-avatar; the check line "pr_link: PR #N linked by ..." still shows the account id.
+avatar; on 2.4.0 the check line "pr_link: PR #N linked by ..." still showed the account id (from
+2.6.0 the verdict comment shows the name; see below).
 **1 Dec (recorded 4 Dec), production 2.5.0** (built from `main` 40b45f8). The deploy of 2.5.0 is
 recorded at 1 Dec 22:17 SGT. The U01 claim on 2.5.0 came after the deploy, the same evening; its
 exact time is not known. Since 2.5.0 the panel shows display names. On a fresh free site with two
@@ -47,6 +48,15 @@ Supported on two work items ("Checks: 11 verified, 0 contradicted, 0 unknown", 1
 account signed off, then U12 Supported ("Checks: 12 verified, 0 contradicted, 0 unknown", 9.6 s).
 Not verified on a live site: a reviewer agent on production, a call from an MCP client, and the
 monitor page on the fresh site.
+**8 Dec, 2.6.0 (built from 1b46672).** The owner deployed 1b46672 to production (no
+new scope, no install upgrade). On the three judge work items of 4 Dec, a second account (not the
+person who recorded the criteria or linked the PR) claimed once on each: U04 Contradicted (the AC
+test passes on base), U01 Supported, U12 Supported (signed off on 4 Dec). The verdict comments name
+the people ("by <name of A>"; on U12 also "signed off by" and "human decision by") and hold no
+account id. One comment for each claim; the sample wrote nothing. Not re-verified on the release:
+the "Checks:" lines, U12 Cannot verify and the refused sign-off by the claimant (both seen on the
+development build of the same commit on 8 Dec), and an install on a new site. Record:
+`docs/RELEASE-CANDIDATE-2026-12-07.md`, section 9.
 
 **What the judge needs:** a Jira Cloud site, and two accounts on it. Account A records the ACs
 and links the PRs; account B makes the claims. The app counts an AC record and a PR link only when

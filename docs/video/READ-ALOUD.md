@@ -88,7 +88,7 @@ Every verdict, approval, link and sign-off is an event in a hash chain that the 
 
 The app is deployed to production and can be installed from its install link.
 
-Thirteen production claims gave the expected verdicts.
+Sixteen production claims gave the expected verdicts.
 
 ## Shot 9 (2:47 to 3:11, 24 s; 68 words)
 

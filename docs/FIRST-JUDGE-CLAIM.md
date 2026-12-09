@@ -5,6 +5,8 @@ runs 2.4.0 (`main` 1614a2f, without that change). The version numbers below are 
 3 of 3 as expected (U01 on 24 Nov; U04 on 2.1.0 and U01 on 2.3.0, both 30 Nov; `docs/OWNER-HELD-STEPS.md`).
 **Update 4 Dec:** production runs 2.5.0, built from `main` 40b45f8. Production live claims: 8 of 8
 as expected before the recording sitting, and 13 of 13 after it (`docs/SUBMISSION.md`, Appendix B).
+**Update 9 Dec:** production runs 2.6.0 (built from 1b46672), deployed on 8 Dec.
+Production live claims: 16 of 16 as expected (`docs/SUBMISSION.md`, Appendix B).
 
 These are the steps the owner does in Jira for the first claim through the fresh-site path
 (`docs/JUDGE-PATH.md`, "A judge on a fresh site"). The app work for this path is on `main`, and
