@@ -190,6 +190,7 @@ section 9). Closed in the text above:
 - **Row 46** (names in the verdict comment): the three new verdict comments name the people and
   hold no account id. The text above does not say this yet; row 46 allows it.
 
-Still open, and not stated as done: the install on a fresh site on the release; U12 Cannot verify
+Install on a site without the app: seen once on 9 Dec, on 2.6.0, by the owner's admin account on a
+site of the owner's own organization (row 19); not by a second person. Still open, and not stated as done: U12 Cannot verify
 and the refused sign-off on production on the release (seen on the development build of the same
 commit); the "Checks:" lines on the release; reviewer advice on production; the monitor page.
