@@ -118,6 +118,9 @@ Fix 5 adds one storage key for each claim.
    the work item with one prefix query, only after the browse check of today, and join them with
    the list by claim id: a claim shows one time, also when the list holds it two times (R5).
    Cost: one KVS write for each verdict and one KVS query for each panel load.
+   The history shows at most the newest 50 verdicts of a work item, and when the store query
+   fails the reader shows the list alone, with no sign that a record can be missing
+   (`test/verdict-history-cache.test.js`, 12 Dec).
    What is left:
    - the list `aat.verdicts` itself can still lose a record; a reader that reads only the list
      (no reader in this app does) misses it;
