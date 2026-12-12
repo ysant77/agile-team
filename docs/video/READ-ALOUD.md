@@ -84,11 +84,13 @@ Showing a sample writes nothing to the work item: no comment, no verdict and no 
 
 Every verdict, approval, link and sign-off is an event in a hash chain that the monitor page checks.
 
-## Shot 8 (2:37 to 2:47, 10 s; 21 words)
+## Shot 8 (2:37 to 2:47, 10 s; 22 words)
 
-The app is deployed to production and can be installed from its install link.
+Version 2.6.0, installed on a new site in our own organization.
 
-Sixteen production claims gave the expected verdicts.
+The panel is open.
+
+No claim is made on this site.
 
 ## Shot 9 (2:47 to 3:11, 24 s; 68 words)
 

@@ -34,8 +34,8 @@ work items still show account ids, so the rule below stays: no verdict comment i
 
 ### Shot 8: the install on a fresh site (10 s; required; row 19)
 
-The voice: "The app is deployed to production and can be installed from its install link.
-Sixteen production claims gave the expected verdicts."
+The voice (draft 5, not yet approved by the owner): "Version 2.6.0, installed on a new site in our
+own organization. The panel is open. No claim is made on this site."
 
 Steps:
 
