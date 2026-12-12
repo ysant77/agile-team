@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
   DEFAULT_LUFS, DRAFT_MARK, audioFilter, captionsSrt, checkManifest, draftBadgeHtml, editProblems, maxSecondsFrom, placeholderHtml,
-  planCut, readAloud, registerRows, scriptVoices, silences, voiceStem,
+  planCut, readAloud, registerRows, scriptVoices, sentencesOf, silences, voiceStem,
 } from '../scripts/final-cut.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -201,4 +201,16 @@ test('the draft badge says DRAFT and loads nothing from outside', () => {
   assert.match(html, /<div>DRAFT<\/div>/);
   assert.match(html, /background:transparent/);
   assert.doesNotMatch(html, /https?:|<img|<script|<link|url\(|@import/i);
+});
+
+test('a version number or a decimal stays in one sentence of the captions and the read-aloud sheet', () => {
+  assert.deepEqual(sentencesOf('Version 2.6.0, installed on a new site. The panel is open.'), ['Version 2.6.0, installed on a new site.', 'The panel is open.']);
+  assert.deepEqual(sentencesOf('Wait 1.5 s; then go.', '.!?;'), ['Wait 1.5 s;', 'then go.']);
+  assert.deepEqual(sentencesOf('Done?! Yes...'), ['Done?!', 'Yes...']);
+  assert.deepEqual(sentencesOf(undefined), []);
+  const srt = captionsSrt([{ id: 'x', seconds: 4 }], { x: 'Version 2.6.0 is live. No claim.' });
+  assert.equal(srt.split('\n\n').length, 2);
+  assert.match(srt, /\nVersion 2\.6\.0 is live\.\n/);
+  const sheet = readAloud({ shots: [{ id: '08', seconds: 9 }] }, { '08': 'Version 2.6.0, installed. The panel is open.' });
+  assert.match(sheet, /\nVersion 2\.6\.0, installed\.\n/);
 });
