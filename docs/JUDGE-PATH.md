@@ -53,7 +53,8 @@ new scope, no install upgrade). On the three judge work items of 4 Dec, a second
 person who recorded the criteria or linked the PR) claimed once on each: U04 Contradicted (the AC
 test passes on base), U01 Supported, U12 Supported (signed off on 4 Dec). The verdict comments name
 the people ("by <name of A>"; on U12 also "signed off by" and "human decision by") and hold no
-account id. One comment for each claim; the sample wrote nothing. Not re-verified on the release:
+account id. One comment for each claim on these runs (a retry at the wrong moment can post a second
+one; see `docs/CLAIM-LEASE-LIMITS.md`); the sample wrote nothing. Not re-verified on the release:
 the "Checks:" lines, U12 Cannot verify and the refused sign-off by the claimant (both seen on the
 development build of the same commit on 8 Dec), and an install on a new site. Record:
 `docs/RELEASE-CANDIDATE-2026-12-07.md`, section 9.

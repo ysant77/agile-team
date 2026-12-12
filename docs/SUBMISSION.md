@@ -243,7 +243,8 @@ so the later times include the wait.
 
 - Each verdict comment names the people ("by <name of A>" in `acs_recorded` and `pr_link`; on U12
   also in `human_signoff` and "human decision by"). No account id is in the three new comments.
-- One verdict comment for each claim. Log: each verdict authenticated, no error, no token, no
+- One verdict comment for each claim on these runs. A retry at the wrong moment can post a second
+  one (`docs/CLAIM-LEASE-LIMITS.md`). Log: each verdict authenticated, no error, no token, no
   display name.
 - Sample: "Show sample: Contradicted (case U04)" wrote nothing (4 comments and 2 verdicts before
   and after).
