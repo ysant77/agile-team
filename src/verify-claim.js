@@ -290,9 +290,12 @@ export async function verifyClaim({ issueKey, claim }, deps = {}) {
         progress.steps.comment = true;
       }
       if (!progress.steps.comment) {
+        // Display only (4 Dec): the comment names people, never by account id. The names go in on
+        // each attempt and are not stored (review of 12 Dec, CG-01); the record keeps the id.
+        const text = await namePeople(progress.comment, { lookup: d.displayName, claimant: claim.by ?? null });
         await fence();
         const a = progress.steps.audit;
-        await d.addComment(issueKey, `${progress.comment}\nAudit seq ${a.seq}, hash ${a.hash.slice(0, 12)}. ${marker}`);
+        await d.addComment(issueKey, `${text}\nAudit seq ${a.seq}, hash ${a.hash.slice(0, 12)}. ${marker}`);
         progress.steps.comment = true;
       }
     }
@@ -454,8 +457,8 @@ export async function decide({ issueKey, claim }, d) {
     record.evidenceHash = evidence.hash;
     comment = `${comment}\n${formatEvidence(evidence)}`;
   }
-  // Display only (4 Dec): the comment names people, never by account id. The record keeps the id.
-  comment = await namePeople(comment, { lookup: d.displayName, claimant: claim.by ?? null });
+  // The comment keeps account ids here. It is stored in the progress record of the claim, and the
+  // names go in only at post time (review of 12 Dec, CG-01), so no display name is stored.
   console.log('verdict', issueKey, claim.type, verdict.result, JSON.stringify(github.meta ?? {}));
   return { verdict, record, comment, evidence };
 }

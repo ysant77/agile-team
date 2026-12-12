@@ -89,9 +89,10 @@ function liveFetch(recording) {
 
 // One case through the panel actions and verifyClaim. Returns the verdicts in order and the
 // GitHub paths read.
-export async function runCase(id, fetchFn, { claimant = ACCOUNT_B, deps: extra = {} } = {}) {
+// redeliver: how many times a claim job that throws is run again, as the queue does (default 0).
+// The store is returned, so a test can read every key that the claim left.
+export async function runCase(id, fetchFn, { claimant = ACCOUNT_B, deps: extra = {}, redeliver = 0, store = memoryStore() } = {}) {
   const c = CASES[id];
-  const store = memoryStore();
   const audit = (e) => appendAudit(e, store);
   const readA = (from, n) => readAudit(from, n, store);
   const props = { 'aat.ticket': null, 'aat.signoff': null, verdicts: [] };
@@ -142,7 +143,14 @@ export async function runCase(id, fetchFn, { claimant = ACCOUNT_B, deps: extra =
     const log = console.log;
     console.log = () => {};
     try {
-      verdicts.push(await verifyClaim({ issueKey: c.key, claim: { id: `${c.key}:${n}`, type: 'done', text: 'done', by: claimant } }, deps));
+      for (let attempt = 0; ; attempt += 1) {
+        try {
+          verdicts.push(await verifyClaim({ issueKey: c.key, claim: { id: `${c.key}:${n}`, type: 'done', text: 'done', by: claimant } }, deps));
+          break;
+        } catch (error) {
+          if (attempt >= redeliver) throw error;
+        }
+      }
     } finally {
       console.log = log;
     }
@@ -159,7 +167,7 @@ export async function runCase(id, fetchFn, { claimant = ACCOUNT_B, deps: extra =
   }
   // The audit events, for tests that compare two runs (test/comment-name-hardening.test.js).
   const events = (await readA(0, 200)).filter((e) => !e.missing);
-  return { verdicts, records: props.verdicts, paths: [...new Set(seen)], audit: events };
+  return { verdicts, records: props.verdicts, paths: [...new Set(seen)], audit: events, store };
 }
 
 // What is kept of an answer: no email, no node id, no GitHub App record, and no API URL field that the app does not

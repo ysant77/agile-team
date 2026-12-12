@@ -27,12 +27,14 @@ never shared with a different site.
 - **Issue properties** on the work item: the stored acceptance criteria, the verdicts and the
   sign-off.
 
-The app's storage keeps account ids. It does not store email addresses or passwords. In 2.6.0 it
+The app's storage keeps account ids. It does not store email addresses or passwords. Version 2.6.0
 also keeps display names in one place: the progress record of a claim (the key
 `claim-progress:<claim id>`) keeps the text of the verdict comment, and that text holds the display
 names described in the next section. The progress record stays after the claim is done, until the
-app is uninstalled from the site. The stored verdicts and the audit records keep account ids, not
-names.
+app is uninstalled from the site. A later release stops writing names there: it keeps the comment
+text with account ids and puts the names in only when it posts the comment. It does not change the
+records that 2.6.0 wrote; those keep the comment text until the app is uninstalled. The stored
+verdicts and the audit records keep account ids, not names.
 An Atlassian account id is personal data, so this app stores personal data.
 
 ## What the app writes to Jira comments
@@ -51,7 +53,7 @@ these places of the comment.
 A Jira comment is Jira content. It is visible to the people who can browse the work item, and it
 stays when the app is uninstalled, until a person deletes it. The stored verdict and the audit record keep
 the account id. In 2.6.0 the progress record of the claim also keeps the text of the comment, with
-the display names (see "What the app stores"). The panel shows
+the display names (see "What the app stores"); a later release keeps account ids there. The panel shows
 a person from the account id with the Atlassian user component.
 
 ## How long
