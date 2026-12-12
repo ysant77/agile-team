@@ -151,6 +151,15 @@ export function planCut(manifest, { find, duration, draft = false, maxSeconds = 
   return { shots, total, limit, problems };
 }
 
+// The sentences of a voice text. A sentence ends at one of the marks in `ends` only when a space or
+// the end of the text comes next, so a version number such as 2.6.0 or a value such as 1.5 s stays
+// in one sentence (review of 12 Dec: the captions of draft 5 split "2.6.0" in three).
+export function sentencesOf(text, ends = '.!?') {
+  const mark = `[${ends.replace(/[\\\]^-]/g, '\\$&')}]`;
+  const re = new RegExp(`[\\s\\S]*?(?:${mark}+(?=\\s|$)|$)`, 'g');
+  return (String(text ?? '').match(re) ?? []).map((x) => x.trim()).filter(Boolean);
+}
+
 // The read-aloud sheet for the person who records the voice (docs/video/READ-ALOUD.md): each shot of
 // the main cut and each optional shot, its time window, and its sentences as plain lines. Made by
 // `node scripts/final-cut.mjs --read-aloud`; test/final-cut.test.js checks that the file is current.
@@ -173,7 +182,7 @@ export function readAloud(manifest, voices) {
     if (!s.optional) t += s.seconds;
     const words = (voices[s.id] ?? '').split(/\s+/).filter(Boolean).length;
     lines.push(`## Shot ${s.id} (${span}; ${words} words)`, '');
-    for (const x of (voices[s.id] ?? '').match(/[^.!?]+[.!?]?/g)?.map((y) => y.trim()).filter(Boolean) ?? []) lines.push(x, '');
+    for (const x of sentencesOf(voices[s.id], '.!?')) lines.push(x, '');
   }
   lines.push(`Main cut: ${clock(t)} (${t} s).`, '');
   return lines.join('\n');
@@ -200,7 +209,7 @@ export function captionsSrt(shots, voices) {
   const cues = [];
   let t = 0;
   for (const s of shots) {
-    const sentences = (voices[s.id] ?? '').match(/[^.!?;]+[.!?;]?/g)?.map((x) => x.trim()).filter(Boolean) ?? [];
+    const sentences = sentencesOf(voices[s.id], '.!?;');
     const chars = sentences.reduce((a, x) => a + x.length, 0);
     let at = t;
     for (const x of sentences) {
