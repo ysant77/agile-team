@@ -49,7 +49,7 @@ pull requests (`fixtures/judge-live/`, replayed by `scripts/judge-live.mjs`). If
 is different from the text in this file, stop and write the difference in the run notes. Do not
 record over a different result.
 
-**Version.** The 4 Dec footage is of production 2.5.0. Production now runs 2.6.0 (1b46672; `docs/RELEASE-CANDIDATE-2026-12-07.md`, section 9). On the release the verdict
+**Version.** The 4 Dec footage is of production 2.5.0. Production ran 2.6.0 (1b46672; `docs/RELEASE-CANDIDATE-2026-12-07.md`, section 9) from 8 Dec, and runs 2.7.0 (b22f300; `docs/RELEASE-2026-12-13.md`) from 13 Dec. 2.7.0 changes only what the app stores, so the panel and the comments look the same. On the release the verdict
 comments name people in place of account ids. The panel files did not change in a way that shows
 (`src/frontend/panel.jsx` sends one more value on save) and the checks did not change
 (`src/verifier/` is the same), so the panel texts of shots 1 to 7 are the same; the footage of

@@ -190,6 +190,8 @@ section 9). Closed in the text above:
 - **Row 46** (names in the verdict comment): the three new verdict comments name the people and
   hold no account id. The text above does not say this yet; row 46 allows it. Do not add "the
   app stores no names": in 2.6.0 the progress record of a claim keeps the comment text.
+  From 2.7.0 (13 Dec) a new progress record keeps account ids, but the records that 2.6.0 wrote
+  still keep the names, so the warning stays.
 
 Install on a site without the app: seen once on 9 Dec, on 2.6.0, by the owner's admin account on a
 site of the owner's own organization (row 19); not by a second person. Still open, and not stated as done: U12 Cannot verify

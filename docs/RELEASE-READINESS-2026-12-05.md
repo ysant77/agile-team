@@ -2,6 +2,7 @@
 
 **Update 9 Dec.** This page is the state of 5 Dec. Production now runs 2.6.0
 (1b46672), not 215d4d5; see `docs/RELEASE-CANDIDATE-2026-12-07.md`, section 9.
+**Update 13 Dec.** Production runs 2.7.0 (b22f300); see `docs/RELEASE-2026-12-13.md`.
 
 This page is for the owner, to decide whether production gets a new deploy before the final
 recording. Nothing was deployed for this page. Production runs 2.5.0, built from `main` 40b45f8
@@ -153,6 +154,10 @@ deploy record:
   > (`claim-progress:<claim id>`) keeps the verdict comment text with display names until the app
   > is uninstalled (`docs/PRIVACY.md`). The fix (PR 189) is in `main` and is not deployed. The
   > record of 5 Dec is not otherwise changed.
+  >
+  > **Update (13 Dec 2026).** The fix is deployed as 2.7.0 (b22f300); a new progress record keeps
+  > account ids. The records that 2.6.0 wrote keep the names until uninstall
+  > (`docs/RELEASE-2026-12-13.md`).
 - `docs/PRODUCTION-CHECKLIST.md`, scope table: `read:jira-user` is also used for the display name
   in the verdict comment, not only for `/myself`.
 - `docs/CLAIM-REGISTER.md` and `docs/SUBMISSION.md`, Appendix B: the new version and the claims of
