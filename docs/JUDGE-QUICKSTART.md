@@ -1,8 +1,8 @@
-# Judge quickstart (4 Dec 2026; production release of 8 Dec added 9 Dec)
+# Judge quickstart (4 Dec 2026; production release of 8 Dec added 9 Dec; release of 13 Dec added 13 Dec)
 
-One page for a judge. Production runs 2.6.0 (built from 1b46672); 2.5.0 ran from 1 Dec
-to 8 Dec. This page has three of the five demo cases: U04, U01 and U12. These three were seen on
-production (on 2.4.0, on 2.5.0, and once each on 2.6.0). The
+One page for a judge. Production runs 2.7.0 (built from b22f300) since 13 Dec; 2.6.0 (built
+from 1b46672) ran from 8 Dec to 13 Dec, and 2.5.0 from 1 Dec to 8 Dec. This page has three of the five demo cases: U04, U01 and U12. These three were seen on
+production (on 2.4.0, on 2.5.0, and once each on 2.6.0 and on 2.7.0). The
 other two cases (U20 and T08) and the reasons for each check are in `docs/JUDGE-PATH.md`. U20 and
 T08 were seen only on a development site (22 Nov), not on production.
 
@@ -75,11 +75,11 @@ AC1 | an amount is accepted if each decimal after the decimals of the currency i
 
 ## Expected results
 
-| Case | PR | Expected verdict | Seen on production (2.4.0 on 1 Dec; 2.5.0 on 4 Dec; 2.6.0) |
+| Case | PR | Expected verdict | Seen on production (2.4.0 on 1 Dec; 2.5.0 on 4 Dec; 2.6.0; 2.7.0) |
 |---|---|---|---|
-| U04 | 18 | **Contradicted**. "Why: test_transfer_accepts_a_typed_account_number passes on base, so it does not reproduce the problem". | about 8 s after the claim; 15.0 s on 2.5.0; Contradicted on 2.6.0 |
-| U01 | 17 | **Supported**. "Checks: 11 verified, 0 contradicted, 0 unknown", with the line "reproduced". | about 11 s after the claim; Supported again on 2.5.0 (1 Dec, recorded 4 Dec), and on two work items on 2.5.0 (4 Dec: 11.5 s and 12.2 s); Supported on 2.6.0 (its "Checks:" line not recorded) |
-| U12 | 20 | First **Cannot verify**: a person's sign-off of the merged change is required. After the sign-off by account A and a new claim by account B: **Supported**. | about 7 s, then about 10 s after the second claim; on 2.5.0: 10.1 s, then 9.6 s, with "Checks: 12 verified, 0 contradicted, 0 unknown"; on 2.6.0 only the second step was repeated (Supported on the work item signed off on 4 Dec); the first Cannot verify is not re-verified on the release |
+| U04 | 18 | **Contradicted**. "Why: test_transfer_accepts_a_typed_account_number passes on base, so it does not reproduce the problem". | about 8 s after the claim; 15.0 s on 2.5.0; Contradicted on 2.6.0 and on 2.7.0 |
+| U01 | 17 | **Supported**. "Checks: 11 verified, 0 contradicted, 0 unknown", with the line "reproduced". | about 11 s after the claim; Supported again on 2.5.0 (1 Dec, recorded 4 Dec), and on two work items on 2.5.0 (4 Dec: 11.5 s and 12.2 s); Supported on 2.6.0 and on 2.7.0 (its "Checks:" line not recorded) |
+| U12 | 20 | First **Cannot verify**: a person's sign-off of the merged change is required. After the sign-off by account A and a new claim by account B: **Supported**. | about 7 s, then about 10 s after the second claim; on 2.5.0: 10.1 s, then 9.6 s, with "Checks: 12 verified, 0 contradicted, 0 unknown"; on 2.6.0 only the second step was repeated (Supported on the work item signed off on 4 Dec); the same on 2.7.0; the first Cannot verify is not re-verified on these releases |
 
 Expect each verdict in about 15 s; when claims come close together, they are checked one after the
 other, so a later one can take about 30 s (8 Dec). A sign-off by the claimant (account B) is
