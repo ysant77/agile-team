@@ -4,6 +4,8 @@
 > the figures card and the "Recorded on production 2.5.0, 4 Dec" label of shots 4, 5 and 5a are the
 > wording of video draft 5. The owner approved draft 5 as it is, with the label position and the
 > automation cursor in shot 8. The earlier wording is in the history of this file.
+> **Shot 8 label: approved by the owner on 13 Dec 2026.** Shot 8 carries the label
+> "Recorded on production 2.6.0, 9 Dec", in the same style and corner as the label of shots 4, 5 and 5a.
 
 This version replaces the shot list of 4 Dec (fourth version). It keeps the order of the shots and
 changes four things, from the review of the 4 Dec draft:
@@ -58,6 +60,8 @@ account ids. From draft 5 (12 Dec), the voice of shot 8 says only what the shot 
 on a new site, the panel open, no claim made. The count of production claims moved to a small line
 of the figures card (row 19): 16 expected verdicts across versions, 3 on 2.6.0, prepared cases and
 not an accuracy figure. Shots 4, 5 and 5a carry the label "Recorded on production 2.5.0, 4 Dec".
+Shot 8 carries the label "Recorded on production 2.6.0, 9 Dec" (approved by the owner on 13 Dec): production runs
+2.7.0 since 13 Dec, and the shot shows the install of 2.6.0 on 9 Dec.
 
 ## Source labels
 
@@ -85,7 +89,7 @@ to the verdict.
 | 6a | +0:20 | live recording; **only if captured live; else cut** | One Rovo advice action on development (`docs/video/RUN-SHEET.md`, shot 6a): T08 after a review by the Agile Code Reviewer, lozenge **Supported**, then "Advice from a model, not counted". | "Model advice is shown and is not counted in the verdict. As a gate on set 5, a model reviewer caught 0 of the 4 unsafe cases that the code checks had passed, so it is advice only." | 1, 9, 35 |
 | 7 | 2:20-2:37 | live recording | One account. A work item with no verdict: under "Sample results (recorded)" press **Show sample: Contradicted (case U04)**. The warning "It is not a verdict on this work item". Then **Close the sample**. | "With one account, the panel shows a recorded result of a real run on the demo cases; a sample is not a verdict on the work item. Showing a sample writes nothing to the work item: no comment, no verdict and no audit event." | 27 |
 | 7a | +0:15 | live recording; **only if captured live; else cut** | The page **Agile team monitor**, at "Audit chain". Frame check applies. | "Every verdict, approval, link and sign-off is an event in a hash chain that the monitor page checks." | 15, 35 |
-| 8 | 2:37-2:47 | live recording | The install path on a fresh site: the install link, the site pick (name hidden), the scopes; then the panel on a new work item. Frame check applies. | "Version 2.6.0, installed on a new site in our own organization. The panel is open. No claim is made on this site." | 19 |
+| 8 | 2:37-2:47 | live recording; label "Recorded on production 2.6.0, 9 Dec" (approved by the owner on 13 Dec) | The install path on a fresh site: the install link, the site pick (name hidden), the scopes; then the panel on a new work item. Frame check applies. | "Version 2.6.0, installed on a new site in our own organization. The panel is open. No claim is made on this site." | 19 |
 | 9 | 2:47-3:11 | card | The figures card (`docs/video/cards/figures-card.png`). | "On blind set 9, the automated scorer counted 18 of 24 cases right, and 19 of 24 with one documented hand correction. 4 of the 24 were wrong changes that got Supported. In blind sets 6 to 9, 18 of 30 selected green-CI cases did not get Supported, and 12 did. This is a count over several builds, not a pooled rate. The app verifies after the merge." | 34 (22, 24) |
 | 10 | 3:11-3:19 | card | The end card (`docs/video/cards/end-card.png`). | "Named checks establish the evidence. Agents assist the team. People keep the final decision." | 33 |
 
