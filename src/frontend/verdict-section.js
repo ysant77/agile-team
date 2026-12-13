@@ -17,7 +17,9 @@ const h = React.createElement;
 
 // `heading` is "Verdict" for the work item's own verdict; the sample section (sample-section.js)
 // gives its own heading, so a recorded sample is never titled as this work item's verdict.
-export function VerdictSection({ view, ui, heading = 'Verdict' }) {
+// `action` (optional) is an element shown at the right of the heading, for example the panel's
+// Refresh button.
+export function VerdictSection({ view, ui, heading = 'Verdict', action = null }) {
   const k = kit(ui);
   const { Box, Heading, Icon, Inline, Lozenge, SectionMessage, Stack, Tab, TabList, TabPanel, Tabs, Text } = k;
   const s = styles(k.xcss);
@@ -50,7 +52,7 @@ export function VerdictSection({ view, ui, heading = 'Verdict' }) {
     h(Text, { size: 'small', color: 'color.text.subtle' }, label));
 
   return h(Stack, { space: 'space.200' },
-    h(Heading, { as: 'h3' }, heading),
+    action ? h(Inline, { spread: 'space-between', alignBlock: 'center' }, h(Heading, { as: 'h3' }, heading), action) : h(Heading, { as: 'h3' }, heading),
     // 1. The verdict, in the colour of its verdict.
     h(Box, { xcss: s.banner(tone) },
       h(Stack, { space: 'space.100' },

@@ -152,13 +152,14 @@ function App() {
   const msg = (source) => <ActionMessage message={message} source={source} ui={{ SectionMessage, Text }} />;
   // Review of 30 Nov: with no verdict the setup steps come first; each action message is shown
   // beside its button (src/frontend/setup-section.js).
+  const refreshButton = <Button appearance="subtle" onClick={refresh} isDisabled={refreshing}>{refreshing ? 'Refreshing…' : 'Refresh'}</Button>;
   const history = historyRows(data.verdicts);
   const allHistory = isOpen('history', false);
   const reviews = data.reviews ?? [];
   const signoffOpen = Boolean(data.signoff?.needed && !(data.signoff?.signed?.current));
   const sections = {
     notChecked: <NotCheckedSection key="notChecked" line={data.notChecked} hasVerdict={Boolean(view)} ui={{ Heading, SectionMessage, Stack, Text }} />,
-    verdict: <VerdictSection key="verdict" view={view} ui={{ ...LOOK, User }} />,
+    verdict: <VerdictSection key="verdict" view={view} ui={{ ...LOOK, User }} action={refreshButton} />,
     setup: (
       <Section key="setup" ui={LOOK} glyph="list-checklist" title="Set up a claim" open={isOpen('setup', !view)} onToggle={view ? toggle('setup', !view) : null}
         summary={`${acs.length} AC(s) on this work item. ${data.prLink ? `PR #${data.prLink.prNumber} linked.` : 'No linked PR.'}`}>
@@ -276,9 +277,7 @@ function App() {
   };
   return (
     <Stack space="space.200">
-      <Inline alignInline="end">
-        <Button appearance="subtle" onClick={refresh} isDisabled={refreshing}>{refreshing ? 'Refreshing…' : 'Refresh'}</Button>
-      </Inline>
+      {!view && <Inline alignInline="end">{refreshButton}</Inline>}
       {panelSections(Boolean(view)).map((k) => sections[k])}
     </Stack>
   );
