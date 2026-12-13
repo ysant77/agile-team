@@ -1,0 +1,156 @@
+// The display helpers of the panel and the monitor (src/frontend/display.js, src/frontend/kit.js)
+// and the rule of the 13 Dec layout: the layout adds marks, cards and tabs, and never changes a
+// verdict, a reason or a check line. Every text of the view model is shown as it is, once per place
+// it was shown before, and nothing is shown that the view model does not hold.
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { SAMPLE_CASES } from '../src/frontend/sample-cases.js';
+import { VerdictSection } from '../src/frontend/verdict-section.js';
+import {
+  evidenceFacts, historyRows, levelSteps, markOf, monitorOverview, namedTests, resultLabel, verdictStyle,
+} from '../src/frontend/display.js';
+import { verdictView } from '../src/verdict-view.js';
+
+const NAMES = ['Badge', 'Box', 'Button', 'Code', 'Heading', 'Icon', 'Inline', 'Lozenge', 'SectionMessage', 'Stack', 'Tab', 'TabList', 'TabPanel', 'Tabs', 'Text', 'Tooltip'];
+const full = Object.fromEntries(NAMES.map((n) => [n, Object.defineProperty(() => null, 'name', { value: n })]));
+const minimal = Object.fromEntries(['Heading', 'Inline', 'Lozenge', 'SectionMessage', 'Stack', 'Text'].map((n) => [n, full[n]]));
+
+// [component, own text, props] for every element; function components that are not stand-ins are called.
+function render(el, names, out = []) {
+  if (el === null || el === undefined || el === false) return out;
+  if (Array.isArray(el)) { el.forEach((x) => render(x, names, out)); return out; }
+  if (typeof el === 'string' || typeof el === 'number') { out.push(['#text', String(el)]); return out; }
+  if (typeof el.type === 'function' && !names.includes(el.type.name)) return render(el.type(el.props), names, out);
+  const kids = [];
+  render(el.props?.children, names, kids);
+  out.push([el.type.name, kids.filter(([n]) => n === '#text').map(([, t]) => t).join(''), el.props]);
+  for (const k of kids) if (k[0] !== '#text') out.push(k);
+  return out;
+}
+const shown = (view, ui, names) => render({ type: VerdictSection, props: { view, ui } }, names).map(([, t]) => t).filter(Boolean);
+
+const record = {
+  result: 'contradicted', type: 'done', at: '2026-12-04T13:50:12.000Z', checker: 'verifier/2',
+  headSha: '232a47e0000000000000000000000000000000aa', mergeSha: '18f8647000000000000000000000000000000bb', evidenceHash: '89b0ea97bc88aaaa',
+  reason: 'test_transfer_accepts_a_typed_account_number passes on base, so it does not reproduce the problem',
+  checks: [
+    { name: 'ac_mapped', status: 'pass', reason: '1 AC', parts: [{ acId: 'AC1', name: 'test_passes(test_transfer_accepts_a_typed_account_number)', status: 'pass', reason: 'passed' }] },
+    { name: 'on_main', status: 'pass', reason: 'PR #18 merged as 18f8647' },
+    { name: 'reproduced', status: 'fail', reason: 'test_transfer_accepts_a_typed_account_number passes on base' },
+    { name: 'coverage', status: 'unknown', reason: 'no coverage report' },
+  ],
+};
+
+// Every text the view model holds that the panel showed before the 13 Dec layout.
+function viewTexts(v) {
+  return [
+    v.label, v.headline, `Why: ${v.why}`, 'Human decision', v.human, v.meaning,
+    `Checks: ${v.kinds.verified} verified, ${v.kinds.contradicted} contradicted, ${v.kinds.unknown} unknown.`,
+    `Evidence scope: ${v.scope}`, ...v.proved, ...v.failed, ...v.notChecked, ...v.neverChecked,
+    ...v.levels.map((l) => `${l.level}: ${l.status}. ${l.detail}`),
+    `Verdict set by code (checker ${v.meta.checker ?? 'unknown'}). Agents explain it; only a person decides.`,
+  ];
+}
+
+for (const [name, view] of [['a contradicted record', verdictView(record)], ...SAMPLE_CASES.map((s) => [`sample ${s.id}`, s.view])]) {
+  for (const [uiName, ui] of [['all components', full], ['the minimal components', minimal]]) {
+    test(`${name}, ${uiName}: every verdict, reason and check text is shown exactly as the view model holds it`, () => {
+      const names = Object.keys(ui);
+      const t = shown(view, ui, names);
+      for (const line of viewTexts(view)) assert.ok(t.includes(line), line);
+    });
+  }
+  test(`${name}: the layout does not change the view model`, () => {
+    const before = structuredClone(view);
+    shown(view, full, NAMES);
+    assert.deepEqual(view, before);
+  });
+}
+
+test('the verdict keeps its one colour: the card follows the lozenge of the view model', () => {
+  for (const s of SAMPLE_CASES) assert.equal(verdictStyle(s.view.state).lozenge, s.view.tone, s.id);
+  assert.equal(verdictStyle('anything').lozenge, 'default');
+  const rows = render({ type: VerdictSection, props: { view: verdictView(record), ui: full } }, NAMES);
+  const lozenge = rows.find(([n]) => n === 'Lozenge');
+  assert.deepEqual([lozenge[1], lozenge[2].appearance], ['Contradicted', 'removed']);
+});
+
+test('each check line has the state mark of its list', () => {
+  const view = verdictView(record);
+  const rows = render({ type: VerdictSection, props: { view, ui: full } }, NAMES);
+  // The icon of a line comes just before the line's text (MarkedLine: icon box, then text box).
+  const markBefore = (line) => {
+    const i = rows.findIndex(([n, t]) => n === 'Text' && t === line);
+    return rows.slice(0, i).reverse().find(([n]) => n === 'Icon')[2].glyph;
+  };
+  for (const l of view.proved) assert.equal(markBefore(l), 'check-circle', l);
+  for (const l of view.failed) assert.equal(markBefore(l), 'cross-circle', l);
+  for (const l of view.notChecked) assert.equal(markBefore(l), 'minus', l);
+  assert.deepEqual(['proved', 'failed', 'not proved', 'not checked', 'other'].map((s) => markOf(s).glyph),
+    ['check-circle', 'cross-circle', 'question-circle', 'minus', 'minus']);
+});
+
+test('the evidence card holds only facts that are in the data', () => {
+  const view = verdictView(record);
+  assert.deepEqual(evidenceFacts(view).map((f) => [f.label, f.value]), [
+    ['Pull request', '#18'], ['Head commit', '232a47e'], ['Merge commit', '18f8647'], ['Evidence record', '89b0ea97bc88'],
+    ['Checker', 'verifier/2'], ['Evidence read', '2026-12-04 13:50 UTC'],
+  ]);
+  assert.deepEqual(namedTests(view), ['test_transfer_accepts_a_typed_account_number']);
+  // Several names in one check; a name cut short by the stored text keeps its mark.
+  assert.deepEqual(namedTests({ proved: ['AC1 test_passes(test_a, test_b, test_c...: passed'], failed: [], notChecked: ['x test_passes(test_b)'] }), ['test_a', 'test_b', 'test_c...']);
+  // A record with no commits, no evidence record and no checker gives no such fact.
+  const bare = verdictView({ result: 'cannot_verify', reason: 'no PR', checks: [] });
+  assert.deepEqual(evidenceFacts(bare), []);
+  assert.deepEqual(namedTests(bare), []);
+  assert.deepEqual(evidenceFacts(null), []);
+  // Every fact value is a part of the view model's own text.
+  const text = JSON.stringify(view);
+  for (const f of evidenceFacts(view)) assert.ok(text.includes(f.value.replace(/^#/, '').replace(' UTC', '')), f.value);
+});
+
+test('the evidence trail is the evidence levels, in order, with the line the panel always showed', () => {
+  const view = verdictView(record);
+  const steps = levelSteps(view);
+  assert.deepEqual(steps.map((s) => s.text), view.levels.map((l) => `${l.level}: ${l.status}. ${l.detail}`));
+  assert.deepEqual(steps.map((s) => s.mark.label), view.levels.map((l) => l.status));
+  assert.deepEqual(levelSteps(null), []);
+});
+
+test('the history is newest first, at most 10, with the stored reason as it is', () => {
+  const list = Array.from({ length: 12 }, (_, i) => ({ claimId: `K-1:${i}`, at: `2026-12-0${(i % 9) + 1}T10:00:00.000Z`, result: i % 2 ? 'supported' : 'cannot_verify', type: 'done', reason: `reason ${i}` }));
+  const rows = historyRows(list);
+  assert.equal(rows.length, 10);
+  assert.equal(rows[0].reason, 'reason 11');
+  assert.deepEqual([rows[0].label, rows[0].lozenge], ['Supported', 'success']);
+  assert.deepEqual([rows[1].label, rows[1].lozenge], ['Cannot verify', 'moved']);
+  assert.equal(rows[0].meta, 'done · 2026-12-03 10:00');
+  assert.equal(historyRows(list, { skipLatest: true })[0].reason, 'reason 10');
+  assert.deepEqual(historyRows(null), []);
+  assert.equal(resultLabel('cannot_verify'), 'Cannot verify');
+});
+
+test('the monitor overview counts each claim, and each work item once by its newest claim', () => {
+  const tickets = [
+    { issueKey: 'BANK-1', claims: [{ seq: 3, type: 'done', result: 'cannot_verify', at: 'a' }, { seq: 9, type: 'done', result: 'supported', at: 'b' }] },
+    { issueKey: 'BANK-2', claims: [{ seq: 5, type: 'done', result: 'contradicted', at: 'c' }] },
+    { issueKey: 'BANK-3', claims: [] },
+  ];
+  const o = monitorOverview(tickets);
+  assert.deepEqual(o.claims.map((c) => c.seq), [9, 5, 3]);
+  assert.deepEqual(o.latest, { supported: 1, contradicted: 1, cannot_verify: 0, other: 0 });
+  assert.deepEqual(o.all, { supported: 1, contradicted: 1, cannot_verify: 1, other: 0 });
+  assert.equal(o.workItems, 3);
+  assert.equal(o.claimCount, 3);
+  assert.deepEqual(monitorOverview(undefined), { claims: [], latest: { supported: 0, contradicted: 0, cannot_verify: 0, other: 0 }, all: { supported: 0, contradicted: 0, cannot_verify: 0, other: 0 }, workItems: 0, claimCount: 0 });
+});
+
+test('the display modules import no Forge module and call nothing', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const f of ['display.js', 'kit.js', 'verdict-section.js']) {
+    const src = readFileSync(new URL(`../src/frontend/${f}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(src, /@forge\//, f);
+    assert.doesNotMatch(src, /\binvoke\s*\(|\bfetch\s*\(|requestJira|kvs/, f);
+  }
+});

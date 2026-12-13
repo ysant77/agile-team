@@ -3,19 +3,22 @@
 // every text a person sees (test/panel-sign-off.test.js).
 
 import React from 'react';
+import { kit } from './kit.js';
 
 const h = React.createElement;
 
 export function SignOffSection({ panel, reason, onReason, onSignOff, error, ui }) {
   if (!panel) return null;
-  const { Button, Heading, Inline, SectionMessage, Stack, Text, TextArea } = ui;
+  const { Button, Heading, Icon, Inline, SectionMessage, Stack, Text, TextArea } = kit(ui);
   const s = panel.signed;
   const open = panel.needed && !(s && s.current);
   return h(Stack, { space: 'space.100' },
-    h(Heading, { as: 'h3' }, 'Sign-off of the merged change'),
+    h(Inline, { space: 'space.100', alignBlock: 'center' },
+      h(Icon, { glyph: s && s.current ? 'check-circle' : 'lock', label: '', color: s && s.current ? 'color.icon.success' : 'color.icon.warning' }),
+      h(Heading, { as: 'h3', size: 'small' }, 'Sign-off of the merged change')),
     // The person is shown by name with the UI Kit User component when the panel gives it (review of
     // 30 Nov); the stored record keeps the account id.
-    s && ui.User ? h(Inline, { key: 'signed', space: 'space.050' },
+    s && ui.User ? h(Inline, { key: 'signed', space: 'space.075', alignBlock: 'center', shouldWrap: true },
       h(Text, null, 'Signed off by'),
       h(ui.User, { accountId: s.by }),
       h(Text, null, `for commit ${s.sha7} on ${s.date}. Audit seq ${s.auditSeq}.${s.current ? '' : ' This is not the merged commit of the latest claim.'}`)) : null,

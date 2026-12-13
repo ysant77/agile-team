@@ -12,6 +12,7 @@
 import React from 'react';
 import { SAMPLE_CASES } from './sample-cases.js';
 import { VerdictSection } from './verdict-section.js';
+import { kit } from './kit.js';
 
 const h = React.createElement;
 
@@ -31,18 +32,21 @@ export function sampleBanner(s) {
 export const sampleEnd = (s) => `End of the sample of case ${s.id}. It is not a verdict on this work item.`;
 
 export function SampleSection({ sampleId, onShow, onClose, ui, samples = SAMPLE_CASES }) {
-  const { Button, Heading, Inline, SectionMessage, Stack, Text } = ui;
+  const { Button, Heading, Icon, Inline, SectionMessage, Stack, Text } = kit(ui);
   const open = samples.find((s) => s.id === sampleId) ?? null;
+  const title = h(Inline, { space: 'space.100', alignBlock: 'center' },
+    h(Icon, { glyph: 'eye-open', label: '', color: 'color.icon.discovery' }),
+    h(Heading, { as: 'h3', size: 'small' }, SAMPLE_HEADING));
   if (!open) {
     return h(Stack, { space: 'space.100' },
-      h(Heading, { as: 'h3' }, SAMPLE_HEADING),
-      h(Text, null, SAMPLE_INTRO),
-      h(Inline, { space: 'space.100' },
+      title,
+      h(Text, { size: 'small', color: 'color.text.subtle' }, SAMPLE_INTRO),
+      h(Inline, { space: 'space.100', shouldWrap: true },
         ...samples.map((s) => h(Button, { key: s.id, onClick: () => onShow(s.id) }, sampleButton(s)))));
   }
   const close = (key) => h(Inline, { key }, h(Button, { appearance: 'primary', onClick: onClose }, SAMPLE_CLOSE));
-  return h(Stack, { space: 'space.100' },
-    h(Heading, { as: 'h3' }, SAMPLE_HEADING),
+  return h(Stack, { space: 'space.150' },
+    title,
     h(SectionMessage, { appearance: 'warning' }, h(Text, null, sampleBanner(open))),
     close('close-top'),
     h(VerdictSection, { view: open.view, ui, heading: `Sample result of case ${open.id} (recorded, not this work item)` }),

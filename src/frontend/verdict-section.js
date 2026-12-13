@@ -1,57 +1,109 @@
 // The verdict section of the issue panel (src/verdict-view.js gives the view model). Written with
 // React.createElement, not JSX, and given the UI Kit components as an argument, so a unit test
 // can build the element tree and read every text a person sees (test/panel-render.test.js).
+//
+// Layout (13 Dec): the verdict first, in a card in the colour of its verdict (the lozenge, the claim
+// line, the headline and "Why"); then what a person must do; then what was checked, as counts and
+// as one line per check with its state mark, in tabs (checks, evidence levels, limits); then the
+// evidence card (pull request, commits, evidence record, checker, named tests and the scope). Every
+// text is the text of the view model as before; only the layout and the marks are new.
 
 import React from 'react';
 import { personDisplay } from './person-line.js';
+import { evidenceFacts, levelSteps, markOf, namedTests, verdictStyle } from './display.js';
+import { FactRow, MarkedLine, kit, styles } from './kit.js';
 
 const h = React.createElement;
 
 // `heading` is "Verdict" for the work item's own verdict; the sample section (sample-section.js)
 // gives its own heading, so a recorded sample is never titled as this work item's verdict.
-export function VerdictSection({ view, ui, heading = 'Verdict' }) {
-  const { Heading, Inline, Lozenge, SectionMessage, Stack, Text } = ui;
+// `action` (optional) is an element shown at the right of the heading, for example the panel's
+// Refresh button.
+export function VerdictSection({ view, ui, heading = 'Verdict', action = null }) {
+  const k = kit(ui);
+  const { Box, Heading, Icon, Inline, Lozenge, SectionMessage, Stack, Tab, TabList, TabPanel, Tabs, Text } = k;
+  const s = styles(k.xcss);
   if (!view) {
     return h(Stack, { space: 'space.100' },
       h(Heading, { as: 'h3' }, 'Verdict'),
       h(Text, null, 'No verdict yet. To get one: write the ACs under "Edit the acceptance criteria" and press "Save and record"; a person who is not the claimant links the pull request under "Linked pull request"; then the claimant comments "claim: done".'));
   }
+  const tone = verdictStyle(view.state);
   const at = (view.meta.at ?? '').slice(0, 16).replace('T', ' ');
   // A reason that names a person shows the check line on one full-width line, and under it the
   // role with the person's name and picture, when the UI Kit User component is given
   // (src/frontend/person-line.js). The stored line keeps the account id.
-  const lines = (prefix, list) => list.map((line) => {
+  const lineBody = (line) => {
     const p = ui.User ? personDisplay(line) : null;
-    if (!p) return h(Text, { key: `${prefix}-${line}` }, line);
-    return h(Stack, { key: `${prefix}-${line}`, space: 'space.050' },
+    if (!p) return h(Text, null, line);
+    return h(Stack, { space: 'space.050' },
       h(Text, null, p.text),
       h(Inline, { space: 'space.100', alignBlock: 'center' }, h(Text, null, p.role), h(ui.User, { accountId: p.accountId })));
-  });
-  return h(Stack, { space: 'space.100' },
-    h(Heading, { as: 'h3' }, heading),
-    h(Inline, { space: 'space.100' },
-      h(Lozenge, { appearance: view.tone, isBold: true }, view.label),
-      h(Text, null, `${view.meta.claim ?? 'claim'} · head ${view.meta.head ?? 'unknown'} · ${at}`)),
-    h(Text, { weight: 'bold' }, view.headline),
-    h(Text, null, `Why: ${view.why}`),
-    // Design change of 30 Nov: what a person must do comes directly after the reason, so it is
+  };
+  const lines = (prefix, list, mark) => list.map((line) => h(MarkedLine, { key: `${prefix}-${line}`, ui, mark }, lineBody(line)));
+  const group = (key, title, body) => h(Stack, { key, space: 'space.075' }, h(Heading, { as: 'h4', size: 'xsmall' }, title), ...body);
+  const facts = evidenceFacts(view);
+  const tests = namedTests(view);
+  const tabsId = heading === 'Verdict' ? 'verdict-tabs' : `sample-tabs-${heading.length}`;
+  const stat = (key, n, label, mark) => h(Box, { key, xcss: s.stat },
+    h(Inline, { space: 'space.075', alignBlock: 'center' },
+      h(Icon, { glyph: mark.glyph, label: '', color: n > 0 ? mark.color : 'color.icon.disabled', size: 'small' }),
+      h(Text, { weight: 'bold', size: 'large' }, String(n))),
+    h(Text, { size: 'small', color: 'color.text.subtle' }, label));
+
+  return h(Stack, { space: 'space.200' },
+    action ? h(Inline, { spread: 'space-between', alignBlock: 'center' }, h(Heading, { as: 'h3' }, heading), action) : h(Heading, { as: 'h3' }, heading),
+    // 1. The verdict, in the colour of its verdict.
+    h(Box, { xcss: s.banner(tone) },
+      h(Stack, { space: 'space.100' },
+        h(Inline, { space: 'space.100', alignBlock: 'center', shouldWrap: true },
+          h(Icon, { glyph: tone.icon, label: view.label, color: tone.iconColor }),
+          h(Lozenge, { appearance: view.tone, isBold: true }, view.label),
+          h(Text, { size: 'small', color: 'color.text.subtle' }, `${view.meta.claim ?? 'claim'} · head ${view.meta.head ?? 'unknown'} · ${at}`)),
+        h(Text, { weight: 'bold' }, view.headline),
+        h(Text, null, `Why: ${view.why}`))),
+    // 2. Design change of 30 Nov: what a person must do comes directly after the reason, so it is
     // visible without a scroll.
-    h(Heading, { as: 'h4' }, 'Human decision'),
-    h(Text, null, view.human),
-    ...(view.scope ? [h(Text, { key: 'scope' }, `Evidence scope: ${view.scope}`)] : []),
-    ...(view.kinds ? [h(Text, { key: 'kinds' }, `Checks: ${view.kinds.verified} verified, ${view.kinds.contradicted} contradicted, ${view.kinds.unknown} unknown.`)] : []),
-    h(Heading, { as: 'h4' }, 'Evidence levels'),
-    ...(view.levels ?? []).map((l) => h(Text, { key: `l-${l.level}` }, `${l.level}: ${l.status}. ${l.detail}`)),
-    h(Heading, { as: 'h4' }, 'What was proved'),
-    ...(view.proved.length === 0 ? [h(Text, { key: 'p-none' }, 'Nothing was proved.')] : lines('p', view.proved)),
-    ...(view.failed.length > 0 ? [h(Heading, { as: 'h4', key: 'f-head' }, 'What failed'), ...lines('f', view.failed)] : []),
-    h(Heading, { as: 'h4' }, 'What was not checked'),
-    ...lines('n', view.notChecked),
-    ...(view.neverChecked?.length ? [h(Heading, { as: 'h4', key: 'never-head' }, 'Never checked by the code checks'), ...lines('never', view.neverChecked)] : []),
-    h(SectionMessage, { appearance: 'information' }, h(Text, null, view.meaning)),
+    h(Box, { xcss: s.card },
+      h(Stack, { space: 'space.075' },
+        h(Inline, { space: 'space.100', alignBlock: 'center' },
+          h(Icon, { glyph: 'person', label: '', color: 'color.icon.information' }),
+          h(Heading, { as: 'h4', size: 'xsmall' }, 'Human decision')),
+        h(Text, null, view.human))),
+    // 3. What was checked: the counts, then each check with its state mark.
+    ...(view.kinds ? [h(Stack, { key: 'kinds', space: 'space.100' },
+      h(Inline, { space: 'space.100', shouldWrap: true },
+        stat('v', view.kinds.verified, 'verified', markOf('proved')),
+        stat('c', view.kinds.contradicted, 'contradicted', markOf('failed')),
+        stat('u', view.kinds.unknown, 'unknown', markOf('not proved'))),
+      h(Text, { size: 'small', color: 'color.text.subtle' }, `Checks: ${view.kinds.verified} verified, ${view.kinds.contradicted} contradicted, ${view.kinds.unknown} unknown.`))] : []),
+    h(Tabs, { id: tabsId },
+      h(TabList, null, h(Tab, null, 'Checks'), h(Tab, null, 'Evidence levels'), h(Tab, null, 'Limits')),
+      h(TabPanel, null, h(Box, { xcss: s.row }, h(Stack, { space: 'space.200' },
+        group('proved', 'What was proved', view.proved.length === 0 ? [h(Text, { key: 'p-none' }, 'Nothing was proved.')] : lines('p', view.proved, markOf('proved'))),
+        ...(view.failed.length > 0 ? [group('failed', 'What failed', lines('f', view.failed, markOf('failed')))] : []),
+        group('not', 'What was not checked', lines('n', view.notChecked, markOf('not checked')))))),
+      h(TabPanel, null, h(Box, { xcss: s.row }, h(Stack, { space: 'space.100' },
+        ...levelSteps(view).map((step) => h(MarkedLine, { key: `l-${step.key}`, ui, mark: step.mark }, h(Text, null, step.text)))))),
+      h(TabPanel, null, h(Box, { xcss: s.row }, h(Stack, { space: 'space.100' },
+        ...(view.neverChecked?.length ? [group('never', 'Never checked by the code checks', lines('never', view.neverChecked, markOf('not checked')))] : []),
+        h(SectionMessage, { appearance: 'information' }, h(Text, null, view.meaning)))))),
+    // 4. The evidence the verdict rests on.
+    h(Box, { xcss: s.sunken },
+      h(Stack, { space: 'space.100' },
+        h(Inline, { space: 'space.100', alignBlock: 'center' },
+          h(Icon, { glyph: 'link', label: '', color: 'color.icon.subtle' }),
+          h(Heading, { as: 'h4', size: 'xsmall' }, 'Evidence')),
+        ...facts.map((f) => h(FactRow, { key: f.key, ui, label: f.label, value: f.value, code: f.code })),
+        ...(tests.length ? [h(FactRow, { key: 'tests', ui, label: tests.length === 1 ? 'Named test' : 'Named tests', value: tests.join(', '), code: true })] : []),
+        ...(view.scope ? [h(Text, { key: 'scope', size: 'small', color: 'color.text.subtle' }, `Evidence scope: ${view.scope}`)] : []))),
     // The model's advice is apart from the verdict and is not counted (src/review-advice.js).
-    ...(view.advice ? [h(Heading, { as: 'h4', key: 'a-head' }, view.advice.heading), h(Text, { key: 'a-note' }, view.advice.note), ...lines('a', view.advice.lines)] : []),
-    h(Text, null, `Verdict set by code (checker ${view.meta.checker ?? 'unknown'}). Agents explain it; only a person decides.`));
+    ...(view.advice ? [h(Box, { key: 'advice', xcss: s.accent({ border: 'color.border.discovery' }) },
+      h(Stack, { space: 'space.075' },
+        h(Heading, { as: 'h4', size: 'xsmall' }, view.advice.heading),
+        h(Text, { size: 'small', color: 'color.text.subtle' }, view.advice.note),
+        ...view.advice.lines.map((line) => h(Box, { key: `a-${line}` }, lineBody(line)))))] : []),
+    h(Text, { size: 'small', color: 'color.text.subtlest' }, `Verdict set by code (checker ${view.meta.checker ?? 'unknown'}). Agents explain it; only a person decides.`));
 }
 
 // A claim that was not checked (a transient GitHub failure, src/verify-claim.js) is a state of its

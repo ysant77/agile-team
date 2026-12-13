@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { acEditorText } from '../ticket-spec.js';
+import { kit, styles } from './kit.js';
 
 const h = React.createElement;
 
@@ -37,39 +38,50 @@ export function Person({ accountId, ui }) {
 }
 
 export function SetupSection({ acs, acText, onAcText, onSave, prLink, prRef, prReason, onPrRef, onPrReason, onLink, message, ui }) {
-  const { Button, DynamicTable, Heading, Inline, SectionMessage, Stack, Text, TextArea, Textfield } = ui;
+  const k = kit(ui);
+  const { Box, Button, DynamicTable, Heading, Inline, SectionMessage, Stack, Text, TextArea, Textfield } = k;
+  const s = styles(k.xcss);
   const list = Array.isArray(acs) ? acs : [];
   const boxText = acText ?? acEditorText(list);
+  // Steps 2 and 3 start under a thin rule, so the three steps read as one sequence.
+  const step = (key, first, ...body) => h(Box, { key, xcss: first ? undefined : s.divider }, h(Stack, { space: 'space.100' }, ...body));
   return h(Stack, { space: 'space.200' },
-    h(Stack, { space: 'space.100' },
-      h(Heading, { as: 'h3' }, '1. Edit the acceptance criteria'),
+    step('acs', true,
+      h(Heading, { as: 'h4', size: 'xsmall' }, '1. Edit the acceptance criteria'),
       list.length === 0
         ? h(SectionMessage, { key: 'noacs', appearance: 'warning' }, h(Text, null, 'No acceptance criteria with checks yet. A "done" claim will be contradicted.'))
         : h(DynamicTable, {
           key: 'table',
-          head: { cells: [{ key: 'id', content: 'AC' }, { key: 's', content: 'Statement' }, { key: 'c', content: 'Check' }] },
+          // The check sits under its statement: a long test name cannot be wrapped, and in a
+          // column of its own it squeezed the statement into a narrow strip.
+          head: { cells: [{ key: 'id', content: 'AC', width: 10 }, { key: 's', content: 'Statement and check', width: 90 }] },
           rows: list.map((a) => ({ key: a.acId, cells: [
-            { key: 'id', content: a.acId }, { key: 's', content: a.statement },
-            { key: 'c', content: `${a.check?.type}(${(a.check?.args ?? []).join(', ')})` }] })),
+            { key: 'id', content: a.acId },
+            { key: 's', content: h(Stack, { space: 'space.050' },
+              h(Text, null, a.statement),
+              h(k.Code, null, `${a.check?.type}(${(a.check?.args ?? []).join(', ')})`)) }] })),
         }),
-      h(Text, null, 'One line for each AC: "AC1 | statement | test_passes(test_name)". A person who is not the claimant records them.'),
-      h(Text, null, PANEL_HELP),
+      h(Text, { size: 'small' }, 'One line for each AC: "AC1 | statement | test_passes(test_name)". A person who is not the claimant records them.'),
+      h(Text, { size: 'small', color: 'color.text.subtle' }, PANEL_HELP),
       h(TextArea, { placeholder: AC_EXAMPLE, value: boxText, onChange: (e) => onAcText(e.target.value) }),
       h(Inline, null, h(Button, { appearance: 'primary', onClick: onSave, isDisabled: !boxText.trim() }, 'Save and record')),
       h(ActionMessage, { message, source: 'acs', ui })),
-    h(Stack, { space: 'space.100' },
-      h(Heading, { as: 'h3' }, '2. Linked pull request'),
+    step('pr', false,
+      h(Heading, { as: 'h4', size: 'xsmall' }, '2. Linked pull request'),
       prLink
-        ? h(Inline, { key: 'link', space: 'space.050' },
-          h(Text, null, `PR #${prLink.prNumber}, linked by`),
-          h(Person, { accountId: prLink.by, ui }),
-          h(Text, null, `(audit seq ${prLink.auditSeq})${prLink.count > 1 ? `; ${prLink.count} links, the latest counts` : ''}. A claim counts it only when the claimant did not make it.`))
-        : h(Text, { key: 'nolink' }, 'No linked PR. A claim finds a PR whose title or branch names the work item key; or link it here. A person who is not the claimant links it.'),
+        // The person sits on the first line with the PR; the audit note follows on its own line,
+        // so it does not break in the middle after the person's name.
+        ? h(Stack, { key: 'link', space: 'space.050' },
+          h(Inline, { space: 'space.075', alignBlock: 'center', shouldWrap: true },
+            h(Text, null, `PR #${prLink.prNumber}, linked by`),
+            h(Person, { accountId: prLink.by, ui })),
+          h(Text, { size: 'small', color: 'color.text.subtle' }, `(audit seq ${prLink.auditSeq})${prLink.count > 1 ? `; ${prLink.count} links, the latest counts` : ''}. A claim counts it only when the claimant did not make it.`))
+        : h(Text, { key: 'nolink', size: 'small' }, 'No linked PR. A claim finds a PR whose title or branch names the work item key; or link it here. A person who is not the claimant links it.'),
       h(Textfield, { placeholder: 'PR number or GitHub URL, for example 17', value: prRef, onChange: (e) => onPrRef(e.target.value) }),
       h(TextArea, { placeholder: 'Reason (at least 5 characters)', value: prReason, onChange: (e) => onPrReason(e.target.value) }),
       h(Inline, null, h(Button, { onClick: onLink, isDisabled: !String(prRef).trim() || String(prReason).trim().length < 5 }, 'Link PR')),
       h(ActionMessage, { message, source: 'pr', ui })),
-    h(Stack, { space: 'space.100' },
-      h(Heading, { as: 'h3' }, '3. Claim'),
-      h(Text, null, 'When the pull request is merged, a person who is not the claimant has done steps 1 and 2, and the claimant comments "claim: done" on this work item. The verdict comes in about 15 s.')));
+    step('claim', false,
+      h(Heading, { as: 'h4', size: 'xsmall' }, '3. Claim'),
+      h(Text, { size: 'small' }, 'When the pull request is merged, a person who is not the claimant has done steps 1 and 2, and the claimant comments "claim: done" on this work item. The verdict comes in about 15 s.')));
 }

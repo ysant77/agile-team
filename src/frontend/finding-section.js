@@ -6,12 +6,13 @@ import React from 'react';
 
 const h = React.createElement;
 
-export function FindingSection({ view, findingRef, onRef, onShow, error, ui }) {
+// `bare`: the panel shows the heading on the card around the section, so the section leaves it out.
+export function FindingSection({ view, findingRef, onRef, onShow, error, ui, bare = false }) {
   const { Button, Heading, Inline, SectionMessage, Stack, Text, Textfield } = ui;
   const v = view;
   const list = (name, items) => `${name}: ${items.length ? items.join(', ') : 'none'}`;
   return h(Stack, { space: 'space.100' },
-    h(Heading, { as: 'h3' }, 'Discovery finding'),
+    bare ? null : h(Heading, { as: 'h3' }, 'Discovery finding'),
     h(Text, null, 'A finding from the investigation of a symptom. It stays unconfirmed until a CI report shows that its reproducer fails on base.'),
     h(Textfield, { placeholder: 'Finding id (F-...)', value: findingRef, onChange: (e) => onRef(e.target.value) }),
     h(Inline, null, h(Button, { onClick: onShow, isDisabled: !String(findingRef ?? '').trim() }, 'Show finding')),
