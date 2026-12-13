@@ -89,9 +89,11 @@ export function checkManifest(manifest, { rows, voices = null } = {}) {
     if (!Array.isArray(s.rows) || s.rows.length === 0) problems.push(`${name}: no claim register row`);
     else if (rows) for (const r of s.rows) if (!rows.has(r)) problems.push(`${name}: row ${r} is not in the claim register`);
     if (s.optional && s.kind !== 'live') problems.push(`${name}: only a live shot can be optional`);
+    if (s.minSeconds !== undefined && !(s.kind === 'card' && s.minSeconds > 0 && s.minSeconds <= s.seconds)) problems.push(`${name}: minSeconds is for a card, more than 0 and at most its seconds`);
     if (voices && !voices[s.id]) problems.push(`${name}: no voice text in docs/VIDEO-SCRIPT.md`);
     problems.push(...editProblems(s));
     problems.push(...overlayProblems(s));
+    problems.push(...revealProblems(s));
   }
   if (manifest.shots.some((s) => s.overlay) && manifest.shots.some((s) => !s.overlay?.tag)) {
     problems.push(`a shot has an overlay, so every shot needs a provenance tag; no tag: ${manifest.shots.filter((s) => !s.overlay?.tag).map((s) => s.id).join(', ')}`);
@@ -144,7 +146,16 @@ export function overlayProblems(s) {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return [`${name}: "overlay" must be an object`];
   const problems = [];
   const max = { kicker: 40, headline: 70, tag: 50 };
-  for (const k of Object.keys(o)) if (!(k in max)) problems.push(`${name}: unknown overlay "${k}"`);
+  for (const k of Object.keys(o)) if (!(k in max) && k !== 'callouts') problems.push(`${name}: unknown overlay "${k}"`);
+  for (const [i, c] of (o.callouts ?? []).entries()) {
+    const at = `${name}: callout ${i + 1}`;
+    if (!c || typeof c.text !== 'string' || !c.text.trim()) { problems.push(`${at} has no text`); continue; }
+    if (c.text.length > 160) problems.push(`${at} is longer than 160 characters`);
+    if (PRIVATE_TEXT.some((re) => re.test(c.text))) problems.push(`${at} has text that must not be in a frame`);
+    if (!(c.from >= 0 && c.to > c.from + 1 && c.to <= s.seconds)) problems.push(`${at}: from and to must be inside the shot, at least 1 s apart`);
+    if (c.place !== undefined && !CALLOUT_PLACES.includes(c.place)) problems.push(`${at}: place must be one of ${CALLOUT_PLACES.join(', ')}`);
+  }
+  if (o.callouts !== undefined && !Array.isArray(o.callouts)) problems.push(`${name}: callouts must be a list`);
   for (const [k, n] of Object.entries(max)) {
     if (o[k] === undefined) continue;
     if (typeof o[k] !== 'string' || !o[k].trim()) { problems.push(`${name}: overlay ${k} must be a text`); continue; }
@@ -153,6 +164,37 @@ export function overlayProblems(s) {
   }
   if (o.headline && !o.kicker) problems.push(`${name}: a headline needs a kicker`);
   return problems;
+}
+
+export const CALLOUT_PLACES = ['bottom-left', 'top-right', 'middle-right'];
+
+// The steps of a card that appear one after another ("reveal": [{ file, at }]): each a full card
+// image that fades in at its time, over the card before it. Times rise and are inside the shot.
+export function revealProblems(s) {
+  if (s?.reveal === undefined) return [];
+  const name = `shot ${s.id}`;
+  if (s.kind !== 'card' || !Array.isArray(s.reveal) || s.reveal.length === 0) return [`${name}: reveal is a non-empty list, on a card only`];
+  const problems = [];
+  let last = 0;
+  for (const [i, r] of s.reveal.entries()) {
+    if (!r?.file) problems.push(`${name}: reveal ${i + 1} has no file`);
+    if (!(r?.at > last && r.at < s.seconds)) problems.push(`${name}: reveal ${i + 1} time must rise and be inside the shot`);
+    last = r?.at ?? last;
+  }
+  return problems;
+}
+
+// A callout box: a panel text shown over the live panel for a time (the evidence of a verdict).
+export function calloutHtml(text, place = 'bottom-left') {
+  const pos = { 'bottom-left': 'left:39px;bottom:39px', 'top-right': 'right:39px;top:39px', 'middle-right': 'right:39px;top:420px' }[place];
+  const lines = text.split(' · ').map((l) => `<div>${esc(l)}</div>`).join('');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>callout</title><style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
+body{font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;-webkit-font-smoothing:antialiased;color:#17181a}
+.c{position:absolute;${pos};max-width:820px;background:rgba(255,255,255,.97);border-left:10px solid #1d4ed8;border-radius:10px;padding:18px 28px;font-size:30px;line-height:1.35;box-shadow:0 8px 30px rgba(9,30,66,.35)}
+.c div+div{margin-top:8px}
+</style></head><body><div class="c">${lines}</div></body></html>
+`;
 }
 
 // The overlay image of one shot: the kicker and the headline at the top left, the provenance tag
@@ -190,7 +232,7 @@ export function planCut(manifest, { find, duration, draft = false, maxSeconds = 
     if (s.kind === 'card') {
       path = find([s.file]);
       if (!path) problems.push(`shot ${s.id}: card image missing: ${s.file} (run node scripts/render-cards.mjs)`);
-      if (voiceSeconds) seconds = voiceSeconds + 0.5;
+      if (voiceSeconds) seconds = Math.max(voiceSeconds + 0.5, s.minSeconds ?? 0);
     } else if (live) {
       path = live;
       seconds = Math.max(duration(live) ?? 0, voiceSeconds ?? 0);
@@ -201,7 +243,8 @@ export function planCut(manifest, { find, duration, draft = false, maxSeconds = 
       problems.push(`shot ${s.id}: live file missing: ${stem(s.file)} (${LIVE_EXT.join(', ')}) in the footage folder`);
     }
     if (!voice && !draft) problems.push(`shot ${s.id}: voice file missing: ${voiceStem(s)} (${VOICE_EXT.join(', ')}) in the footage folder`);
-    shots.push({ id: s.id, source, path, seconds: Math.round(seconds * 100) / 100, voice, voiceSeconds, rows: s.rows, expected: s.file, ...(s.overlay ? { overlay: s.overlay } : {}) });
+    shots.push({ id: s.id, source, path, seconds: Math.round(seconds * 100) / 100, voice, voiceSeconds, rows: s.rows, expected: s.file, ...(s.overlay ? { overlay: s.overlay } : {}), ...(s.reveal ? { reveal: s.reveal } : {}) });
+    for (const r of s.reveal ?? []) if (!find([r.file])) problems.push(`shot ${s.id}: reveal image missing: ${r.file} (run node scripts/render-cards.mjs)`);
   }
   const total = Math.round(shots.reduce((a, s) => a + s.seconds, 0) * 100) / 100;
   const limit = maxSeconds ?? manifest.targetSeconds + manifest.marginSeconds;
@@ -223,9 +266,9 @@ export function sentencesOf(text, ends = '.!?') {
 // The read-aloud sheet for the person who records the voice (docs/video/READ-ALOUD.md): each shot of
 // the main cut and each optional shot, its time window, and its sentences as plain lines. Made by
 // `node scripts/final-cut.mjs --read-aloud`; test/final-cut.test.js checks that the file is current.
-export function readAloud(manifest, voices) {
+export function readAloud(manifest, voices, sources = 'docs/VIDEO-SCRIPT.md and docs/video/shots.json') {
   const lines = [
-    '# Read-aloud sheet (made from docs/VIDEO-SCRIPT.md and docs/video/shots.json)',
+    `# Read-aloud sheet (made from ${sources})`,
     '',
     'Read each block in its time window, at a calm speed. Stop for a short breath between sentences.',
     'Each block must end before the next time; it may end up to 2 s early. Do not add words: each',
@@ -351,9 +394,10 @@ const has = (cmd) => spawnSync('which', [cmd]).status === 0;
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 // The video filter of one shot. Input 0 is the picture; inputs 2, 3, ... are the overlay images
-// (the draft badge, the story overlay), put on in that order. `overlays` is their number, or a list
-// with, for each, null (the whole shot) or the seconds [from, to] in which it shows. A card can get
-// a slow push-in, and each shot a dip from and to black of fadeSeconds.
+// (the draft badge, the story overlay, the steps of a card, the callouts), put on in that order.
+// `overlays` is their number, or a list with, for each, null (the whole shot) or the seconds
+// [from, to] in which it shows; such an image fades in and out in 0.3 s (to null: it stays). A card
+// can get a slow push-in, and each shot a dip from and to black of fadeSeconds.
 export function videoFilter(seconds, { still = false, overlays = 0, pushIn = 0, fade = 0 } = {}) {
   const windows = Array.isArray(overlays) ? overlays : Array(overlays).fill(null);
   const d = Number(seconds);
@@ -365,8 +409,15 @@ export function videoFilter(seconds, { still = false, overlays = 0, pushIn = 0, 
   let chain = `[0:v]${fit}${zoom},fps=30${still ? '' : `,tpad=stop_mode=clone:stop_duration=${d}`}[b0]`;
   let last = 'b0';
   for (const [i, w] of windows.entries()) {
-    const when = w ? `:enable='between(t,${w[0]},${w[1]})'` : '';
-    chain += `;[${last}][${i + 2}:v]overlay=0:0${when}[b${i + 1}]`;
+    let src = `${i + 2}:v`;
+    if (w) {
+      const [a, b] = w;
+      const f = b === null ? 0.3 : Math.min(0.3, (b - a) / 2);
+      const out = b === null ? '' : `,fade=t=out:st=${Math.round((b - f) * 1000) / 1000}:d=${f}:alpha=1`;
+      chain += `;[${src}]format=rgba,fade=t=in:st=${a}:d=${f}:alpha=1${out}[o${i + 1}]`;
+      src = `o${i + 1}`;
+    }
+    chain += `;[${last}][${src}]overlay=0:0[b${i + 1}]`;
     last = `b${i + 1}`;
   }
   const dip = fade > 0 ? `,fade=t=in:st=0:d=${fade},fade=t=out:st=${Math.max(0, Math.round((d - fade) * 1000) / 1000)}:d=${fade}` : '';
@@ -380,7 +431,7 @@ function segment(shot, file, out, { overlays = [], lufs = DEFAULT_LUFS, pushIn =
   const args = ['-y', '-v', 'error'];
   args.push(...(still ? ['-loop', '1', '-framerate', '30', '-t', d, '-i', file] : ['-i', file]));
   args.push(...(shot.voice ? ['-i', shot.voice] : ['-f', 'lavfi', '-t', d, '-i', 'anullsrc=r=48000:cl=stereo']));
-  for (const o of overlays) args.push('-i', o.file);
+  for (const o of overlays) args.push('-loop', '1', '-framerate', '30', '-t', d, '-i', o.file);
   const v = videoFilter(d, { still, overlays: overlays.map((o) => o.window ?? null), pushIn: still ? pushIn : 0, fade });
   const a = audioFilter(d, { voice: Boolean(shot.voice), lufs });
   args.push('-filter_complex', `${v};${a}`, '-map', '[v]', '-map', '[a]', '-t', d,
@@ -396,11 +447,17 @@ function main(args) {
   const outDir = opt('--out', join(root, 'video-build'));
   const maxSeconds = maxSecondsFrom(args);
 
-  const manifest = JSON.parse(readFileSync(join(root, 'docs/video/shots.json'), 'utf8'));
-  const voices = scriptVoices(readFileSync(join(root, 'docs/VIDEO-SCRIPT.md'), 'utf8'));
+  // --manifest and --script select another cut (the story film: docs/video/story-shots.json and
+  // docs/video/STORY-SCRIPT.md); --read-aloud-out is then the path of its read-aloud sheet.
+  const rel = (p) => p.slice(root.length).replace(/^\/+/, '');
+  const manifestPath = opt('--manifest', join(root, 'docs/video/shots.json'));
+  const scriptPath = opt('--script', join(root, 'docs/VIDEO-SCRIPT.md'));
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  const voices = scriptVoices(readFileSync(scriptPath, 'utf8'));
   if (args.includes('--read-aloud')) {
-    writeFileSync(join(root, 'docs/video/READ-ALOUD.md'), readAloud(manifest, voices));
-    console.log('Written: docs/video/READ-ALOUD.md');
+    const out = opt('--read-aloud-out', join(root, 'docs/video/READ-ALOUD.md'));
+    writeFileSync(out, readAloud(manifest, voices, `${rel(scriptPath)} and ${rel(manifestPath)}`));
+    console.log(`Written: ${rel(out)}`);
     return 0;
   }
   const rows = registerRows(readFileSync(join(root, 'docs/CLAIM-REGISTER.md'), 'utf8'));
@@ -445,6 +502,16 @@ function main(args) {
         '--force-device-scale-factor=1', '--window-size=1920,1080', `--screenshot=${file}`, html]);
     }
     const overlays = badge ? [{ file: badge, window: null }] : [];
+    const shoot = (html, png) => run(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
+      '--default-background-color=00000000', '--force-device-scale-factor=1', '--window-size=1920,1080', `--screenshot=${png}`, html]);
+    for (const r of s.reveal ?? []) overlays.push({ file: join(root, r.file), window: [r.at, null] });
+    for (const [k, c] of (s.overlay?.callouts ?? []).entries()) {
+      const html = join(work, `callout-${s.id}-${k}.html`);
+      const png = join(work, `callout-${s.id}-${k}.png`);
+      writeFileSync(html, calloutHtml(c.text, c.place));
+      shoot(html, png);
+      overlays.push({ file: png, window: [c.from, Math.min(c.to, s.seconds)] });
+    }
     if (s.overlay) {
       const head = manifest.headSeconds;
       const parts = head ? [['head', [0, Math.min(head, s.seconds)]], ['tag', null]] : [['all', null]];
@@ -458,7 +525,7 @@ function main(args) {
       }
     }
     const seg = join(work, `seg-${String(i).padStart(2, '0')}.mp4`);
-    segment(s, file, seg, { overlays, lufs, pushIn: manifest.cardPushIn ?? 0, fade: manifest.fadeSeconds ?? 0 });
+    segment(s, file, seg, { overlays, lufs, pushIn: s.reveal ? 0 : manifest.cardPushIn ?? 0, fade: manifest.fadeSeconds ?? 0 });
     list.push(`file '${seg.replace(/'/g, "'\\''")}'`);
   }
   writeFileSync(join(work, 'list.txt'), `${list.join('\n')}\n`);

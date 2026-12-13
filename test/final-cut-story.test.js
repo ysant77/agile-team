@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PRIVATE_TEXT, checkManifest, overlayHtml, overlayProblems, planCut, videoFilter } from '../scripts/final-cut.mjs';
+import { PRIVATE_TEXT, calloutHtml, checkManifest, overlayHtml, overlayProblems, planCut, revealProblems, videoFilter } from '../scripts/final-cut.mjs';
 
 const shot = (id, overlay, extra = {}) => ({ id, kind: 'card', file: `docs/video/cards/${id}.png`, seconds: 5, rows: [2], ...(overlay ? { overlay } : {}), ...extra });
 
@@ -64,11 +64,34 @@ test('the video filter: no story layer gives the plain chain; overlays, push-in 
   assert.match(f, /zoompan=z='1\+0\.05\*on\/120'/);
   assert.match(f, /\[b0\]\[2:v\]overlay=0:0\[b1\];\[b1\]\[3:v\]overlay=0:0\[b2\];\[b2\]format=yuv420p,fade=t=in:st=0:d=0\.3,fade=t=out:st=3\.7:d=0\.3\[v\]$/);
   assert.doesNotMatch(videoFilter(4, { still: false, pushIn: 0.05 }), /zoompan/);
-  assert.match(videoFilter(6, { overlays: [[0, 4.5], null] }), /\[b0\]\[2:v\]overlay=0:0:enable='between\(t,0,4\.5\)'\[b1\];\[b1\]\[3:v\]overlay=0:0\[b2\]/);
+  assert.match(videoFilter(6, { overlays: [[0, 4.5], null] }),
+    /\[2:v\]format=rgba,fade=t=in:st=0:d=0\.3:alpha=1,fade=t=out:st=4\.2:d=0\.3:alpha=1\[o1\];\[b0\]\[o1\]overlay=0:0\[b1\];\[b1\]\[3:v\]overlay=0:0\[b2\]/);
+  assert.match(videoFilter(15, { still: true, overlays: [[5, null]] }), /\[2:v\]format=rgba,fade=t=in:st=5:d=0\.3:alpha=1\[o1\]/);
 });
 
 test('the plan carries the overlay of each shot', () => {
   const m = { targetSeconds: 60, marginSeconds: 5, shots: [shot('1', { kicker: 'x', tag: 'Prepared card' })] };
   const plan = planCut(m, { find: (n) => n[0], duration: () => 3 });
   assert.deepEqual(plan.shots[0].overlay, { kicker: 'x', tag: 'Prepared card' });
+});
+
+test('a callout is a short panel text inside the shot, at a known place, with no private item', () => {
+  const s = (c) => shot('5', { tag: 'Prepared card', callouts: [c] }, { seconds: 20 });
+  assert.deepEqual(overlayProblems(s({ text: 'Checks: 9 verified · Next: claim again', from: 8, to: 14, place: 'middle-right' })), []);
+  assert.deepEqual(overlayProblems(s({ text: '', from: 1, to: 3 })), ['shot 5: callout 1 has no text']);
+  assert.deepEqual(overlayProblems(s({ text: 'x', from: 5, to: 25 })), ['shot 5: callout 1: from and to must be inside the shot, at least 1 s apart']);
+  assert.deepEqual(overlayProblems(s({ text: 'x', from: 1, to: 3, place: 'centre' })), ['shot 5: callout 1: place must be one of bottom-left, top-right, middle-right']);
+  assert.deepEqual(overlayProblems(s({ text: `case ${'ABC'}-${'12'}`, from: 1, to: 3 })), ['shot 5: callout 1 has text that must not be in a frame']);
+  const html = calloutHtml('A · B <c>', 'top-right');
+  assert.match(html, /<div>A<\/div><div>B &lt;c&gt;<\/div>/);
+  assert.match(html, /right:39px;top:39px/);
+  assert.doesNotMatch(html, /https?:|<img|<script|<link|url\(|@import/i);
+});
+
+test('the steps of a card appear at rising times inside the card', () => {
+  const card = (reveal) => ({ id: '3', kind: 'card', seconds: 16, reveal });
+  assert.deepEqual(revealProblems(card([{ file: 'a.png', at: 5 }, { file: 'b.png', at: 10 }])), []);
+  assert.deepEqual(revealProblems(card([{ file: 'a.png', at: 10 }, { file: 'b.png', at: 5 }])), ['shot 3: reveal 2 time must rise and be inside the shot']);
+  assert.deepEqual(revealProblems({ id: '2', kind: 'live', seconds: 9, reveal: [{ file: 'a.png', at: 2 }] }), ['shot 2: reveal is a non-empty list, on a card only']);
+  assert.deepEqual(revealProblems(card([{ at: 3 }])), ['shot 3: reveal 1 has no file']);
 });
