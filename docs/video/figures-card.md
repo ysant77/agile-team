@@ -24,4 +24,4 @@ and 24 of `docs/CLAIM-REGISTER.md`.
 
 Image: `docs/video/cards/figures-card.png` (1920x1080), made by `node scripts/render-cards.mjs`.
 
-The line on the 16 expected verdicts is draft 5 wording (12 Dec). The owner has not yet approved it.
+The line on the 16 expected verdicts is draft 5 wording (12 Dec). The owner approved it on 13 Dec.

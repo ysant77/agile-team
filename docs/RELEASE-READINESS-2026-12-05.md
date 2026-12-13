@@ -147,6 +147,12 @@ deploy record:
 - `docs/PRIVACY.md`: "The app does not store names". The app store still keeps no names, but the
   verdict comment that the app writes into Jira now has display names. The owner decides the
   words.
+
+  > **Correction (13 Dec 2026).** The sentence above, of 5 Dec, says that the app store keeps no
+  > names. That is not true for production 2.6.0: the progress record of each claim
+  > (`claim-progress:<claim id>`) keeps the verdict comment text with display names until the app
+  > is uninstalled (`docs/PRIVACY.md`). The fix (PR 189) is in `main` and is not deployed. The
+  > record of 5 Dec is not otherwise changed.
 - `docs/PRODUCTION-CHECKLIST.md`, scope table: `read:jira-user` is also used for the display name
   in the verdict comment, not only for `/myself`.
 - `docs/CLAIM-REGISTER.md` and `docs/SUBMISSION.md`, Appendix B: the new version and the claims of
