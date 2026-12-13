@@ -62,7 +62,7 @@ export function VerdictSection({ view, ui, heading = 'Verdict' }) {
         h(Text, null, `Why: ${view.why}`))),
     // 2. Design change of 30 Nov: what a person must do comes directly after the reason, so it is
     // visible without a scroll.
-    h(Box, { xcss: s.accent({ border: 'color.border.information' }) },
+    h(Box, { xcss: s.card },
       h(Stack, { space: 'space.075' },
         h(Inline, { space: 'space.100', alignBlock: 'center' },
           h(Icon, { glyph: 'person', label: '', color: 'color.icon.information' }),

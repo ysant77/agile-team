@@ -45,9 +45,12 @@ function App() {
   // Which collapsible sections are open (presentation only); a key that is not set takes its default.
   const [open, setOpen] = useState({});
   const [loadError, setLoadError] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const load = () => invoke('getPanel').then((d) => { setData(d); setLoadError(null); })
     .catch((e) => setLoadError(String(e?.message ?? e ?? 'unknown error')));
+  // Reads the panel again (the same resolver as the first load), for example after a claim.
+  const refresh = () => { setRefreshing(true); return Promise.all([load(), loadDrafts()]).finally(() => setRefreshing(false)); };
   const loadDrafts = () => invoke('getTicketDrafts').then((r) => setDrafts(r?.drafts ?? []));
   useEffect(() => {
     load();
@@ -273,6 +276,9 @@ function App() {
   };
   return (
     <Stack space="space.200">
+      <Inline alignInline="end">
+        <Button appearance="subtle" onClick={refresh} isDisabled={refreshing}>{refreshing ? 'Refreshing…' : 'Refresh'}</Button>
+      </Inline>
       {panelSections(Boolean(view)).map((k) => sections[k])}
     </Stack>
   );
