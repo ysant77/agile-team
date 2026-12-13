@@ -136,6 +136,9 @@ test('the sample keeps "account A" as text (the panel gives the sample no User c
   assert.ok(!rows.some(([n]) => n === 'User'));
   assert.ok(rows.some(([n, t]) => n === 'Text' && t === 'pr_link: PR #17 linked by account A (audit seq 1)'));
   const panel = readFileSync(new URL('../src/frontend/panel.jsx', import.meta.url), 'utf8');
-  assert.match(panel, /<SampleSection [^]*?ui=\{\{ Button, Heading, Inline, Lozenge, SectionMessage, Stack, Text \}\}/);
+  // The sample gets a list of components with no User and no spread object that could carry one.
+  const sampleUi = /<SampleSection [^]*?ui=\{\{ ([^}]*) \}\}/.exec(panel);
+  assert.ok(sampleUi, 'the sample is given its components in the panel');
+  assert.doesNotMatch(sampleUi[1], /\bUser\b|\.\.\./);
   assert.match(panel, /<VerdictSection key="verdict" view=\{view\} ui=\{\{ [^}]*User \}\}/);
 });
