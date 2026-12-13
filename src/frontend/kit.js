@@ -42,7 +42,7 @@ export function styles(xcss = identity) {
     stat: xcss({ borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'radius.medium', paddingBlock: 'space.100', paddingInline: 'space.150', minWidth: '72px', flexGrow: '1', backgroundColor: 'elevation.surface' }),
     row: xcss({ paddingBlock: 'space.050' }),
     divider: xcss({ borderTopColor: 'color.border', borderTopStyle: 'solid', borderTopWidth: 'border.width', paddingBlockStart: 'space.150' }),
-    mark: xcss({ paddingBlockStart: 'space.025', flexShrink: '0' }),
+    mark: xcss({ paddingBlockStart: 'space.025' }),
     grow: xcss({ flexGrow: '1', minWidth: '0' }),
   };
 }
