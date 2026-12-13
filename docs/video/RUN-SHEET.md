@@ -38,6 +38,10 @@ work items still show account ids, so the rule below stays: no verdict comment i
 The voice (draft 5, approved by the owner on 13 Dec): "Version 2.6.0, installed on a new site in our
 own organization. The panel is open. No claim is made on this site."
 
+The label (approved by the owner on 13 Dec): "Recorded on production 2.6.0, 9 Dec", at the bottom right, in the
+same style as the label of shots 4, 5 and 5a. It is put on the footage in the cut, not on screen
+during the recording.
+
 Steps:
 
 1. Make a new free site (or use a site that does not have the app). The administrator account
