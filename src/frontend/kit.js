@@ -39,7 +39,7 @@ export function styles(xcss = identity) {
     sunken: xcss({ borderRadius: 'radius.medium', padding: 'space.150', backgroundColor: 'elevation.surface.sunken' }),
     accent: (tone) => xcss({ borderColor: tone.border, borderStyle: 'solid', borderWidth: 'border.width', borderLeftWidth: 'border.width.selected', borderRadius: 'radius.medium', padding: 'space.200', backgroundColor: 'elevation.surface.raised' }),
     banner: (tone) => xcss({ borderRadius: 'radius.medium', paddingBlock: 'space.150', paddingInline: 'space.200', backgroundColor: tone.background }),
-    stat: xcss({ borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'radius.medium', paddingBlock: 'space.100', paddingInline: 'space.150', minWidth: '72px', flexGrow: '1', backgroundColor: 'elevation.surface' }),
+    stat: xcss({ borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'radius.medium', paddingBlock: 'space.100', paddingInline: 'space.150', minWidth: '128px', flexGrow: '1', backgroundColor: 'elevation.surface' }),
     row: xcss({ paddingBlock: 'space.050' }),
     full: xcss({ paddingBlock: 'space.050', width: '100%' }),
     divider: xcss({ borderTopColor: 'color.border', borderTopStyle: 'solid', borderTopWidth: 'border.width', paddingBlockStart: 'space.150' }),
