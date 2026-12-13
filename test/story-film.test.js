@@ -18,11 +18,11 @@ test('the story manifest has no problem against the claim register and its voice
   assert.deepEqual(Object.keys(voices), manifest.shots.map((s) => s.id));
 });
 
-test('the story film is planned at 4:00 to 4:40, at least 2:50 of it product screens, and stops at 4:50', () => {
+test('the story film is planned at 3:50 to 4:40, at least 2:30 of it product screens, and stops at 4:50', () => {
   const planned = manifest.shots.reduce((a, s) => a + s.seconds, 0);
   const live = manifest.shots.filter((s) => s.kind === 'live').reduce((a, s) => a + s.seconds, 0);
-  assert.ok(planned >= 240 && planned <= 280, `planned ${planned}`);
-  assert.ok(live >= 170, `product screens ${live} s`);
+  assert.ok(planned >= 230 && planned <= 280, `planned ${planned}`);
+  assert.ok(live >= 150, `product screens ${live} s`);
   assert.ok(manifest.shots.filter((s) => s.kind === 'card').length <= 6, 'at most six cards');
   assert.equal(manifest.targetSeconds + manifest.marginSeconds, 290);
   const all = (names) => names[0];

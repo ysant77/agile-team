@@ -25,12 +25,14 @@ fallback.
 > named test, and links the pull request. The claimant comments claim: done. Named checks read the
 > evidence and give one of three answers: Supported, Contradicted or Cannot verify.
 
-> [4, U01 setup] On a new bug, account A records the criterion and links pull request 17. That has to
-> be a person other than the claimant. Otherwise the criteria and the link do not count. Then the
-> claimant asks for a verdict.
+> [4, U01 setup] On a new bug, account A records the criterion and links pull request 17. First the
+> criterion is saved, with its named test. Then the pull request is linked. That has to be a person
+> other than the claimant. Otherwise the criteria and the link do not count. Then the claimant asks
+> for a verdict.
 
 > [5, U04 verdict] U04 comes back Contradicted. The panel says why. The named test passes on the old
-> code too. So it does not show the fix. The app checks after the merge. It does not block a merge.
+> code too. So it does not show the fix. Under the verdict, the panel lists what was proved, what
+> failed, and what was not checked. The app checks after the merge. It does not block a merge.
 
 > [6, U01 verdict] U01 is different. The named test fails on the old code and passes on the new code.
 > The panel lists 11 verified checks. Old tests still hold, changed lines are covered, and the report
@@ -39,9 +41,9 @@ fallback.
 
 > [7, U12] Case U12 has a money rule. A person who is not the claimant must sign off the merged
 > commit. The first claim is Cannot verify, because no sign-off is recorded. Account A signs off. The
-> claimant claims again, and now it is Supported.
+> claimant claims again, and now it is Supported. The panel keeps both verdicts, in order.
 
-> [8, U12 refused] The claimant cannot sign off their own claim.
+> [8, U12 refused] The claimant cannot sign off their own claim. Another person must sign off.
 
 > [9, advice card] Three Rovo agents help the team. The Agile PM drafts tickets with checkable
 > criteria. The Code Reviewer gives advice. The Team Lead gives an opinion when pull requests compete.
@@ -79,6 +81,8 @@ fallback.
 | The claimant comments claim: done. | row 28; docs/JUDGE-PATH.md |
 | Named checks read the evidence and give one of three answers: Supported, Contradicted or Cannot verify. | rows 1, 2 |
 | On a new bug, account A records the criterion and links pull request 17. | screen |
+| First the criterion is saved, with its named test. | screen; row 28 |
+| Then the pull request is linked. | screen; row 12 |
 | That has to be a person other than the claimant. | rows 25, 12 |
 | Otherwise the criteria and the link do not count. | rows 25, 12 |
 | Then the claimant asks for a verdict. | row 28 |
@@ -86,6 +90,7 @@ fallback.
 | The panel says why. | panel |
 | The named test passes on the old code too. | row 23; panel |
 | So it does not show the fix. | row 23 |
+| Under the verdict, the panel lists what was proved, what failed, and what was not checked. | panel |
 | The app checks after the merge. | row 24 |
 | It does not block a merge. | row 24 |
 | U01 is different. | screen |
@@ -100,7 +105,9 @@ fallback.
 | The first claim is Cannot verify, because no sign-off is recorded. | rows 11, 2; panel |
 | Account A signs off. | row 11; screen |
 | The claimant claims again, and now it is Supported. | row 11 |
+| The panel keeps both verdicts, in order. | panel |
 | The claimant cannot sign off their own claim. | row 11 |
+| Another person must sign off. | row 11 |
 | Three Rovo agents help the team. | row 38 |
 | The Agile PM drafts tickets with checkable criteria. | row 38 |
 | The Code Reviewer gives advice. | row 38 |
