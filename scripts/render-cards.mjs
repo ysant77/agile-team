@@ -11,7 +11,10 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-export const CARDS = ['opening-card', 'figures-card', 'advice-card', 'end-card'];
+export const CARDS = ['opening-card', 'figures-card', 'advice-card', 'end-card', 'pain-card', 'how-card', 'try-card'];
+// Cards whose diagram rows are steps that the film shows one after another: <name>-step<k>.png
+// shows rows 1 to k (the later rows are hidden but keep their place, so the layout does not move).
+export const STEP_CARDS = { 'how-card': 3 };
 const dir = new URL('../docs/video/', import.meta.url);
 const out = new URL('../docs/video/cards/', import.meta.url);
 
@@ -63,7 +66,7 @@ export function statLine(line) {
 
 // Paragraphs (blank line apart; lines of one paragraph keep their breaks), tables of "|" lines.
 // A paragraph that is all bold is the title; one that is all italic is a note in smaller type.
-export function cardHtml(text, source = null) {
+export function cardHtml(text, source = null, { shownRows = null } = {}) {
   const blocks = text.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
   let first = true;
   const body = blocks.map((b) => {
@@ -137,7 +140,7 @@ div.boxes{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .arrow{font-size:48px;color:#1d4ed8;font-weight:700}
 p.caption{font-size:32px;color:#5b5f66;margin:14px 0 0;font-style:italic}
 footer{position:absolute;left:150px;right:150px;bottom:48px;font-size:22px;color:#7a7e85;border-top:2px solid #d9d6cc;padding-top:18px}
-</style></head><body>
+${shownRows ? `div.row:nth-of-type(n+${shownRows + 1}){visibility:hidden}\n` : ''}</style></head><body>
 <main>
 ${body}
 </main>
@@ -149,9 +152,11 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 
 if (fileURLToPath(import.meta.url) === process.argv[1]) {
   mkdirSync(out, { recursive: true });
-  for (const name of CARDS) {
-    const md = readFileSync(new URL(`${name}.md`, dir), 'utf8');
-    const html = cardHtml(cardText(md), cardSource(md));
+  const jobs = CARDS.flatMap((name) => [[name, name, null],
+    ...Array.from({ length: (STEP_CARDS[name] ?? 1) - 1 }, (_, i) => [name, `${name}-step${i + 1}`, i + 1])]);
+  for (const [card, name, shownRows] of jobs) {
+    const md = readFileSync(new URL(`${card}.md`, dir), 'utf8');
+    const html = cardHtml(cardText(md), cardSource(md), { shownRows });
     const htmlFile = new URL(`${name}.html`, out);
     writeFileSync(htmlFile, html);
     if (process.argv.includes('--html') || !existsSync(CHROME)) { console.log(`${name}.html`); continue; }
