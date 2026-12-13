@@ -57,7 +57,13 @@ export function evidenceFacts(view) {
 export function namedTests(view) {
   const lines = [...(view?.proved ?? []), ...(view?.failed ?? []), ...(view?.notChecked ?? [])].filter((l) => typeof l === 'string');
   const seen = [];
-  for (const l of lines) for (const m of l.matchAll(/test_passes\(([A-Za-z0-9_]+)\)/g)) if (!seen.includes(m[1])) seen.push(m[1]);
+  // A check can name several tests: "test_passes(test_a, test_b)". A name cut short by the stored
+  // text keeps its mark ("test_c..."), so the list is never shorter than the check.
+  for (const l of lines) {
+    for (const m of l.matchAll(/test_passes\(([^):]*)/g)) {
+      for (const name of m[1].split(',').map((x) => x.trim())) if (/^test_\w+(\.\.\.|…)?$/.test(name) && !seen.includes(name)) seen.push(name);
+    }
+  }
   return seen;
 }
 

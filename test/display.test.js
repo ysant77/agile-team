@@ -98,6 +98,8 @@ test('the evidence card holds only facts that are in the data', () => {
     ['Checker', 'verifier/2'], ['Evidence read', '2026-12-04 13:50 UTC'],
   ]);
   assert.deepEqual(namedTests(view), ['test_transfer_accepts_a_typed_account_number']);
+  // Several names in one check; a name cut short by the stored text keeps its mark.
+  assert.deepEqual(namedTests({ proved: ['AC1 test_passes(test_a, test_b, test_c...: passed'], failed: [], notChecked: ['x test_passes(test_b)'] }), ['test_a', 'test_b', 'test_c...']);
   // A record with no commits, no evidence record and no checker gives no such fact.
   const bare = verdictView({ result: 'cannot_verify', reason: 'no PR', checks: [] });
   assert.deepEqual(evidenceFacts(bare), []);

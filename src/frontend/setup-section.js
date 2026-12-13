@@ -52,7 +52,7 @@ export function SetupSection({ acs, acText, onAcText, onSave, prLink, prRef, prR
         ? h(SectionMessage, { key: 'noacs', appearance: 'warning' }, h(Text, null, 'No acceptance criteria with checks yet. A "done" claim will be contradicted.'))
         : h(DynamicTable, {
           key: 'table',
-          head: { cells: [{ key: 'id', content: 'AC' }, { key: 's', content: 'Statement' }, { key: 'c', content: 'Check' }] },
+          head: { cells: [{ key: 'id', content: 'AC', width: 10 }, { key: 's', content: 'Statement', width: 55 }, { key: 'c', content: 'Check', width: 35 }] },
           rows: list.map((a) => ({ key: a.acId, cells: [
             { key: 'id', content: a.acId }, { key: 's', content: a.statement },
             { key: 'c', content: `${a.check?.type}(${(a.check?.args ?? []).join(', ')})` }] })),
@@ -65,7 +65,7 @@ export function SetupSection({ acs, acText, onAcText, onSave, prLink, prRef, prR
     step('pr', false,
       h(Heading, { as: 'h4', size: 'xsmall' }, '2. Linked pull request'),
       prLink
-        ? h(Inline, { key: 'link', space: 'space.050' },
+        ? h(Inline, { key: 'link', space: 'space.075', alignBlock: 'center', shouldWrap: true },
           h(Text, null, `PR #${prLink.prNumber}, linked by`),
           h(Person, { accountId: prLink.by, ui }),
           h(Text, null, `(audit seq ${prLink.auditSeq})${prLink.count > 1 ? `; ${prLink.count} links, the latest counts` : ''}. A claim counts it only when the claimant did not make it.`))
