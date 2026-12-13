@@ -8,7 +8,7 @@ import { Card, kit, styles } from './kit.js';
 
 // The monitor page (src/monitor.js gives the data). Layout of 13 Dec: the counts per verdict, the
 // audit chain, then the recent claims, the work items, the human decisions and the assignment in
-// tabs. Presentation only: the data and every text from src/monitor.js stay as they are.
+// tabs. Jira shows the page title above the page. Presentation only: the data and every text from src/monitor.js stay as they are.
 const LOOK = { Box, Button, Heading, Icon, Inline, Lozenge, SectionMessage, Spinner, Stack, Text, xcss };
 const ORDER = ['supported', 'contradicted', 'cannot_verify'];
 
@@ -73,10 +73,7 @@ function App() {
   return (
     <Stack space="space.300">
       <Inline spread="space-between" alignBlock="center">
-        <Stack space="space.050">
-          <Heading as="h2">Agile team monitor</Heading>
-          <Text size="small" color="color.text.subtle">{`Read at ${data.readAt.slice(0, 19).replace('T', ' ')} UTC.`}</Text>
-        </Stack>
+        <Text size="small" color="color.text.subtle">{`Read at ${data.readAt.slice(0, 19).replace('T', ' ')} UTC.`}</Text>
         <Button onClick={load} isDisabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</Button>
       </Inline>
 
@@ -111,7 +108,7 @@ function App() {
           <Tab>Assignment</Tab>
         </TabList>
         <TabPanel>
-          <Box xcss={s.row}>
+          <Box xcss={s.full}>
             <DynamicTable
               head={{ cells: [
                 { key: 'k', content: 'Work item', isSortable: true }, { key: 't', content: 'Claim', isSortable: true },
@@ -127,7 +124,7 @@ function App() {
           </Box>
         </TabPanel>
         <TabPanel>
-          <Box xcss={s.row}>
+          <Box xcss={s.full}>
             <DynamicTable
               head={{ cells: [
                 { key: 'k', content: 'Ticket', isSortable: true }, { key: 'o', content: 'Scripted or live' }, { key: 't', content: 'Twin' },
@@ -156,7 +153,7 @@ function App() {
           </Box>
         </TabPanel>
         <TabPanel>
-          <Box xcss={s.row}>
+          <Box xcss={s.full}>
             <Stack space="space.150">
               <DynamicTable
                 head={{ cells: [
@@ -183,7 +180,7 @@ function App() {
           </Box>
         </TabPanel>
         <TabPanel>
-          <Box xcss={s.row}>
+          <Box xcss={s.full}>
             <Stack space="space.150">
               <Text>{`Recorded outcomes: ${data.outcomes}. Reward r = 0.4 x on_time + 0.6 x quality; decay 0.95; Beta(1, 1) prior.`}</Text>
               <DynamicTable

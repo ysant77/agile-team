@@ -47,7 +47,7 @@ export function VerdictSection({ view, ui, heading = 'Verdict', action = null })
   const tabsId = heading === 'Verdict' ? 'verdict-tabs' : `sample-tabs-${heading.length}`;
   const stat = (key, n, label, mark) => h(Box, { key, xcss: s.stat },
     h(Inline, { space: 'space.075', alignBlock: 'center' },
-      h(Icon, { glyph: mark.glyph, label: '', color: mark.color, size: 'small' }),
+      h(Icon, { glyph: mark.glyph, label: '', color: n > 0 ? mark.color : 'color.icon.disabled', size: 'small' }),
       h(Text, { weight: 'bold', size: 'large' }, String(n))),
     h(Text, { size: 'small', color: 'color.text.subtle' }, label));
 

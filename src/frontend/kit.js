@@ -41,6 +41,7 @@ export function styles(xcss = identity) {
     banner: (tone) => xcss({ borderRadius: 'radius.medium', paddingBlock: 'space.150', paddingInline: 'space.200', backgroundColor: tone.background }),
     stat: xcss({ borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'radius.medium', paddingBlock: 'space.100', paddingInline: 'space.150', minWidth: '72px', flexGrow: '1', backgroundColor: 'elevation.surface' }),
     row: xcss({ paddingBlock: 'space.050' }),
+    full: xcss({ paddingBlock: 'space.050', width: '100%' }),
     divider: xcss({ borderTopColor: 'color.border', borderTopStyle: 'solid', borderTopWidth: 'border.width', paddingBlockStart: 'space.150' }),
     mark: xcss({ paddingBlockStart: 'space.025' }),
     grow: xcss({ flexGrow: '1', minWidth: '0' }),

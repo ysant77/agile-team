@@ -11,7 +11,7 @@ import { DraftSection } from './draft-section.js';
 import { SampleSection } from './sample-section.js';
 import { ActionMessage, NO_CLAIMS_TEXT, SetupSection, panelSections } from './setup-section.js';
 import { acEditorText } from '../ticket-spec.js';
-import { Card, Section, kit } from './kit.js';
+import { Card, Section, kit, styles } from './kit.js';
 import { historyRows } from './display.js';
 
 // The UI Kit components and xcss that the sections lay out with (src/frontend/kit.js).
@@ -58,6 +58,7 @@ function App() {
   }, []);
 
   const K = kit(LOOK);
+  const LOOKS = styles(K.xcss);
   if (!data && loadError) {
     return (
       <SectionMessage appearance="error" title="The panel could not load">
@@ -187,14 +188,16 @@ function App() {
           <Text color="color.text.subtle">{NO_CLAIMS_TEXT}</Text>
         ) : (
           <Stack space="space.150">
-            {history.slice(0, allHistory ? history.length : HISTORY_SHORT).map((v) => (
-              <Stack key={v.key} space="space.050">
-                <Inline space="space.100" alignBlock="center" shouldWrap>
-                  <Lozenge appearance={v.lozenge}>{v.label}</Lozenge>
-                  <Text size="small" color="color.text.subtle">{v.meta}</Text>
-                </Inline>
-                <Text size="small">{v.reason}</Text>
-              </Stack>
+            {history.slice(0, allHistory ? history.length : HISTORY_SHORT).map((v, i) => (
+              <Box key={v.key} xcss={i ? LOOKS.divider : undefined}>
+                <Stack space="space.075">
+                  <Inline space="space.100" alignBlock="center" shouldWrap>
+                    <Lozenge appearance={v.lozenge}>{v.label}</Lozenge>
+                    <Text size="small" color="color.text.subtle">{v.meta}</Text>
+                  </Inline>
+                  <Text size="small">{v.reason}</Text>
+                </Stack>
+              </Box>
             ))}
             {history.length > HISTORY_SHORT && (
               <Inline><Button appearance="subtle" onClick={toggle('history', false)}>{allHistory ? 'Show fewer' : `Show all ${history.length}`}</Button></Inline>
