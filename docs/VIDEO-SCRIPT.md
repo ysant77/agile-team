@@ -1,9 +1,9 @@
 # Demo video: shot list and narration (7 Dec 2026, draft 2; draft 5 lines of 12 Dec)
 
-> **Draft 5 wording (12 Dec 2026): not yet approved by the owner.** The shot 8 voice, the extra
-> line of the figures card and the "Recorded on production 2.5.0, 4 Dec" label of shots 4, 5 and 5a
-> are the wording of video draft 5. The owner has not approved this wording. Until the owner
-> approves it, treat it as a draft; the earlier wording is in the history of this file.
+> **Draft 5 wording: approved by the owner on 13 Dec 2026.** The shot 8 voice, the extra line of
+> the figures card and the "Recorded on production 2.5.0, 4 Dec" label of shots 4, 5 and 5a are the
+> wording of video draft 5. The owner approved draft 5 as it is, with the label position and the
+> automation cursor in shot 8. The earlier wording is in the history of this file.
 
 This version replaces the shot list of 4 Dec (fourth version). It keeps the order of the shots and
 changes four things, from the review of the 4 Dec draft:
