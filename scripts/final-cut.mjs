@@ -27,6 +27,13 @@
 // need a Chrome or Chromium browser ($CHROME), as the cards do. The ffmpeg on this machine has no
 // text filter (drawtext, subtitles), so the captions are a sidecar file and a soft track, not
 // burned in.
+//
+// Story layer (optional, per shot in the manifest): "overlay" { kicker, headline, tag } is drawn
+// over the shot as one transparent image made by the headless browser: the kicker and the headline
+// at the top left, the provenance tag ("Recorded on production 2.5.0, 4 Dec", "Prepared card") at
+// the bottom right. When any shot has an overlay, every shot needs a tag. The manifest may also set
+// "fadeSeconds" (a dip to and from black at each cut, at most 1 s) and "cardPushIn" (a slow zoom on
+// card shots, at most 0.1, that is 10 %).
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -82,7 +89,15 @@ export function checkManifest(manifest, { rows, voices = null } = {}) {
     if (s.optional && s.kind !== 'live') problems.push(`${name}: only a live shot can be optional`);
     if (voices && !voices[s.id]) problems.push(`${name}: no voice text in docs/VIDEO-SCRIPT.md`);
     problems.push(...editProblems(s));
+    problems.push(...overlayProblems(s));
   }
+  if (manifest.shots.some((s) => s.overlay) && manifest.shots.some((s) => !s.overlay?.tag)) {
+    problems.push(`a shot has an overlay, so every shot needs a provenance tag; no tag: ${manifest.shots.filter((s) => !s.overlay?.tag).map((s) => s.id).join(', ')}`);
+  }
+  const fade = manifest.fadeSeconds;
+  if (fade !== undefined && !(typeof fade === 'number' && fade >= 0 && fade <= 1)) problems.push(`fadeSeconds ${fade} is not a number from 0 to 1`);
+  const push = manifest.cardPushIn;
+  if (push !== undefined && !(typeof push === 'number' && push >= 0 && push <= 0.1)) problems.push(`cardPushIn ${push} is not a number from 0 to 0.1`);
   const lufs = manifest.loudnessLufs;
   if (lufs !== undefined && !(typeof lufs === 'number' && lufs >= -24 && lufs <= -10)) problems.push(`loudnessLufs ${lufs} is not a number from -24 to -10`);
   return problems;
@@ -113,6 +128,47 @@ export function editProblems(s) {
   return problems;
 }
 
+// Text that must never be in a frame: a site address, an email, an account id, an install link,
+// a Jira work item key. The demo case names (U01, U04, U12) are not keys.
+export const PRIVATE_TEXT = [/atlassian\.net/i, /[\w.+-]+@[\w-]+\.[\w.]+/, /\b[0-9]{6}:[0-9a-f-]{8,}/i, /\b[0-9a-f]{24}\b/i, /developer\.atlassian\.com|\/install\b|installation link/i, /\b[A-Z][A-Z0-9]+-[0-9]+\b/];
+
+// The overlay of one shot ("overlay": kicker, headline, tag): short strings, no private text.
+export function overlayProblems(s) {
+  const o = s?.overlay;
+  if (o === undefined) return [];
+  const name = `shot ${s.id}`;
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return [`${name}: "overlay" must be an object`];
+  const problems = [];
+  const max = { kicker: 40, headline: 70, tag: 50 };
+  for (const k of Object.keys(o)) if (!(k in max)) problems.push(`${name}: unknown overlay "${k}"`);
+  for (const [k, n] of Object.entries(max)) {
+    if (o[k] === undefined) continue;
+    if (typeof o[k] !== 'string' || !o[k].trim()) { problems.push(`${name}: overlay ${k} must be a text`); continue; }
+    if (o[k].length > n) problems.push(`${name}: overlay ${k} is longer than ${n} characters`);
+    if (PRIVATE_TEXT.some((re) => re.test(o[k]))) problems.push(`${name}: overlay ${k} has text that must not be in a frame`);
+  }
+  if (o.headline && !o.kicker) problems.push(`${name}: a headline needs a kicker`);
+  return problems;
+}
+
+// The overlay image of one shot: the kicker and the headline at the top left, the provenance tag
+// at the bottom right (the style of the version labels of the 13 Dec cut). Transparent elsewhere.
+export function overlayHtml(overlay = {}) {
+  const head = overlay.kicker
+    ? `<div class="head"><div class="kicker">${esc(overlay.kicker)}</div>${overlay.headline ? `<div class="headline">${esc(overlay.headline)}</div>` : ''}</div>`
+    : '';
+  const tag = overlay.tag ? `<div class="tag">${esc(overlay.tag)}</div>` : '';
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>overlay</title><style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
+body{font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;-webkit-font-smoothing:antialiased;color:#ffffff}
+.head{position:absolute;left:39px;top:39px;max-width:1100px;background:rgba(23,43,77,.9);border-radius:10px;padding:14px 24px 16px}
+.kicker{font-size:22px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#9fc3ff}
+.headline{font-size:34px;line-height:1.2;margin-top:6px}
+.tag{position:absolute;right:39px;bottom:39px;background:rgba(23,43,77,.9);font-size:30px;line-height:1.2;padding:10.5px 24.5px;border-radius:10px}
+</style></head><body>${head}${tag}</body></html>
+`;
+}
+
 // The cut: which shots, from which source, for how long, and the problems that stop a final cut.
 //   find(names)   the first of the file names that exists, or null
 //   duration(p)   the length of a media file in seconds, or null
@@ -141,7 +197,7 @@ export function planCut(manifest, { find, duration, draft = false, maxSeconds = 
       problems.push(`shot ${s.id}: live file missing: ${stem(s.file)} (${LIVE_EXT.join(', ')}) in the footage folder`);
     }
     if (!voice && !draft) problems.push(`shot ${s.id}: voice file missing: ${voiceStem(s)} (${VOICE_EXT.join(', ')}) in the footage folder`);
-    shots.push({ id: s.id, source, path, seconds: Math.round(seconds * 100) / 100, voice, voiceSeconds, rows: s.rows, expected: s.file });
+    shots.push({ id: s.id, source, path, seconds: Math.round(seconds * 100) / 100, voice, voiceSeconds, rows: s.rows, expected: s.file, ...(s.overlay ? { overlay: s.overlay } : {}) });
   }
   const total = Math.round(shots.reduce((a, s) => a + s.seconds, 0) * 100) / 100;
   const limit = maxSeconds ?? manifest.targetSeconds + manifest.marginSeconds;
@@ -290,15 +346,34 @@ function probe(path) {
 const has = (cmd) => spawnSync('which', [cmd]).status === 0;
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
-function segment(shot, file, out, { badge = null, lufs = DEFAULT_LUFS } = {}) {
+// The video filter of one shot. Input 0 is the picture; inputs 2, 3, ... are the overlay images
+// (the draft badge, the story overlay), put on in that order. A card can get a slow push-in, and
+// each shot a dip from and to black of fadeSeconds.
+export function videoFilter(seconds, { still = false, overlays = 0, pushIn = 0, fade = 0 } = {}) {
+  const d = Number(seconds);
+  const fit = 'scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x202124';
+  const frames = Math.max(1, Math.round(d * 30));
+  const zoom = still && pushIn > 0
+    ? `,scale=3840:2160,zoompan=z='1+${pushIn}*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=30`
+    : '';
+  let chain = `[0:v]${fit}${zoom},fps=30${still ? '' : `,tpad=stop_mode=clone:stop_duration=${d}`}[b0]`;
+  let last = 'b0';
+  for (let i = 0; i < overlays; i += 1) {
+    chain += `;[${last}][${i + 2}:v]overlay=0:0[b${i + 1}]`;
+    last = `b${i + 1}`;
+  }
+  const dip = fade > 0 ? `,fade=t=in:st=0:d=${fade},fade=t=out:st=${Math.max(0, Math.round((d - fade) * 1000) / 1000)}:d=${fade}` : '';
+  return `${chain};[${last}]format=yuv420p${dip}[v]`;
+}
+
+function segment(shot, file, out, { overlays = [], lufs = DEFAULT_LUFS, pushIn = 0, fade = 0 } = {}) {
   const d = String(shot.seconds);
   const still = shot.source !== 'live';
   const args = ['-y', '-v', 'error'];
   args.push(...(still ? ['-loop', '1', '-framerate', '30', '-t', d, '-i', file] : ['-i', file]));
   args.push(...(shot.voice ? ['-i', shot.voice] : ['-f', 'lavfi', '-t', d, '-i', 'anullsrc=r=48000:cl=stereo']));
-  if (badge) args.push('-i', badge);
-  const base = `[0:v]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x202124,fps=30${still ? '' : `,tpad=stop_mode=clone:stop_duration=${d}`}`;
-  const v = badge ? `${base}[b0];[b0][2:v]overlay=0:0,format=yuv420p[v]` : `${base},format=yuv420p[v]`;
+  for (const o of overlays) args.push('-i', o);
+  const v = videoFilter(d, { still, overlays: overlays.length, pushIn: still ? pushIn : 0, fade });
   const a = audioFilter(d, { voice: Boolean(shot.voice), lufs });
   args.push('-filter_complex', `${v};${a}`, '-map', '[v]', '-map', '[a]', '-t', d,
     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-c:a', 'aac', '-b:a', '160k', out);
@@ -328,6 +403,7 @@ function main(args) {
   const find = (names) => names.map((n) => (n.startsWith('docs/') ? join(root, n) : join(footage, n))).find((p) => existsSync(p)) ?? null;
   const plan = planCut(manifest, { find, duration: tools.length ? () => null : probe, draft, maxSeconds });
   problems.push(...plan.problems);
+  if (plan.shots.some((s) => s.overlay) && !existsSync(CHROME)) problems.push(`no Chrome at ${CHROME} for the overlays (set $CHROME)`);
   if (draft && plan.shots.some((s) => s.source === 'placeholder') && !existsSync(CHROME)) problems.push(`no Chrome at ${CHROME} for the placeholder frames (set $CHROME)`);
 
   console.log(`${draft ? 'Timing draft' : 'Final cut'}: ${plan.shots.length} shots, ${clock(plan.total)} (limit ${clock(plan.limit)})`);
@@ -360,8 +436,17 @@ function main(args) {
       run(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
         '--force-device-scale-factor=1', '--window-size=1920,1080', `--screenshot=${file}`, html]);
     }
+    const overlays = badge ? [badge] : [];
+    if (s.overlay) {
+      const html = join(work, `overlay-${s.id}.html`);
+      const png = join(work, `overlay-${s.id}.png`);
+      writeFileSync(html, overlayHtml(s.overlay));
+      run(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
+        '--default-background-color=00000000', '--force-device-scale-factor=1', '--window-size=1920,1080', `--screenshot=${png}`, html]);
+      overlays.push(png);
+    }
     const seg = join(work, `seg-${String(i).padStart(2, '0')}.mp4`);
-    segment(s, file, seg, { badge, lufs });
+    segment(s, file, seg, { overlays, lufs, pushIn: manifest.cardPushIn ?? 0, fade: manifest.fadeSeconds ?? 0 });
     list.push(`file '${seg.replace(/'/g, "'\\''")}'`);
   }
   writeFileSync(join(work, 'list.txt'), `${list.join('\n')}\n`);
