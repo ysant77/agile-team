@@ -33,7 +33,9 @@
 // at the top left, the provenance tag ("Recorded on production 2.5.0, 4 Dec", "Prepared card") at
 // the bottom right. When any shot has an overlay, every shot needs a tag. The manifest may also set
 // "fadeSeconds" (a dip to and from black at each cut, at most 1 s) and "cardPushIn" (a slow zoom on
-// card shots, at most 0.1, that is 10 %).
+// card shots, at most 0.1, that is 10 %) and "headSeconds" (the kicker and the headline show for
+// this many seconds at the start of each shot, then go, so that they do not hide the screen; the tag
+// stays for the whole shot).
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -98,6 +100,8 @@ export function checkManifest(manifest, { rows, voices = null } = {}) {
   if (fade !== undefined && !(typeof fade === 'number' && fade >= 0 && fade <= 1)) problems.push(`fadeSeconds ${fade} is not a number from 0 to 1`);
   const push = manifest.cardPushIn;
   if (push !== undefined && !(typeof push === 'number' && push >= 0 && push <= 0.1)) problems.push(`cardPushIn ${push} is not a number from 0 to 0.1`);
+  const hs = manifest.headSeconds;
+  if (hs !== undefined && !(typeof hs === 'number' && hs >= 2 && hs <= 30)) problems.push(`headSeconds ${hs} is not a number from 2 to 30`);
   const lufs = manifest.loudnessLufs;
   if (lufs !== undefined && !(typeof lufs === 'number' && lufs >= -24 && lufs <= -10)) problems.push(`loudnessLufs ${lufs} is not a number from -24 to -10`);
   return problems;
@@ -153,11 +157,11 @@ export function overlayProblems(s) {
 
 // The overlay image of one shot: the kicker and the headline at the top left, the provenance tag
 // at the bottom right (the style of the version labels of the 13 Dec cut). Transparent elsewhere.
-export function overlayHtml(overlay = {}) {
-  const head = overlay.kicker
+export function overlayHtml(overlay = {}, part = 'all') {
+  const head = overlay.kicker && part !== 'tag'
     ? `<div class="head"><div class="kicker">${esc(overlay.kicker)}</div>${overlay.headline ? `<div class="headline">${esc(overlay.headline)}</div>` : ''}</div>`
     : '';
-  const tag = overlay.tag ? `<div class="tag">${esc(overlay.tag)}</div>` : '';
+  const tag = overlay.tag && part !== 'head' ? `<div class="tag">${esc(overlay.tag)}</div>` : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>overlay</title><style>
 html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
 body{font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;-webkit-font-smoothing:antialiased;color:#ffffff}
@@ -347,9 +351,11 @@ const has = (cmd) => spawnSync('which', [cmd]).status === 0;
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 // The video filter of one shot. Input 0 is the picture; inputs 2, 3, ... are the overlay images
-// (the draft badge, the story overlay), put on in that order. A card can get a slow push-in, and
-// each shot a dip from and to black of fadeSeconds.
+// (the draft badge, the story overlay), put on in that order. `overlays` is their number, or a list
+// with, for each, null (the whole shot) or the seconds [from, to] in which it shows. A card can get
+// a slow push-in, and each shot a dip from and to black of fadeSeconds.
 export function videoFilter(seconds, { still = false, overlays = 0, pushIn = 0, fade = 0 } = {}) {
+  const windows = Array.isArray(overlays) ? overlays : Array(overlays).fill(null);
   const d = Number(seconds);
   const fit = 'scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x202124';
   const frames = Math.max(1, Math.round(d * 30));
@@ -358,8 +364,9 @@ export function videoFilter(seconds, { still = false, overlays = 0, pushIn = 0, 
     : '';
   let chain = `[0:v]${fit}${zoom},fps=30${still ? '' : `,tpad=stop_mode=clone:stop_duration=${d}`}[b0]`;
   let last = 'b0';
-  for (let i = 0; i < overlays; i += 1) {
-    chain += `;[${last}][${i + 2}:v]overlay=0:0[b${i + 1}]`;
+  for (const [i, w] of windows.entries()) {
+    const when = w ? `:enable='between(t,${w[0]},${w[1]})'` : '';
+    chain += `;[${last}][${i + 2}:v]overlay=0:0${when}[b${i + 1}]`;
     last = `b${i + 1}`;
   }
   const dip = fade > 0 ? `,fade=t=in:st=0:d=${fade},fade=t=out:st=${Math.max(0, Math.round((d - fade) * 1000) / 1000)}:d=${fade}` : '';
@@ -367,13 +374,14 @@ export function videoFilter(seconds, { still = false, overlays = 0, pushIn = 0, 
 }
 
 function segment(shot, file, out, { overlays = [], lufs = DEFAULT_LUFS, pushIn = 0, fade = 0 } = {}) {
+  // overlays: [{ file, window }], window null or [from, to] in seconds
   const d = String(shot.seconds);
   const still = shot.source !== 'live';
   const args = ['-y', '-v', 'error'];
   args.push(...(still ? ['-loop', '1', '-framerate', '30', '-t', d, '-i', file] : ['-i', file]));
   args.push(...(shot.voice ? ['-i', shot.voice] : ['-f', 'lavfi', '-t', d, '-i', 'anullsrc=r=48000:cl=stereo']));
-  for (const o of overlays) args.push('-i', o);
-  const v = videoFilter(d, { still, overlays: overlays.length, pushIn: still ? pushIn : 0, fade });
+  for (const o of overlays) args.push('-i', o.file);
+  const v = videoFilter(d, { still, overlays: overlays.map((o) => o.window ?? null), pushIn: still ? pushIn : 0, fade });
   const a = audioFilter(d, { voice: Boolean(shot.voice), lufs });
   args.push('-filter_complex', `${v};${a}`, '-map', '[v]', '-map', '[a]', '-t', d,
     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-c:a', 'aac', '-b:a', '160k', out);
@@ -436,14 +444,18 @@ function main(args) {
       run(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
         '--force-device-scale-factor=1', '--window-size=1920,1080', `--screenshot=${file}`, html]);
     }
-    const overlays = badge ? [badge] : [];
+    const overlays = badge ? [{ file: badge, window: null }] : [];
     if (s.overlay) {
-      const html = join(work, `overlay-${s.id}.html`);
-      const png = join(work, `overlay-${s.id}.png`);
-      writeFileSync(html, overlayHtml(s.overlay));
-      run(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
-        '--default-background-color=00000000', '--force-device-scale-factor=1', '--window-size=1920,1080', `--screenshot=${png}`, html]);
-      overlays.push(png);
+      const head = manifest.headSeconds;
+      const parts = head ? [['head', [0, Math.min(head, s.seconds)]], ['tag', null]] : [['all', null]];
+      for (const [part, window] of parts) {
+        const html = join(work, `overlay-${s.id}-${part}.html`);
+        const png = join(work, `overlay-${s.id}-${part}.png`);
+        writeFileSync(html, overlayHtml(s.overlay, part));
+        run(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
+          '--default-background-color=00000000', '--force-device-scale-factor=1', '--window-size=1920,1080', `--screenshot=${png}`, html]);
+        overlays.push({ file: png, window });
+      }
     }
     const seg = join(work, `seg-${String(i).padStart(2, '0')}.mp4`);
     segment(s, file, seg, { overlays, lufs, pushIn: manifest.cardPushIn ?? 0, fade: manifest.fadeSeconds ?? 0 });

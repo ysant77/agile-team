@@ -43,6 +43,7 @@ test('fadeSeconds is 0 to 1 and cardPushIn is 0 to 0.1', () => {
   assert.deepEqual(checkManifest(m({ fadeSeconds: 0.3, cardPushIn: 0.05 })), []);
   assert.deepEqual(checkManifest(m({ fadeSeconds: 2 })), ['fadeSeconds 2 is not a number from 0 to 1']);
   assert.deepEqual(checkManifest(m({ cardPushIn: 0.5 })), ['cardPushIn 0.5 is not a number from 0 to 0.1']);
+  assert.deepEqual(checkManifest(m({ headSeconds: 1 })), ['headSeconds 1 is not a number from 2 to 30']);
 });
 
 test('the overlay image escapes its text and loads nothing from outside', () => {
@@ -52,6 +53,8 @@ test('the overlay image escapes its text and loads nothing from outside', () => 
   assert.match(html, /<div class="tag">Prepared card<\/div>/);
   assert.doesNotMatch(html, /https?:|<img|<script|<link|url\(|@import/i);
   assert.doesNotMatch(overlayHtml({ tag: 'Prepared card' }), /class="head"/);
+  assert.doesNotMatch(overlayHtml({ kicker: 'k', tag: 'Prepared card' }, 'head'), /class="tag"/);
+  assert.doesNotMatch(overlayHtml({ kicker: 'k', tag: 'Prepared card' }, 'tag'), /class="head"/);
 });
 
 test('the video filter: no story layer gives the plain chain; overlays, push-in and dips are added in order', () => {
@@ -61,6 +64,7 @@ test('the video filter: no story layer gives the plain chain; overlays, push-in 
   assert.match(f, /zoompan=z='1\+0\.05\*on\/120'/);
   assert.match(f, /\[b0\]\[2:v\]overlay=0:0\[b1\];\[b1\]\[3:v\]overlay=0:0\[b2\];\[b2\]format=yuv420p,fade=t=in:st=0:d=0\.3,fade=t=out:st=3\.7:d=0\.3\[v\]$/);
   assert.doesNotMatch(videoFilter(4, { still: false, pushIn: 0.05 }), /zoompan/);
+  assert.match(videoFilter(6, { overlays: [[0, 4.5], null] }), /\[b0\]\[2:v\]overlay=0:0:enable='between\(t,0,4\.5\)'\[b1\];\[b1\]\[3:v\]overlay=0:0\[b2\]/);
 });
 
 test('the plan carries the overlay of each shot', () => {
