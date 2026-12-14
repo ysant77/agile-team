@@ -51,7 +51,7 @@ pull requests (`fixtures/judge-live/`, replayed by `scripts/judge-live.mjs`). If
 is different from the text in this file, stop and write the difference in the run notes. Do not
 record over a different result.
 
-**Version.** The 4 Dec footage is of production 2.5.0. Production ran 2.6.0 (1b46672; `docs/RELEASE-CANDIDATE-2026-12-07.md`, section 9) from 8 Dec, and runs 2.7.0 (b22f300; `docs/RELEASE-2026-12-13.md`) from 13 Dec. 2.7.0 changes only what the app stores, so the panel and the comments look the same. On the release the verdict
+**Version.** The 4 Dec footage is of production 2.5.0. Production ran 2.6.0 (1b46672; `docs/RELEASE-CANDIDATE-2026-12-07.md`, section 9) from 8 Dec, ran 2.7.0 (b22f300) from 13 Dec, 13:41 SGT, and runs 2.8.0 (b153382; `docs/RELEASE-2026-12-13.md`, section 4) from 13 Dec, 15:31 SGT. 2.8.0 changes only the panel and monitor screens. 2.7.0 changes only what the app stores, so the panel and the comments look the same. On the release the verdict
 comments name people in place of account ids. The panel files did not change in a way that shows
 (`src/frontend/panel.jsx` sends one more value on save) and the checks did not change
 (`src/verifier/` is the same), so the panel texts of shots 1 to 7 are the same; the footage of
@@ -61,7 +61,7 @@ on a new site, the panel open, no claim made. The count of production claims mov
 of the figures card (row 19): 16 expected verdicts across versions, 3 on 2.6.0, prepared cases and
 not an accuracy figure. Shots 4, 5 and 5a carry the label "Recorded on production 2.5.0, 4 Dec".
 Shot 8 carries the label "Recorded on production 2.6.0, 9 Dec" (approved by the owner on 13 Dec): production runs
-2.7.0 since 13 Dec, and the shot shows the install of 2.6.0 on 9 Dec.
+2.8.0 since 13 Dec, and the shot shows the install of 2.6.0 on 9 Dec.
 
 ## Source labels
 
