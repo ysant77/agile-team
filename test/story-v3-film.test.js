@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { applyVars, checkManifest, overlayCaptionsSrt, overlayHtml, PRIVATE_TEXT, registerRows, UNSET } from '../scripts/final-cut.mjs';
+import { applyVars, checkManifest, overlayCaptionsSrt, overlayHtml, PRIVATE_TEXT, registerRows, scriptVoices, sentencesOf, UNSET } from '../scripts/final-cut.mjs';
 import { ART, GAPS } from '../scripts/render-story-art.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -24,9 +24,38 @@ const TAGS = [
   /^Recorded on production 2\.5\.0, 4 Dec$/,
 ];
 
-test('the v3 manifest has no problem against the claim register (picture first: no voice yet)', () => {
+test('the v3 manifest has no problem against the claim register and the voice script', () => {
   const { manifest } = applyVars(raw);
-  assert.deepEqual(checkManifest(manifest, { rows }), []);
+  assert.deepEqual(checkManifest(manifest, { rows, voices }), []);
+});
+
+// The voice (docs/video/STORY-V3-SCRIPT.md): one short line for each beat, and every sentence in the
+// table "Each sentence and its source" with a register row that exists, the panel, the screen or a
+// question.
+const script = read('docs/video/STORY-V3-SCRIPT.md');
+const voices = scriptVoices(script);
+const sources = new Map([...script.matchAll(/^\| (.+?) \| (.+?) \|$/gm)].map((m) => [m[1], m[2]]));
+
+test('every beat has a voice line, and every sentence of it has a known source', () => {
+  for (const s of raw.shots) {
+    assert.ok(voices[s.id], `beat ${s.id}: no voice line`);
+    assert.ok(voices[s.id].split(/\s+/).length <= 18, `beat ${s.id}: voice line too long`);
+    assert.ok(!VERSION.test(voices[s.id]), `beat ${s.id}: version number in the voice`);
+  }
+  const all = Object.values(voices).join(' ');
+  for (const [sentence, source] of sources) {
+    if (sentence === 'Sentence') continue;
+    assert.ok(all.includes(sentence), `table sentence not in the voice: ${sentence}`);
+    for (const n of source.matchAll(/\brows? ([\d, ]+)/g)) {
+      for (const r of n[1].split(/[, ]+/).filter(Boolean)) assert.ok(rows.has(Number(r)), `row ${r}`);
+    }
+    assert.ok(/row|panel|screen|question/.test(source), `no source: ${sentence}`);
+  }
+  for (const v of Object.values(voices)) {
+    for (const x of sentencesOf(v, '.!?')) {
+      assert.ok([...sources.keys()].some((k) => k.includes(x) || x.includes(k)), `no source row: ${x}`);
+    }
+  }
 });
 
 test('every beat has a section label, a caption of six words or fewer, and a known tag', () => {
