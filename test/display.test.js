@@ -219,7 +219,9 @@ test('a check line that starts with a check name: the tag holds exactly that nam
       tagged += 1;
       const row = tagRows.find(([, t]) => t === line);
       assert.ok(row, line);
-      const [tag, rest] = row[2].children;
+      const [tag, box] = row[2].children;
+      const rest = box.props.children;
+      assert.deepEqual(box.props.xcss, styles((x) => x).line);
       assert.equal(tag.type.name, ui.Code ? 'Code' : 'Text');
       assert.equal(tag.props.children, m[1]);
       assert.equal(tag.props.children, line.slice(0, line.indexOf(':')));

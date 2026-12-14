@@ -39,11 +39,13 @@ export function VerdictSection({ view, ui, heading = 'Verdict', action = null })
   // (src/frontend/person-line.js). The stored line keeps the account id.
   // A line that starts with the name of a check ("merged_clean: merge 18f8647 clean") shows the
   // name as a small code tag, and right after it, as text, the rest of the line from the colon on.
-  // The two parts joined in order are the line, character for character.
+  // The two parts joined in order are the line, character for character. The row does not wrap: a
+  // long rest wraps beside the tag, so no line starts with the bare colon. The rest sits in a box
+  // of no basis width that takes the free width (the marked-line style), so the tag keeps its width.
   const tagged = (text) => {
     const m = CHECK_NAME.exec(text);
     if (!m) return h(Text, null, text);
-    return h(Inline, { alignBlock: 'baseline', shouldWrap: true }, h(Code, null, m[1]), h(Text, null, m[2]));
+    return h(Inline, { alignBlock: 'baseline' }, h(Code, null, m[1]), h(Box, { xcss: s.line }, h(Text, null, m[2])));
   };
   const lineBody = (line) => {
     const p = ui.User ? personDisplay(line) : null;
