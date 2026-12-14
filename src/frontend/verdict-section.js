@@ -94,9 +94,9 @@ export function VerdictSection({ view, ui, heading = 'Verdict', action = null })
         h(Inline, { space: 'space.100', alignBlock: 'center' },
           h(Icon, { glyph: 'link', label: '', color: 'color.icon.subtle' }),
           h(Heading, { as: 'h4', size: 'xsmall' }, 'Evidence')),
-        ...facts.map((f) => h(FactRow, { key: f.key, ui, label: f.label, value: f.value, code: f.code })),
-        ...(tests.length ? [h(FactRow, { key: 'tests', ui, label: tests.length === 1 ? 'Named test' : 'Named tests', value: tests.join(', '), code: true })] : []),
-        ...(view.scope ? [h(Text, { key: 'scope', size: 'small', color: 'color.text.subtle' }, `Evidence scope: ${view.scope}`)] : []))),
+        ...facts.map((f) => h(FactRow, { key: f.key, ui, label: f.label, value: f.value })),
+        ...(tests.length ? [h(FactRow, { key: 'tests', ui, label: tests.length === 1 ? 'Named test' : 'Named tests', value: tests.join(', ') })] : []),
+        ...(view.scope ? [h(Box, { key: 'scope', xcss: s.divider }, h(Text, { size: 'small', color: 'color.text.subtle' }, `Evidence scope: ${view.scope}`))] : []))),
     // The model's advice is apart from the verdict and is not counted (src/review-advice.js).
     ...(view.advice ? [h(Box, { key: 'advice', xcss: s.accent({ border: 'color.border.discovery' }) },
       h(Stack, { space: 'space.075' },

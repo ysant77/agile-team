@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SAMPLE_CASES } from '../src/frontend/sample-cases.js';
 import { VerdictSection } from '../src/frontend/verdict-section.js';
+import { FactRow, MarkedLine, ToolGroup, ToolRow, styles } from '../src/frontend/kit.js';
 import {
   evidenceFacts, historyRows, levelSteps, markOf, monitorOverview, namedTests, resultLabel, verdictStyle,
 } from '../src/frontend/display.js';
@@ -153,4 +154,37 @@ test('the display modules import no Forge module and call nothing', async () => 
     assert.doesNotMatch(src, /@forge\//, f);
     assert.doesNotMatch(src, /\binvoke\s*\(|\bfetch\s*\(|requestJira|kvs/, f);
   }
+});
+
+// The 14 Dec layout rules: narrow width, the evidence rows, and the compact rows of the seldom-used tools.
+test('a marked line takes the free width only, so a long name cannot widen the tab around it', () => {
+  const s = styles();
+  assert.deepEqual(s.line, { flexGrow: '1', minWidth: '0', width: '0', overflowX: 'auto' });
+  const rows = render({ type: MarkedLine, props: { ui: full, mark: markOf('proved'), children: { type: full.Text, props: { children: 'AC1 test_passes(test_a_very_long_name): passed' } } } }, NAMES);
+  const box = rows.filter(([n]) => n === 'Box').at(-1);
+  assert.deepEqual(box[2].xcss, s.line);
+  assert.ok(rows.some(([n, x]) => n === 'Text' && x === 'AC1 test_passes(test_a_very_long_name): passed'), 'the line keeps its own text');
+});
+
+test('an evidence row: the key in a fixed-width column, the value as code', () => {
+  const rows = render({ type: FactRow, props: { ui: full, label: 'Head commit', value: '232a47e' } }, NAMES);
+  assert.ok(rows.some(([n, , p]) => n === 'Box' && JSON.stringify(p.xcss) === JSON.stringify(styles().factLabel)));
+  assert.ok(rows.some(([n, x]) => n === 'Text' && x === 'Head commit'));
+  assert.ok(rows.some(([n, x]) => n === 'Code' && x === '232a47e'));
+});
+
+test('a tool row shows its title and summary closed, and its body (no summary) open', () => {
+  const body = { type: full.Text, props: { children: 'the body' } };
+  const closed = render({ type: ToolRow, props: { ui: full, glyph: 'edit', title: 'Approval', summary: 'Not approved.', open: false, onToggle() {}, children: body } }, NAMES);
+  const texts = (rows) => rows.filter(([n]) => n === 'Text' || n === 'Button').map(([, x]) => x);
+  assert.deepEqual(texts(closed), ['Approval', 'Not approved.', 'Show']);
+  const open = render({ type: ToolRow, props: { ui: full, glyph: 'edit', title: 'Approval', summary: 'Not approved.', open: true, onToggle() {}, children: body } }, NAMES);
+  assert.deepEqual(texts(open), ['Approval', 'Hide', 'the body']);
+});
+
+test('the tool group puts each row under a thin rule, in the order given', () => {
+  const row = (title) => ({ type: ToolRow, key: title, props: { ui: full, glyph: 'edit', title, open: false, onToggle() {} } });
+  const rows = render({ type: ToolGroup, props: { ui: full, title: 'More on this work item', children: [row('A'), null, row('B')] } }, NAMES);
+  assert.equal(rows.filter(([n, , p]) => n === 'Box' && JSON.stringify(p.xcss) === JSON.stringify(styles().divider)).length, 2);
+  assert.deepEqual(rows.filter(([n]) => n === 'Text').map(([, x]) => x), ['A', 'B']);
 });

@@ -45,6 +45,11 @@ export function styles(xcss = identity) {
     divider: xcss({ borderTopColor: 'color.border', borderTopStyle: 'solid', borderTopWidth: 'border.width', paddingBlockStart: 'space.150' }),
     mark: xcss({ paddingBlockStart: 'space.025' }),
     grow: xcss({ flexGrow: '1', minWidth: '0' }),
+    // A line beside its mark takes the free width and no more: a long unbroken name (a test name)
+    // cannot widen the tab around it, so at a narrow panel width every line still wraps; the long
+    // name scrolls inside its own line.
+    line: xcss({ flexGrow: '1', minWidth: '0', width: '0', overflowX: 'auto' }),
+    factLabel: xcss({ width: '128px' }),
   };
 }
 
@@ -70,7 +75,7 @@ export function MarkedLine({ ui, mark, children }) {
   const s = styles(k.xcss);
   return h(k.Inline, { space: 'space.100', alignBlock: 'start' },
     h(k.Box, { xcss: s.mark }, h(k.Icon, { glyph: mark.glyph, label: mark.label, color: mark.color, size: 'small' })),
-    h(k.Box, { xcss: s.grow }, children));
+    h(k.Box, { xcss: s.line }, children));
 }
 
 // A section of the panel in a card: a heading with an icon and, when `onToggle` is given, a
@@ -84,10 +89,39 @@ export function Section({ ui, glyph, title, open = true, onToggle = null, summar
     ...(open ? [].concat(children ?? []) : summary ? [h(k.Text, { key: 'summary', size: 'small', color: 'color.text.subtle' }, summary)] : []));
 }
 
-// A key and its value on one row; a code value (a commit, a test name) is shown as code.
-export function FactRow({ ui, label, value, code }) {
+// A key and its value on one row. The keys sit in one column of a fixed width and every value is
+// shown as code, so the rows have one height and the values line up.
+export function FactRow({ ui, label, value }) {
   const k = kit(ui);
-  return h(k.Inline, { space: 'space.100', alignBlock: 'baseline', shouldWrap: true },
-    h(k.Text, { size: 'small', color: 'color.text.subtlest' }, label),
-    code ? h(k.Code, null, value) : h(k.Text, { size: 'small', weight: 'medium' }, value));
+  const s = styles(k.xcss);
+  return h(k.Inline, { space: 'space.100', alignBlock: 'center', shouldWrap: true },
+    h(k.Box, { xcss: s.factLabel }, h(k.Text, { size: 'small', color: 'color.text.subtle' }, label)),
+    h(k.Code, null, value));
+}
+
+// A tool that is seldom used, as one compact row: an icon, the title, a one-line summary and a
+// Show/Hide button; open, the row shows its body under the title. Rows of a group sit in one card
+// (ToolGroup), apart from the verdict and its history.
+export function ToolRow({ ui, glyph, title, open = false, onToggle, summary = null, children }) {
+  const k = kit(ui);
+  const s = styles(k.xcss);
+  return h(k.Stack, { space: 'space.150' },
+    h(k.Inline, { key: 'head', space: 'space.100', alignBlock: 'center' },
+      h(k.Icon, { glyph, label: '', color: 'color.icon.subtle', size: 'small' }),
+      h(k.Box, { xcss: s.grow },
+        h(k.Stack, { space: 'space.025' },
+          h(k.Text, { weight: 'medium' }, title),
+          ...(summary && !open ? [h(k.Text, { key: 'summary', size: 'small', color: 'color.text.subtle' }, summary)] : []))),
+      h(k.Button, { appearance: 'subtle', onClick: onToggle }, open ? 'Hide' : 'Show')),
+    ...(open ? [].concat(children ?? []) : []));
+}
+
+// The card of the seldom-used tools: one row each, under a thin rule.
+export function ToolGroup({ ui, title, children }) {
+  const k = kit(ui);
+  const s = styles(k.xcss);
+  const rows = [].concat(children ?? []).filter(Boolean);
+  return h(Card, { ui },
+    h(k.Heading, { key: 'title', as: 'h4', size: 'xsmall' }, title),
+    ...rows.map((row, i) => h(k.Box, { key: row.key ?? i, xcss: s.divider }, row)));
 }
