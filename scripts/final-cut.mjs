@@ -199,26 +199,62 @@ body{font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;-webkit-font-smooth
 
 // The overlay image of one shot: the kicker and the headline at the top left, the provenance tag
 // at the bottom right (the style of the version labels of the 13 Dec cut). Transparent elsewhere.
-export function overlayHtml(overlay = {}, part = 'all') {
+export function overlayHtml(overlay = {}, part = 'all', style = 'box') {
   const head = overlay.kicker && part !== 'tag'
     ? `<div class="head"><div class="kicker">${esc(overlay.kicker)}</div>${overlay.headline ? `<div class="headline">${esc(overlay.headline)}</div>` : ''}</div>`
     : '';
   const tag = overlay.tag && part !== 'head' ? `<div class="tag">${esc(overlay.tag)}</div>` : '';
+  // "caption" (the story film of 14 Dec): the section label is small, the caption is large, both at
+  // the bottom left over a dark gradient; the provenance tag is at the top left.
+  const css = style === 'caption' ? `.head{position:absolute;left:0;right:0;bottom:0;padding:150px 96px 72px;background:linear-gradient(to top,rgba(9,16,30,.92) 0%,rgba(9,16,30,.78) 55%,rgba(9,16,30,0) 100%)}
+.kicker{font-size:24px;font-weight:700;letter-spacing:5px;text-transform:uppercase;color:#8fb8ff}
+.headline{font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;margin-top:14px;max-width:1500px}
+.tag{position:absolute;left:39px;top:39px;background:rgba(9,16,30,.82);font-size:24px;line-height:1.2;padding:9px 20px;border-radius:8px;color:#e6ecf5}`
+    : `.head{position:absolute;left:39px;top:39px;max-width:1100px;background:rgba(23,43,77,.9);border-radius:10px;padding:14px 24px 16px}
+.kicker{font-size:22px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#9fc3ff}
+.headline{font-size:34px;line-height:1.2;margin-top:6px}
+.tag{position:absolute;right:39px;bottom:39px;background:rgba(23,43,77,.9);font-size:30px;line-height:1.2;padding:10.5px 24.5px;border-radius:10px}`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>overlay</title><style>
 html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
 body{font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;-webkit-font-smoothing:antialiased;color:#ffffff}
-.head{position:absolute;left:39px;top:39px;max-width:1100px;background:rgba(23,43,77,.9);border-radius:10px;padding:14px 24px 16px}
-.kicker{font-size:22px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#9fc3ff}
-.headline{font-size:34px;line-height:1.2;margin-top:6px}
-.tag{position:absolute;right:39px;bottom:39px;background:rgba(23,43,77,.9);font-size:30px;line-height:1.2;padding:10.5px 24.5px;border-radius:10px}
+${css}
 </style></head><body>${head}${tag}</body></html>
 `;
+}
+
+// The manifest values that are set once ("vars", for example the production version) and used in
+// the overlay texts as {name}. A value that is not set yet (null) is shown as "[to confirm]"
+// in a draft or a silent cut; a final cut stops on it.
+export const UNSET = () => '[to confirm]';
+export function applyVars(manifest) {
+  const vars = manifest?.vars ?? {};
+  const unset = new Set();
+  const sub = (t) => (typeof t !== 'string' ? t : t.replace(/\{(\w+)\}/g, (m, k) => {
+    if (!(k in vars)) return m;
+    if (vars[k] === null || vars[k] === '') { unset.add(k); return UNSET(k); }
+    return String(vars[k]);
+  }));
+  const shots = (manifest?.shots ?? []).map((s) => (s.overlay ? { ...s, overlay: { ...s.overlay, kicker: sub(s.overlay.kicker), headline: sub(s.overlay.headline), tag: sub(s.overlay.tag) } } : s))
+    .map((s) => { if (s.overlay) for (const k of ['kicker', 'headline', 'tag']) if (s.overlay[k] === undefined) delete s.overlay[k]; return s; });
+  return { manifest: { ...manifest, shots }, unset: [...unset] };
+}
+
+// The captions of a silent cut: the section label and the caption of each shot, one cue per shot.
+export function overlayCaptionsSrt(shots) {
+  const cues = [];
+  let t = 0;
+  for (const s of shots) {
+    const text = [s.overlay?.kicker, s.overlay?.headline].filter(Boolean).join(': ');
+    if (text) cues.push(`${cues.length + 1}\n${stamp(t)} --> ${stamp(t + s.seconds)}\n${text}\n`);
+    t += s.seconds;
+  }
+  return cues.join('\n');
 }
 
 // The cut: which shots, from which source, for how long, and the problems that stop a final cut.
 //   find(names)   the first of the file names that exists, or null
 //   duration(p)   the length of a media file in seconds, or null
-export function planCut(manifest, { find, duration, draft = false, maxSeconds = null }) {
+export function planCut(manifest, { find, duration, draft = false, silent = false, maxSeconds = null }) {
   const problems = [];
   const shots = [];
   for (const s of manifest.shots) {
@@ -242,7 +278,7 @@ export function planCut(manifest, { find, duration, draft = false, maxSeconds = 
     } else {
       problems.push(`shot ${s.id}: live file missing: ${stem(s.file)} (${LIVE_EXT.join(', ')}) in the footage folder`);
     }
-    if (!voice && !draft) problems.push(`shot ${s.id}: voice file missing: ${voiceStem(s)} (${VOICE_EXT.join(', ')}) in the footage folder`);
+    if (!voice && !draft && !silent) problems.push(`shot ${s.id}: voice file missing: ${voiceStem(s)} (${VOICE_EXT.join(', ')}) in the footage folder`);
     shots.push({ id: s.id, source, path, seconds: Math.round(seconds * 100) / 100, voice, voiceSeconds, rows: s.rows, expected: s.file, ...(s.overlay ? { overlay: s.overlay } : {}), ...(s.reveal ? { reveal: s.reveal } : {}) });
     for (const r of s.reveal ?? []) if (!find([r.file])) problems.push(`shot ${s.id}: reveal image missing: ${r.file} (run node scripts/render-cards.mjs)`);
   }
@@ -441,6 +477,9 @@ function segment(shot, file, out, { overlays = [], lufs = DEFAULT_LUFS, pushIn =
 
 function main(args) {
   const draft = args.includes('--draft');
+  // --silent: the picture only (the story film of 14 Dec: picture first, voice last). No voice file
+  // is needed; the captions are the section label and the caption of each shot.
+  const silent = args.includes('--silent');
   const checkOnly = args.includes('--check');
   const opt = (name, dflt) => (args.includes(name) ? resolve(args[args.indexOf(name) + 1]) : dflt);
   const footage = opt('--footage', join(root, 'video-footage'));
@@ -452,7 +491,8 @@ function main(args) {
   const rel = (p) => p.slice(root.length).replace(/^\/+/, '');
   const manifestPath = opt('--manifest', join(root, 'docs/video/shots.json'));
   const scriptPath = opt('--script', join(root, 'docs/VIDEO-SCRIPT.md'));
-  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  const vared = applyVars(JSON.parse(readFileSync(manifestPath, 'utf8')));
+  const manifest = vared.manifest;
   const voices = scriptVoices(readFileSync(scriptPath, 'utf8'));
   if (args.includes('--read-aloud')) {
     const out = opt('--read-aloud-out', join(root, 'docs/video/READ-ALOUD.md'));
@@ -462,16 +502,17 @@ function main(args) {
   }
   const rows = registerRows(readFileSync(join(root, 'docs/CLAIM-REGISTER.md'), 'utf8'));
   const tools = ['ffmpeg', 'ffprobe'].filter((t) => !has(t));
-  const problems = checkManifest(manifest, { rows, voices });
+  const problems = checkManifest(manifest, { rows, voices: silent ? null : voices });
+  if (vared.unset.length && !draft && !silent) problems.push(`not set in the manifest "vars": ${vared.unset.join(', ')} (a final cut needs every value)`);
   if (tools.length) problems.push(`not found on this machine: ${tools.join(', ')} (the build needs ffmpeg and ffprobe)`);
 
   const find = (names) => names.map((n) => (n.startsWith('docs/') ? join(root, n) : join(footage, n))).find((p) => existsSync(p)) ?? null;
-  const plan = planCut(manifest, { find, duration: tools.length ? () => null : probe, draft, maxSeconds });
+  const plan = planCut(manifest, { find, duration: tools.length ? () => null : probe, draft, silent, maxSeconds });
   problems.push(...plan.problems);
   if (plan.shots.some((s) => s.overlay) && !existsSync(CHROME)) problems.push(`no Chrome at ${CHROME} for the overlays (set $CHROME)`);
   if (draft && plan.shots.some((s) => s.source === 'placeholder') && !existsSync(CHROME)) problems.push(`no Chrome at ${CHROME} for the placeholder frames (set $CHROME)`);
 
-  console.log(`${draft ? 'Timing draft' : 'Final cut'}: ${plan.shots.length} shots, ${clock(plan.total)} (limit ${clock(plan.limit)})`);
+  console.log(`${draft ? 'Timing draft' : silent ? 'Silent cut' : 'Final cut'}${silent && draft ? ' (silent)' : ''}: ${plan.shots.length} shots, ${clock(plan.total)} (limit ${clock(plan.limit)})`);
   for (const s of plan.shots) console.log(`  ${s.id.padEnd(3)} ${s.source.padEnd(11)} ${String(s.seconds).padStart(6)} s  rows ${s.rows.join(', ')}${s.voice ? '' : '  (no voice)'}`);
   if (problems.length) {
     console.error(`\nThe build stops. ${problems.length} problem(s):`);
@@ -480,7 +521,8 @@ function main(args) {
   }
   if (checkOnly) return 0;
 
-  const work = join(outDir, draft ? 'draft-work' : 'final-work');
+  const kind = draft ? 'draft' : silent ? 'silent' : 'final';
+  const work = join(outDir, `${kind}-work`);
   mkdirSync(work, { recursive: true });
   const lufs = manifest.loudnessLufs ?? DEFAULT_LUFS;
   let badge = null;
@@ -518,7 +560,7 @@ function main(args) {
       for (const [part, window] of parts) {
         const html = join(work, `overlay-${s.id}-${part}.html`);
         const png = join(work, `overlay-${s.id}-${part}.png`);
-        writeFileSync(html, overlayHtml(s.overlay, part));
+        writeFileSync(html, overlayHtml(s.overlay, part, manifest.overlayStyle ?? 'box'));
         run(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
           '--default-background-color=00000000', '--force-device-scale-factor=1', '--window-size=1920,1080', `--screenshot=${png}`, html]);
         overlays.push({ file: png, window });
@@ -529,10 +571,10 @@ function main(args) {
     list.push(`file '${seg.replace(/'/g, "'\\''")}'`);
   }
   writeFileSync(join(work, 'list.txt'), `${list.join('\n')}\n`);
-  const srt = join(outDir, draft ? 'draft-captions.srt' : 'captions.srt');
-  writeFileSync(srt, captionsSrt(plan.shots, voices));
-  writeFileSync(join(outDir, draft ? 'draft-plan.json' : 'cut-plan.json'), `${JSON.stringify({ draft, total: plan.total, shots: plan.shots.map(({ path, voice, ...s }) => s) }, null, 2)}\n`);
-  const video = join(outDir, draft ? 'draft-timing-NOT-EVIDENCE.mp4' : 'final-cut.mp4');
+  const srt = join(outDir, draft ? 'draft-captions.srt' : silent ? 'silent-captions.srt' : 'captions.srt');
+  writeFileSync(srt, silent ? overlayCaptionsSrt(plan.shots) : captionsSrt(plan.shots, voices));
+  writeFileSync(join(outDir, draft ? 'draft-plan.json' : silent ? 'silent-plan.json' : 'cut-plan.json'), `${JSON.stringify({ draft, silent, total: plan.total, shots: plan.shots.map(({ path, voice, ...s }) => s) }, null, 2)}\n`);
+  const video = join(outDir, draft ? `draft-${silent ? 'silent-' : ''}timing-NOT-EVIDENCE.mp4` : silent ? 'silent-cut.mp4' : 'final-cut.mp4');
   run('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', join(work, 'list.txt'), '-i', srt,
     '-map', '0', '-map', '1', '-c', 'copy', '-c:s', 'mov_text', '-metadata:s:s:0', 'language=eng', video]);
   const length = probe(video) ?? 0;
