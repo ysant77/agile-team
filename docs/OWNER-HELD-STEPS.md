@@ -12,8 +12,8 @@ a fresh free site (two accounts, type Bug) U01 was Supported on 2.5.0 on 1 Dec (
 sitting on 2.5.0 (4 Dec) five more claims gave the expected verdicts (U04 Contradicted; U01
 Supported twice; U12 Cannot verify, then Supported), so thirteen production claims gave the
 expected verdicts (13 of 13), and the panel refused a sign-off by the claimant
-(`docs/SUBMISSION.md`, Appendix B). **Update 13 Dec:** production runs 2.7.0 (built from b22f300),
-deployed by the owner on 13 Dec; the smoke check is in `docs/RELEASE-2026-12-13.md` and is not added to
+(`docs/SUBMISSION.md`, Appendix B). **Update 13 Dec:** production runs 2.8.0 (built from b153382) since 15:31 SGT, after
+2.7.0 (built from b22f300) from 13:41 SGT, both deployed by the owner on 13 Dec; the smoke check is in `docs/RELEASE-2026-12-13.md` and is not added to
 the count below. **Update 9 Dec:** production ran 2.6.0 (built from 1b46672), deployed on 8 Dec
 (the owner ran the deploy). On it three more claims gave the expected verdicts (U04 Contradicted;
 U01 Supported; U12 Supported), so sixteen production claims gave the expected verdicts (16 of 16),
@@ -89,8 +89,11 @@ prizes are defined by modules (Best Agents: `rovo:agent`, `rovo:agentConnector`,
 published or submitted for listing). One entry can win one grand prize and one bonus prize; the
 entry selects its bonus prizes with a write-up for each. **Decided on 30 Nov:** see "Bonus prizes" below.
 
-**Production 2.7.0 (b22f300; recorded 13 Dec 2026).** Production runs the build of `main`
-b22f300 since 13 Dec, 13:41 SGT; the record is `docs/RELEASE-2026-12-13.md`.
+**Production 2.8.0 (b153382; recorded 14 Dec 2026).** Production runs the build of `main`
+b153382 since 13 Dec, 15:31 SGT; the record is `docs/RELEASE-2026-12-13.md`, section 4.
+
+**Production 2.7.0 (b22f300; recorded 13 Dec 2026).** Production ran the build of `main`
+b22f300 from 13 Dec, 13:41 SGT, to 15:31 SGT; the record is `docs/RELEASE-2026-12-13.md`.
 
 **Production 2.6.0 (1b46672; recorded 9 Dec 2026).** Production ran the build of
 `main` 1b46672 from 8 Dec, 17:45 SGT, to 13 Dec; the record is `docs/RELEASE-CANDIDATE-2026-12-07.md`,

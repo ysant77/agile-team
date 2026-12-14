@@ -10,8 +10,9 @@ captured: 6a, 7a and 8. All claims gave the expected verdicts (`docs/SUBMISSION.
 
 **Freeze.** The cut is frozen on 14 Dec. Plan no sitting on 13 Dec.
 
-**Version (9 Dec; update 13 Dec).** Production ran 2.6.0 (built from 1b46672) from 8 Dec and runs
-2.7.0 (built from b22f300) from 13 Dec; 2.7.0 changes only what the app stores. A new claim on it
+**Version (9 Dec; update 13 Dec).** Production ran 2.6.0 (built from 1b46672) from 8 Dec, ran
+2.7.0 (built from b22f300) from 13 Dec, 13:41 SGT, and runs 2.8.0 (built from b153382) from 13 Dec,
+15:31 SGT; 2.7.0 changes only what the app stores, and 2.8.0 only the panel and monitor screens. A new claim on it
 gives a verdict comment with names, not account ids. The verdict comments of 4 Dec on the same
 work items still show account ids, so the rule below stays: no verdict comment in a frame.
 

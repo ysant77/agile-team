@@ -1,4 +1,4 @@
-# Judge path (updated 1 Dec 2026; production 2.5.0 recorded 4 Dec; production 2.6.0 added 9 Dec; production 2.7.0 added 13 Dec)
+# Judge path (updated 1 Dec 2026; production 2.5.0 recorded 4 Dec; production 2.6.0 added 9 Dec; production 2.7.0 and 2.8.0 added 13 Dec)
 
 A route through the app on your own Jira site: the three verdict states on five real benchmark
 cases, a sign-off by a second person, and a model's advice that is not counted. Each case is from
@@ -10,7 +10,7 @@ copied from the result files. The video (`docs/VIDEO-SCRIPT.md`) is a shorter cu
 A one-page version of this route is in `docs/JUDGE-QUICKSTART.md`.
 
 This route needs no REST console and no help from the owner after the install. The app is on
-production (2.7.0 since 13 Dec, built from `main` b22f300; 2.6.0 from 8 Dec to 13 Dec, built from `main` 1b46672; 2.5.0 from 1 Dec to 8 Dec, built from `main` 40b45f8; 2.4.0 before), the five judge pull requests (17 to 21) are merged on the demo cases
+production (2.8.0 since 13 Dec, 15:31 SGT, built from `main` b153382; 2.7.0 from 13 Dec, 13:41 SGT, built from `main` b22f300; 2.6.0 from 8 Dec to 13 Dec, built from `main` 1b46672; 2.5.0 from 1 Dec to 8 Dec, built from `main` 40b45f8; 2.4.0 before), the five judge pull requests (17 to 21) are merged on the demo cases
 repository, and the install link is in the Devpost entry. The app reads only that repository.
 Design: `docs/DESIGN-FRESH-SITE.md`. The verdict path does not call Rovo, but a claim on a site
 without Rovo was not made: the free test site showed Rovo, so "works without Rovo" is not proven.
