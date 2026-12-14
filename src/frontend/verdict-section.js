@@ -60,7 +60,7 @@ export function VerdictSection({ view, ui, heading = 'Verdict', action = null })
           h(Icon, { glyph: tone.icon, label: view.label, color: tone.iconColor }),
           h(Lozenge, { appearance: view.tone, isBold: true }, view.label),
           h(Text, { size: 'small', color: 'color.text.subtle' }, `${view.meta.claim ?? 'claim'} · head ${view.meta.head ?? 'unknown'} · ${at}`)),
-        h(Text, { weight: 'bold' }, view.headline),
+        h(Text, { weight: 'bold', size: 'large' }, view.headline),
         h(Text, null, `Why: ${view.why}`))),
     // 2. Design change of 30 Nov: what a person must do comes directly after the reason, so it is
     // visible without a scroll.

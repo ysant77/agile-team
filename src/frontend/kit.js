@@ -109,8 +109,8 @@ export function ToolRow({ ui, glyph, title, open = false, onToggle, summary = nu
   const k = kit(ui);
   const s = styles(k.xcss);
   return h(k.Stack, { space: 'space.150' },
-    h(k.Inline, { key: 'head', space: 'space.100', alignBlock: 'center' },
-      h(k.Icon, { glyph, label: '', color: 'color.icon.subtle', size: 'small' }),
+    h(k.Inline, { key: 'head', space: 'space.100', alignBlock: 'start' },
+      h(k.Box, { xcss: s.mark }, h(k.Icon, { glyph, label: '', color: 'color.icon.subtle', size: 'small' })),
       h(k.Box, { xcss: s.grow },
         h(k.Stack, { space: 'space.025' },
           h(k.Text, { weight: 'medium' }, title),
