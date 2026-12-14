@@ -32,7 +32,8 @@
 // over the shot as one transparent image made by the headless browser: the kicker and the headline
 // at the top left, the provenance tag ("Recorded on production 2.5.0, 4 Dec", "Prepared card") at
 // the bottom right. When any shot has an overlay, every shot needs a tag. The manifest may also set
-// "fadeSeconds" (a dip to and from black at each cut, at most 1 s) and "cardPushIn" (a slow zoom on
+// "fadeSeconds" (a dip to and from black at each cut, at most 1 s), "crossfadeSeconds" (a cross-fade
+// at each cut in place of the dip, at most 0.5 s) and "cardPushIn" (a slow zoom on
 // card shots, at most 0.1, that is 10 %) and "headSeconds" (the kicker and the headline show for
 // this many seconds at the start of each shot, then go, so that they do not hide the screen; the tag
 // stays for the whole shot).
@@ -100,6 +101,8 @@ export function checkManifest(manifest, { rows, voices = null } = {}) {
   }
   const fade = manifest.fadeSeconds;
   if (fade !== undefined && !(typeof fade === 'number' && fade >= 0 && fade <= 1)) problems.push(`fadeSeconds ${fade} is not a number from 0 to 1`);
+  const cf = manifest.crossfadeSeconds;
+  if (cf !== undefined && !(typeof cf === 'number' && cf >= 0 && cf <= 0.5)) problems.push(`crossfadeSeconds ${cf} is not a number from 0 to 0.5`);
   const push = manifest.cardPushIn;
   if (push !== undefined && !(typeof push === 'number' && push >= 0 && push <= 0.1)) problems.push(`cardPushIn ${push} is not a number from 0 to 0.1`);
   const hs = manifest.headSeconds;
@@ -460,6 +463,26 @@ export function videoFilter(seconds, { still = false, overlays = 0, pushIn = 0, 
   return `${chain};[${last}]format=yuv420p${dip}[v]`;
 }
 
+// The join of the shots with a short cross-fade of `d` seconds at each cut (the story film v3: no dip
+// to black). Each shot is held `d` seconds longer on its last frame, and the next shot fades in over
+// that time from its own first frame, so every shot still starts at the same time as in a plain join
+// and the total length does not change. The audio of the shots is joined with no fade.
+export function crossfadeFilter(durations, d) {
+  const n = durations.length;
+  let chain = durations.map((_, i) => `[${i}:v]tpad=stop_mode=clone:stop_duration=${d},settb=AVTB,fps=30[v${i}]`).join(';');
+  let last = 'v0';
+  let at = 0;
+  for (let i = 1; i < n; i += 1) {
+    at += Number(durations[i - 1]);
+    chain += `;[${last}][v${i}]xfade=transition=fade:duration=${d}:offset=${Math.round(at * 1000) / 1000}[x${i}]`;
+    last = `x${i}`;
+  }
+  const total = Math.round((at + Number(durations[n - 1])) * 1000) / 1000;
+  chain += `;[${last}]trim=duration=${total},format=yuv420p[v]`;
+  chain += `;${durations.map((_, i) => `[${i}:a]`).join('')}concat=n=${n}:v=0:a=1[a]`;
+  return chain;
+}
+
 function segment(shot, file, out, { overlays = [], lufs = DEFAULT_LUFS, pushIn = 0, fade = 0 } = {}) {
   // overlays: [{ file, window }], window null or [from, to] in seconds
   const d = String(shot.seconds);
@@ -567,7 +590,8 @@ function main(args) {
       }
     }
     const seg = join(work, `seg-${String(i).padStart(2, '0')}.mp4`);
-    segment(s, file, seg, { overlays, lufs, pushIn: s.reveal ? 0 : manifest.cardPushIn ?? 0, fade: manifest.fadeSeconds ?? 0 });
+    // --silent: the voice files only set the length of a shot (the same timing as the voiced cut); no audio.
+    segment(silent ? { ...s, voice: null } : s, file, seg, { overlays, lufs, pushIn: s.reveal ? 0 : manifest.cardPushIn ?? 0, fade: manifest.crossfadeSeconds ? 0 : manifest.fadeSeconds ?? 0 });
     list.push(`file '${seg.replace(/'/g, "'\\''")}'`);
   }
   writeFileSync(join(work, 'list.txt'), `${list.join('\n')}\n`);
@@ -575,8 +599,18 @@ function main(args) {
   writeFileSync(srt, silent ? overlayCaptionsSrt(plan.shots) : captionsSrt(plan.shots, voices));
   writeFileSync(join(outDir, draft ? 'draft-plan.json' : silent ? 'silent-plan.json' : 'cut-plan.json'), `${JSON.stringify({ draft, silent, total: plan.total, shots: plan.shots.map(({ path, voice, ...s }) => s) }, null, 2)}\n`);
   const video = join(outDir, draft ? `draft-${silent ? 'silent-' : ''}timing-NOT-EVIDENCE.mp4` : silent ? 'silent-cut.mp4' : 'final-cut.mp4');
-  run('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', join(work, 'list.txt'), '-i', srt,
-    '-map', '0', '-map', '1', '-c', 'copy', '-c:s', 'mov_text', '-metadata:s:s:0', 'language=eng', video]);
+  const cross = manifest.crossfadeSeconds ?? 0;
+  if (cross > 0) {
+    const segs = plan.shots.map((_, i) => join(work, `seg-${String(i).padStart(2, '0')}.mp4`));
+    const joined = join(work, 'joined.mp4');
+    run('ffmpeg', ['-y', '-v', 'error', ...segs.flatMap((p) => ['-i', p]), '-filter_complex', crossfadeFilter(plan.shots.map((s) => s.seconds), cross),
+      '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-c:a', 'aac', '-b:a', '160k', joined]);
+    run('ffmpeg', ['-y', '-v', 'error', '-i', joined, '-i', srt,
+      '-map', '0', '-map', '1', '-c', 'copy', '-c:s', 'mov_text', '-metadata:s:s:0', 'language=eng', video]);
+  } else {
+    run('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', join(work, 'list.txt'), '-i', srt,
+      '-map', '0', '-map', '1', '-c', 'copy', '-c:s', 'mov_text', '-metadata:s:s:0', 'language=eng', video]);
+  }
   const length = probe(video) ?? 0;
   const loud = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', video, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stderr;
   const lufsOut = [...String(loud).matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1)?.[1] ?? '?';

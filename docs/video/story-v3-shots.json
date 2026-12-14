@@ -7,7 +7,7 @@
   "targetSeconds": 145,
   "marginSeconds": 5,
   "loudnessLufs": -16,
-  "fadeSeconds": 0.2,
+  "fadeSeconds": 0,
   "cardPushIn": 0.03,
   "headSeconds": 30,
   "shots": [
@@ -282,11 +282,12 @@
       "file": "u04-band.mov",
       "seconds": 4,
       "rows": [
-        31
+        31,
+        23
       ],
       "overlay": {
         "kicker": "Case U04",
-        "headline": "U04: claimed done.",
+        "headline": "U04 comes back Contradicted.",
         "tag": "Recorded on production {prod}, 14 Dec"
       }
     },
@@ -314,7 +315,7 @@
       ],
       "overlay": {
         "kicker": "Case U04",
-        "headline": "So the claim is Contradicted.",
+        "headline": "Bug reproduced: failed.",
         "tag": "Recorded on production {prod}, 14 Dec"
       }
     },
@@ -508,5 +509,6 @@
       },
       "minSeconds": 6
     }
-  ]
+  ],
+  "crossfadeSeconds": 0.24
 }

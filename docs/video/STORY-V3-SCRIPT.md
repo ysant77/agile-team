@@ -47,11 +47,11 @@ docs/video/STORY-V3-SCRIPT.md`. The picture-only cut is the same command with `-
 
 > [18, decision] A person decides.
 
-> [19, U04 band] Back to U04, claimed done.
+> [19, U04 band] Back to U04. It comes back Contradicted.
 
 > [20, U04 why] The named test passes on the old code too.
 
-> [21, U04 tiles] So it does not show the fix, and the claim is Contradicted.
+> [21, U04 tiles] So it does not show the fix.
 
 > [22, U04 next] Fix the change or the test, then claim again.
 
@@ -100,9 +100,10 @@ docs/video/STORY-V3-SCRIPT.md`. The picture-only cut is the same command with `-
 | On U01, the named test fails on the base and passes on the head. | row 36 |
 | The panel also names what was not checked. | panel (tab "Limits") |
 | A person decides. | row 1; panel ("Human decision") |
-| Back to U04, claimed done. | screen |
+| Back to U04. | screen |
+| It comes back Contradicted. | row 23; panel |
 | The named test passes on the old code too. | row 23; panel |
-| So it does not show the fix, and the claim is Contradicted. | row 23 |
+| So it does not show the fix. | row 23; panel ("Bug reproduced: failed.") |
 | Fix the change or the test, then claim again. | panel ("Human decision") |
 | Case U12 has a money rule. | row 11 |
 | The first claim is Cannot verify. | row 11; panel ("Verdicts") |

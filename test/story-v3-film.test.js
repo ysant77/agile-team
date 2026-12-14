@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { applyVars, checkManifest, overlayCaptionsSrt, overlayHtml, PRIVATE_TEXT, registerRows, scriptVoices, sentencesOf, UNSET } from '../scripts/final-cut.mjs';
+import { applyVars, checkManifest, crossfadeFilter, overlayCaptionsSrt, overlayHtml, PRIVATE_TEXT, registerRows, scriptVoices, sentencesOf, UNSET } from '../scripts/final-cut.mjs';
 import { ART, GAPS } from '../scripts/render-story-art.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -129,4 +129,14 @@ test('the caption style puts the label and the caption at the bottom and the tag
   assert.match(html, /\.head\{position:absolute;left:0;right:0;bottom:0/);
   assert.match(html, /\.tag\{position:absolute;left:39px;top:39px/);
   assert.match(overlayHtml({ tag: 'x' }), /\.tag\{position:absolute;right:39px;bottom:39px/);
+});
+
+test('the cuts cross-fade, with no dip to black, and every shot keeps its start time', () => {
+  assert.ok(raw.crossfadeSeconds >= 0.2 && raw.crossfadeSeconds <= 0.27, 'a cross-fade of 6 to 8 frames');
+  assert.equal(raw.fadeSeconds ?? 0, 0);
+  const f = crossfadeFilter([4, 5, 4], 0.24);
+  assert.match(f, /xfade=transition=fade:duration=0\.24:offset=4\[x1\]/);
+  assert.match(f, /xfade=transition=fade:duration=0\.24:offset=9\[x2\]/);
+  assert.match(f, /trim=duration=13,/);
+  assert.match(f, /concat=n=3:v=0:a=1\[a\]/);
 });
