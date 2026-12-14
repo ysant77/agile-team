@@ -12,12 +12,16 @@ import {
   evidenceFacts, historyRows, levelSteps, markOf, monitorOverview, namedTests, resultLabel, verdictStyle,
 } from '../src/frontend/display.js';
 import { verdictView } from '../src/verdict-view.js';
+import { CHECK_NAME } from '../src/frontend/verdict-section.js';
+import { tagRowText } from './helpers/tag-row.js';
 
 const NAMES = ['Badge', 'Box', 'Button', 'Code', 'Heading', 'Icon', 'Inline', 'Lozenge', 'SectionMessage', 'Stack', 'Tab', 'TabList', 'TabPanel', 'Tabs', 'Text', 'Tooltip'];
 const full = Object.fromEntries(NAMES.map((n) => [n, Object.defineProperty(() => null, 'name', { value: n })]));
 const minimal = Object.fromEntries(['Heading', 'Inline', 'Lozenge', 'SectionMessage', 'Stack', 'Text'].map((n) => [n, full[n]]));
 
 // [component, own text, props] for every element; function components that are not stand-ins are called.
+// A check line shown as a tag row (test/helpers/tag-row.js) also gives one 'TagRow' entry: its two
+// parts joined in order, just before the row's own entries.
 function render(el, names, out = []) {
   if (el === null || el === undefined || el === false) return out;
   if (Array.isArray(el)) { el.forEach((x) => render(x, names, out)); return out; }
@@ -25,6 +29,8 @@ function render(el, names, out = []) {
   if (typeof el.type === 'function' && !names.includes(el.type.name)) return render(el.type(el.props), names, out);
   const kids = [];
   render(el.props?.children, names, kids);
+  const row = tagRowText(el);
+  if (row !== null) out.push(['TagRow', row, el.props]);
   out.push([el.type.name, kids.filter(([n]) => n === '#text').map(([, t]) => t).join(''), el.props]);
   for (const k of kids) if (k[0] !== '#text') out.push(k);
   return out;
@@ -82,7 +88,7 @@ test('each check line has the state mark of its list', () => {
   const rows = render({ type: VerdictSection, props: { view, ui: full } }, NAMES);
   // The icon of a line comes just before the line's text (MarkedLine: icon box, then text box).
   const markBefore = (line) => {
-    const i = rows.findIndex(([n, t]) => n === 'Text' && t === line);
+    const i = rows.findIndex(([n, t]) => (n === 'Text' || n === 'TagRow') && t === line);
     return rows.slice(0, i).reverse().find(([n]) => n === 'Icon')[2].glyph;
   };
   for (const l of view.proved) assert.equal(markBefore(l), 'check-circle', l);
@@ -194,4 +200,35 @@ test('the tool group puts each row under a thin rule, in the order given', () =>
   const rows = render({ type: ToolGroup, props: { ui: full, title: 'More on this work item', children: [row('A'), null, row('B')] } }, NAMES);
   assert.equal(rows.filter(([n, , p]) => n === 'Box' && JSON.stringify(p.xcss) === JSON.stringify(styles().divider)).length, 2);
   assert.deepEqual(rows.filter(([n]) => n === 'Text').map(([, x]) => x), ['A', 'B']);
+});
+
+test('a check line that starts with a check name: the tag holds exactly that name, the text the rest of the line', () => {
+  const view = verdictView(record);
+  const all = [...view.proved, ...view.failed, ...view.notChecked, ...view.neverChecked];
+  for (const ui of [full, minimal]) {
+    const names = Object.keys(ui);
+    const rows = render({ type: VerdictSection, props: { view, ui } }, names);
+    const tagRows = rows.filter(([n]) => n === 'TagRow');
+    let tagged = 0;
+    for (const line of all) {
+      const m = CHECK_NAME.exec(line);
+      if (!m) {
+        assert.ok(rows.some(([n, t]) => n === 'Text' && t === line), line);
+        continue;
+      }
+      tagged += 1;
+      const row = tagRows.find(([, t]) => t === line);
+      assert.ok(row, line);
+      const [tag, rest] = row[2].children;
+      assert.equal(tag.type.name, ui.Code ? 'Code' : 'Text');
+      assert.equal(tag.props.children, m[1]);
+      assert.equal(tag.props.children, line.slice(0, line.indexOf(':')));
+      assert.equal(rest.props.children, line.slice(m[1].length));
+      assert.equal(tag.props.children + rest.props.children, line);
+    }
+    assert.ok(tagged >= 3, 'the record has tagged lines');
+    assert.equal(tagRows.length, tagged);
+  }
+  assert.deepEqual(CHECK_NAME.exec('merged_clean: merge 18f8647 clean').slice(1), ['merged_clean', ': merge 18f8647 clean']);
+  for (const line of ['Merged: no', 'test_x passes on base', 'merged_clean:no space', ': merge']) assert.equal(CHECK_NAME.exec(line), null, line);
 });

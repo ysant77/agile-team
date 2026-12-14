@@ -13,6 +13,10 @@ import { personDisplay } from './person-line.js';
 import { evidenceFacts, levelSteps, markOf, namedTests, verdictStyle } from './display.js';
 import { FactRow, MarkedLine, kit, styles } from './kit.js';
 
+// The name of a code check at the start of a line, as the checker writes it (a lower-case word with
+// underscores), and the rest of the line from the colon on.
+export const CHECK_NAME = /^([a-z][a-z0-9_]*)(: [\s\S]+)$/;
+
 const h = React.createElement;
 
 // `heading` is "Verdict" for the work item's own verdict; the sample section (sample-section.js)
@@ -21,7 +25,7 @@ const h = React.createElement;
 // Refresh button.
 export function VerdictSection({ view, ui, heading = 'Verdict', action = null }) {
   const k = kit(ui);
-  const { Box, Heading, Icon, Inline, Lozenge, SectionMessage, Stack, Tab, TabList, TabPanel, Tabs, Text } = k;
+  const { Box, Code, Heading, Icon, Inline, Lozenge, SectionMessage, Stack, Tab, TabList, TabPanel, Tabs, Text } = k;
   const s = styles(k.xcss);
   if (!view) {
     return h(Stack, { space: 'space.100' },
@@ -33,11 +37,19 @@ export function VerdictSection({ view, ui, heading = 'Verdict', action = null })
   // A reason that names a person shows the check line on one full-width line, and under it the
   // role with the person's name and picture, when the UI Kit User component is given
   // (src/frontend/person-line.js). The stored line keeps the account id.
+  // A line that starts with the name of a check ("merged_clean: merge 18f8647 clean") shows the
+  // name as a small code tag, and right after it, as text, the rest of the line from the colon on.
+  // The two parts joined in order are the line, character for character.
+  const tagged = (text) => {
+    const m = CHECK_NAME.exec(text);
+    if (!m) return h(Text, null, text);
+    return h(Inline, { alignBlock: 'baseline', shouldWrap: true }, h(Code, null, m[1]), h(Text, null, m[2]));
+  };
   const lineBody = (line) => {
     const p = ui.User ? personDisplay(line) : null;
-    if (!p) return h(Text, null, line);
+    if (!p) return tagged(line);
     return h(Stack, { space: 'space.050' },
-      h(Text, null, p.text),
+      tagged(p.text),
       h(Inline, { space: 'space.100', alignBlock: 'center', shouldWrap: true }, h(Text, null, p.role), h(ui.User, { accountId: p.accountId })));
   };
   const lines = (prefix, list, mark) => list.map((line) => h(MarkedLine, { key: `${prefix}-${line}`, ui, mark }, lineBody(line)));

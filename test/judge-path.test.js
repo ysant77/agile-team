@@ -13,6 +13,7 @@ import { VerdictSection } from '../src/frontend/verdict-section.js';
 import { fetchFrom } from './helpers/recorded-github.js';
 import { nextEvent } from '../src/audit.js';
 import { CASES, seedOf } from '../scripts/judge-seed.mjs';
+import { tagRowText } from './helpers/tag-row.js';
 
 const load = (id) => JSON.parse(readFileSync(new URL(`../fixtures/judge/${id}.json`, import.meta.url), 'utf8'));
 
@@ -50,6 +51,9 @@ function render(el, out = []) {
   const kids = [];
   render(el.props?.children, kids);
   const text = kids.filter(([n]) => n === '#text').map(([, t]) => t).join('');
+  // A check line shown as a tag row (test/helpers/tag-row.js) counts as one line: its parts joined.
+  const row = tagRowText(el);
+  if (row !== null) out.push(['TagRow', row, el.props]);
   if (text) out.push([name, text, el.props]);
   for (const k of kids) if (k[0] !== '#text') out.push(k);
   return out;
