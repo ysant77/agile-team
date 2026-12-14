@@ -122,27 +122,27 @@ function title() {
   <div style="margin-top:56px;display:flex;gap:22px"><span class="loz s">Supported</span><span class="loz c">Contradicted</span><span class="loz u">Cannot verify</span></div></div>`);
 }
 
-// 28. The loop: the verdict path, the agents beside it, the audit chain (three steps in turn).
+// 28. The loop, drawn in six steps: claim, evidence, named checks, verdict and the person, the
+// agents beside the path, the audit chain.
 function loop(step) {
   const show = (n) => (step >= n ? 1 : 0);
   const box = (x, y, w, h, head, body, accent = C.blue) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="#ffffff"/><rect x="${x}" y="${y}" width="10" height="${h}" rx="5" fill="${accent}"/>
     <text x="${x + 34}" y="${y + 50}" font-size="30" font-weight="800" fill="#17181a">${head}</text>${body.map((l, i) => `<text x="${x + 34}" y="${y + 92 + i * 34}" font-size="23" fill="#44546f">${esc(l)}</text>`).join('')}</g>`;
   const arrow = (x1, x2, y) => `<path d="M${x1} ${y} H${x2 - 14}" stroke="${C.blue}" stroke-width="5"/><path d="M${x2 - 18} ${y - 12} L${x2} ${y} L${x2 - 18} ${y + 12} Z" fill="${C.blue}"/>`;
   const y = 330;
+  const g = (n, body) => `<g opacity="${show(n)}">${body}</g>`;
   const path = `
-    ${box(70, y, 270, 190, 'Claim', ['claim: done', 'on the work item'])}
-    ${arrow(340, 400, y + 95)}
-    ${box(400, y, 430, 190, 'Evidence', ['test runs on base and head', 'CI report on the right commit', 'PR link, criteria, sign-off'])}
-    ${arrow(830, 890, y + 95)}
-    ${box(890, y, 300, 190, 'Named checks', ['each with its result', 'and its reason'])}
-    ${arrow(1190, 1250, y + 95)}
+    ${g(1, box(70, y, 270, 190, 'Claim', ['claim: done', 'on the work item']))}
+    ${g(2, arrow(340, 400, y + 95) + box(400, y, 430, 190, 'Evidence', ['test runs on base and head', 'CI report on the right commit', 'PR link, criteria, sign-off']))}
+    ${g(3, arrow(830, 890, y + 95) + box(890, y, 300, 190, 'Named checks', ['each with its result', 'and its reason']))}
+    ${g(4, `${arrow(1190, 1250, y + 95)}
     <g><rect x="1250" y="${y}" width="290" height="190" rx="18" fill="#ffffff"/><rect x="1250" y="${y}" width="10" height="190" rx="5" fill="${C.blue}"/><text x="1284" y="${y + 50}" font-size="30" font-weight="800" fill="#17181a">Verdict</text>
       <rect x="1284" y="${y + 70}" width="190" height="30" rx="6" fill="#dcfff1"/><text x="1296" y="${y + 92}" font-size="19" font-weight="800" fill="#164b35">SUPPORTED</text>
       <rect x="1284" y="${y + 108}" width="210" height="30" rx="6" fill="#ffeceb"/><text x="1296" y="${y + 130}" font-size="19" font-weight="800" fill="#ae2e24">CONTRADICTED</text>
       <rect x="1284" y="${y + 146}" width="210" height="30" rx="6" fill="#fff7d6"/><text x="1296" y="${y + 168}" font-size="19" font-weight="800" fill="#7f5f01">CANNOT VERIFY</text></g>
     ${arrow(1540, 1600, y + 95)}
-    <g><rect x="1600" y="${y}" width="250" height="190" rx="18" fill="${C.blue}"/><text x="1634" y="${y + 60}" font-size="32" font-weight="800" fill="#ffffff">A person</text><text x="1634" y="${y + 100}" font-size="32" font-weight="800" fill="#ffffff">decides</text><text x="1634" y="${y + 146}" font-size="22" fill="#dbe7ff">merge or close</text></g>`;
-  const agents = `<g opacity="${show(2)}">
+    <g><rect x="1600" y="${y}" width="250" height="190" rx="18" fill="${C.blue}"/><text x="1634" y="${y + 60}" font-size="32" font-weight="800" fill="#ffffff">A person</text><text x="1634" y="${y + 100}" font-size="32" font-weight="800" fill="#ffffff">decides</text><text x="1634" y="${y + 146}" font-size="22" fill="#dbe7ff">merge or close</text></g>`)}`;
+  const agents = `<g opacity="${show(5)}">
     <rect x="890" y="70" width="960" height="150" rx="18" fill="none" stroke="${C.mute}" stroke-width="3" stroke-dasharray="12 10"/>
     <text x="924" y="118" font-size="26" font-weight="800" fill="${C.ink}">Rovo agents assist</text>
     <text x="924" y="160" font-size="23" fill="${C.mute}">Agile PM: drafts a ticket a pipeline can check</text>
@@ -151,7 +151,7 @@ function loop(step) {
     <rect x="1540" y="252" width="160" height="44" rx="22" fill="#2a1d14"/><text x="1557" y="281" font-size="20" font-weight="700" fill="${C.amber}">not counted</text>
     <path d="M1040 220 V${y - 8}" stroke="${C.dim}" stroke-width="4" stroke-dasharray="4 10"/><rect x="1004" y="256" width="72" height="40" rx="20" fill="${C.bg}" stroke="${C.dim}" stroke-width="3"/><path d="M1026 268 l28 16 M1054 268 l-28 16" stroke="${C.red}" stroke-width="4"/>
   </g>`;
-  const chain = `<g opacity="${show(3)}">
+  const chain = `<g opacity="${show(6)}">
     <path d="M1725 ${y + 190} V${y + 250} H205 V${y + 204}" stroke="${C.blue}" stroke-width="4" fill="none" stroke-dasharray="2 0"/><path d="M193 ${y + 218} L205 ${y + 198} L217 ${y + 218} Z" fill="${C.blue}"/>
     <text x="770" y="${y + 226}" font-size="23" font-weight="700" fill="${C.blue}">fix the change or the test, then claim again</text>
     ${Array.from({ length: 9 }, (_, i) => `<rect x="${250 + i * 150}" y="${y + 300}" width="112" height="56" rx="10" fill="#15213a" stroke="#3b5aa0" stroke-width="3"/><text x="${280 + i * 150}" y="${y + 336}" font-size="19" fill="#9fb4d8">event</text>${i < 8 ? `<path d="M${362 + i * 150} ${y + 328} H${400 + i * 150}" stroke="#3b5aa0" stroke-width="4"/>` : ''}`).join('')}
@@ -193,17 +193,19 @@ function unsafe() {
 function question() {
   return page(`<div style="position:absolute;inset:0 0 260px 0;display:flex;align-items:center;justify-content:center"><div style="font-size:150px;font-weight:800;letter-spacing:-5px">Is done really done?</div></div>`);
 }
-function end() {
+// The end card shows its three lines one after another (step 1 to 3), in time with the voice.
+function end(step = 3) {
+  const o = (n) => `opacity:${step >= n ? 1 : 0}`;
   return page(`<div style="position:absolute;left:180px;top:170px;width:1560px">
   <div class="label">Agile team verifier</div>
-  <div style="font-size:86px;font-weight:800;letter-spacing:-2px;line-height:1.12;margin-top:30px">Named checks establish the evidence.<br><span style="color:${C.mute}">Agents assist the team.</span><br><span style="color:${C.blue}">People keep the final decision.</span></div>
+  <div style="font-size:86px;font-weight:800;letter-spacing:-2px;line-height:1.12;margin-top:30px">Named checks establish the evidence.<br><span style="color:${C.mute};${o(2)}">Agents assist the team.</span><br><span style="color:${C.blue};${o(3)}">People keep the final decision.</span></div>
   <div class="sub" style="margin-top:50px">Install link and demo cases: in the entry.</div></div>`);
 }
 
 export const ART = {
   'today': today, 'accept': accept, 'gaps-1': () => gaps(1), 'gaps-2': () => gaps(2), 'gaps-3': () => gaps(3), 'gaps-4': () => gaps(4),
-  'broken': broken, 'green-ci': greenCi, 'title': title, 'loop-1': () => loop(1), 'loop-2': () => loop(2), 'loop-3': () => loop(3),
-  'weak': weak, 'set9': set9, 'unsafe': unsafe, 'question': question, 'end': end,
+  'broken': broken, 'green-ci': greenCi, 'title': title, ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((k) => [`loop-${k}`, () => loop(k)])),
+  'weak': weak, 'set9': set9, 'unsafe': unsafe, 'question': question, 'end': () => end(3), 'end-1': () => end(1), 'end-2': () => end(2),
 };
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
