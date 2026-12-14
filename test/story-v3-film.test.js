@@ -140,3 +140,13 @@ test('the cuts cross-fade, with no dip to black, and every shot keeps its start 
   assert.match(f, /trim=duration=13,/);
   assert.match(f, /concat=n=3:v=0:a=1\[a\]/);
 });
+
+test('no card stays still for more than 5 s: longer cards draw in steps, the loop in six', () => {
+  for (const s of raw.shots.filter((x) => x.kind === 'card')) {
+    const marks = [0, ...(s.reveal ?? []).map((r) => r.at), s.seconds];
+    const longest = Math.max(...marks.slice(1).map((m, i) => m - marks[i]));
+    assert.ok(longest <= 5, `beat ${s.id}: ${longest} s with no change`);
+  }
+  const loop = raw.shots.find((x) => x.id === '28');
+  assert.equal(loop.reveal.length, 5, 'the loop draws in six steps');
+});

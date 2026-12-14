@@ -422,11 +422,23 @@
       "reveal": [
         {
           "file": "docs/video/story/loop-2.png",
-          "at": 2.3
+          "at": 0.8
         },
         {
           "file": "docs/video/story/loop-3.png",
-          "at": 4.6
+          "at": 1.6
+        },
+        {
+          "file": "docs/video/story/loop-4.png",
+          "at": 2.4
+        },
+        {
+          "file": "docs/video/story/loop-5.png",
+          "at": 3.4
+        },
+        {
+          "file": "docs/video/story/loop-6.png",
+          "at": 4.8
         }
       ],
       "minSeconds": 7
@@ -497,7 +509,7 @@
     {
       "id": "33",
       "kind": "card",
-      "file": "docs/video/story/end.png",
+      "file": "docs/video/story/end-1.png",
       "seconds": 6,
       "rows": [
         33
@@ -507,7 +519,17 @@
         "headline": "People keep the final decision.",
         "tag": "Prepared card"
       },
-      "minSeconds": 6
+      "minSeconds": 6,
+      "reveal": [
+        {
+          "file": "docs/video/story/end-2.png",
+          "at": 1.9
+        },
+        {
+          "file": "docs/video/story/end.png",
+          "at": 3.7
+        }
+      ]
     }
   ],
   "crossfadeSeconds": 0.24
