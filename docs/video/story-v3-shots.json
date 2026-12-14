@@ -1,7 +1,7 @@
 {
   "about": "The shot manifest of the story film v3 (14 Dec 2026): a team in Jira today, the gaps, what goes wrong, the app, how it decides, cases U04 and U12, the record, the loop, what it does not claim, close. Picture first: built with --silent (no voice). Each beat has a section label (kicker), one caption of six words or fewer (headline) and a provenance tag. The production version is set once in vars.prod. Cards and illustrations: scripts/render-story-art.mjs. Checked by test/story-v3-film.test.js.",
   "vars": {
-    "prod": "2.8.0"
+    "prod": "2.9.0"
   },
   "overlayStyle": "caption",
   "targetSeconds": 145,
