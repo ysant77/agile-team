@@ -138,7 +138,7 @@ verdict.
 **Discovery (a model looks for a defect): not met** in two rounds. We present it as a grounded,
 unconfirmed lead that a person classifies, not as a defect finder.
 
-**On a real Jira site.** Production runs 2.8.0 (built from b153382), deployed on 13 Dec
+**On a real Jira site.** Production runs 2.9.0 (built from b5fee96), deployed on 14 Dec, 14:48 SGT (`docs/RELEASE-2026-12-14.md`); before it ran 2.8.0 (built from b153382), deployed on 13 Dec
 2026 at 15:31 SGT; 2.7.0 (built from b22f300) ran from 13:41 SGT that day; 2.6.0 (built from 1b46672) ran from 8 Dec to 13 Dec; 2.5.0 (built from `main` 40b45f8) ran from 1 Dec to 8 Dec, and 2.4.0 from 30 Nov. On 2.6.0, three more claims gave the expected verdicts (U04 Contradicted, U01 Supported, U12
 Supported after the sign-off of 4 Dec), and the verdict comments name people in place of account
 ids (Appendix B). Earlier, three production claims gave the
