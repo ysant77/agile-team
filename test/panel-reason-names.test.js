@@ -9,6 +9,7 @@ import { personDisplay, splitPersonLine } from '../src/frontend/person-line.js';
 import { VerdictSection } from '../src/frontend/verdict-section.js';
 import { SampleSection } from '../src/frontend/sample-section.js';
 import { verdictView } from '../src/verdict-view.js';
+import { tagRowText } from './helpers/tag-row.js';
 import { fixturePath, recordedFetch, runCase } from '../scripts/judge-live.mjs';
 
 const names = ['Box', 'Button', 'DynamicTable', 'Heading', 'Inline', 'Lozenge', 'SectionMessage', 'Stack', 'Text', 'TextArea', 'Textfield', 'User'];
@@ -22,6 +23,9 @@ function render(el, out = []) {
   const name = typeof el.type === 'function' ? el.type.name : String(el.type);
   const kids = [];
   render(el.props?.children, kids);
+  // A check line shown as a tag row (test/helpers/tag-row.js) counts as one line: its parts joined.
+  const row = tagRowText(el);
+  if (row !== null) out.push(['TagRow', row, el.props]);
   out.push([name, kids.filter(([n]) => n === '#text').map(([, t]) => t).join(''), el.props]);
   for (const k of kids) if (k[0] !== '#text') out.push(k);
   return out;
@@ -79,7 +83,7 @@ test('the panel shows a User element for each person, and no account id as text'
   const rows = render({ type: VerdictSection, props: { view, ui: comp } });
   const users = rows.filter(([n]) => n === 'User').map(([, , p]) => p.accountId);
   assert.deepEqual(users, ['judge-account-a', 'judge-account-a', 'judge-account-a']);
-  const texts = rows.filter(([n]) => n === 'Text').map(([, t]) => t);
+  const texts = rows.filter(([n]) => n === 'Text' || n === 'TagRow').map(([, t]) => t);
   assert.ok(!texts.some((t) => t.includes('judge-account-a')));
   assert.ok(texts.includes('pr_link: PR #20 (audit seq 1)'));
   assert.ok(texts.includes('acs_recorded: the ACs match the audited record (audit seq 0)'));
@@ -87,7 +91,7 @@ test('the panel shows a User element for each person, and no account id as text'
   assert.deepEqual(texts.filter((t) => /^(Recorded|Linked|Signed off) by$/.test(t)).sort(), ['Linked by', 'Recorded by', 'Signed off by']);
 });
 
-test('layout for a narrow panel: the check line is one Text in a Stack, then a row of the role and the person', async () => {
+test('layout for a narrow panel: the check line is one row in a Stack (its check name as a tag, then the rest), then a row of the role and the person', async () => {
   const view = verdictView(await u12Record());
   const el = VerdictSection({ view, ui: comp });
   const all = [];
@@ -98,9 +102,11 @@ test('layout for a narrow panel: the check line is one Text in a Stack, then a r
   assert.equal(stacks.length, 3);
   for (const st of stacks) {
     const [line, row] = st.props.children;
-    assert.equal(line.type, comp.Text);
-    assert.equal(typeof line.props.children, 'string');
-    assert.doesNotMatch(line.props.children, /judge-account-a/);
+    assert.equal(line.type, comp.Inline);
+    const text = tagRowText(line);
+    assert.equal(typeof text, 'string');
+    assert.doesNotMatch(text, /judge-account-a/);
+    assert.doesNotMatch(JSON.stringify(line.props.children.map((c) => c.props.children)), /judge-account-a/);
     const [role, user] = row.props.children;
     assert.equal(role.type, comp.Text);
     assert.match(role.props.children, /^(Recorded|Linked|Signed off) by$/);
@@ -127,14 +133,14 @@ test('with no User component the reasons stay text, as before', async () => {
   const view = verdictView(await u12Record());
   const rows = render({ type: VerdictSection, props: { view, ui: noUser } });
   assert.ok(!rows.some(([n]) => n === 'User'));
-  const texts = rows.filter(([n]) => n === 'Text').map(([, t]) => t);
+  const texts = rows.filter(([n]) => n === 'Text' || n === 'TagRow').map(([, t]) => t);
   for (const line of [...view.proved, ...view.notChecked]) assert.ok(texts.includes(line), line);
 });
 
 test('the sample keeps "account A" as text (the panel gives the sample no User component)', () => {
   const rows = render({ type: SampleSection, props: { sampleId: 'U01', onShow() {}, onClose() {}, ui: noUser } });
   assert.ok(!rows.some(([n]) => n === 'User'));
-  assert.ok(rows.some(([n, t]) => n === 'Text' && t === 'pr_link: PR #17 linked by account A (audit seq 1)'));
+  assert.ok(rows.some(([n, t]) => (n === 'Text' || n === 'TagRow') && t === 'pr_link: PR #17 linked by account A (audit seq 1)'));
   const panel = readFileSync(new URL('../src/frontend/panel.jsx', import.meta.url), 'utf8');
   // The sample gets a list of components with no User and no spread object that could carry one.
   const sampleUi = /<SampleSection [^]*?ui=\{\{ ([^}]*) \}\}/.exec(panel);

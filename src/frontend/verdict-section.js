@@ -13,6 +13,10 @@ import { personDisplay } from './person-line.js';
 import { evidenceFacts, levelSteps, markOf, namedTests, verdictStyle } from './display.js';
 import { FactRow, MarkedLine, kit, styles } from './kit.js';
 
+// The name of a code check at the start of a line, as the checker writes it (a lower-case word with
+// underscores), and the rest of the line from the colon on.
+export const CHECK_NAME = /^([a-z][a-z0-9_]*)(: [\s\S]+)$/;
+
 const h = React.createElement;
 
 // `heading` is "Verdict" for the work item's own verdict; the sample section (sample-section.js)
@@ -21,7 +25,7 @@ const h = React.createElement;
 // Refresh button.
 export function VerdictSection({ view, ui, heading = 'Verdict', action = null }) {
   const k = kit(ui);
-  const { Box, Heading, Icon, Inline, Lozenge, SectionMessage, Stack, Tab, TabList, TabPanel, Tabs, Text } = k;
+  const { Box, Code, Heading, Icon, Inline, Lozenge, SectionMessage, Stack, Tab, TabList, TabPanel, Tabs, Text } = k;
   const s = styles(k.xcss);
   if (!view) {
     return h(Stack, { space: 'space.100' },
@@ -33,12 +37,22 @@ export function VerdictSection({ view, ui, heading = 'Verdict', action = null })
   // A reason that names a person shows the check line on one full-width line, and under it the
   // role with the person's name and picture, when the UI Kit User component is given
   // (src/frontend/person-line.js). The stored line keeps the account id.
+  // A line that starts with the name of a check ("merged_clean: merge 18f8647 clean") shows the
+  // name as a small code tag, and right after it, as text, the rest of the line from the colon on.
+  // The two parts joined in order are the line, character for character. The row does not wrap: a
+  // long rest wraps beside the tag, so no line starts with the bare colon. The rest sits in a box
+  // of no basis width that takes the free width (the marked-line style), so the tag keeps its width.
+  const tagged = (text) => {
+    const m = CHECK_NAME.exec(text);
+    if (!m) return h(Text, null, text);
+    return h(Inline, { alignBlock: 'baseline' }, h(Code, null, m[1]), h(Box, { xcss: s.line }, h(Text, null, m[2])));
+  };
   const lineBody = (line) => {
     const p = ui.User ? personDisplay(line) : null;
-    if (!p) return h(Text, null, line);
+    if (!p) return tagged(line);
     return h(Stack, { space: 'space.050' },
-      h(Text, null, p.text),
-      h(Inline, { space: 'space.100', alignBlock: 'center' }, h(Text, null, p.role), h(ui.User, { accountId: p.accountId })));
+      tagged(p.text),
+      h(Inline, { space: 'space.100', alignBlock: 'center', shouldWrap: true }, h(Text, null, p.role), h(ui.User, { accountId: p.accountId })));
   };
   const lines = (prefix, list, mark) => list.map((line) => h(MarkedLine, { key: `${prefix}-${line}`, ui, mark }, lineBody(line)));
   const group = (key, title, body) => h(Stack, { key, space: 'space.075' }, h(Heading, { as: 'h4', size: 'xsmall' }, title), ...body);
@@ -60,7 +74,7 @@ export function VerdictSection({ view, ui, heading = 'Verdict', action = null })
           h(Icon, { glyph: tone.icon, label: view.label, color: tone.iconColor }),
           h(Lozenge, { appearance: view.tone, isBold: true }, view.label),
           h(Text, { size: 'small', color: 'color.text.subtle' }, `${view.meta.claim ?? 'claim'} · head ${view.meta.head ?? 'unknown'} · ${at}`)),
-        h(Text, { weight: 'bold' }, view.headline),
+        h(Text, { weight: 'bold', size: 'large' }, view.headline),
         h(Text, null, `Why: ${view.why}`))),
     // 2. Design change of 30 Nov: what a person must do comes directly after the reason, so it is
     // visible without a scroll.
@@ -79,13 +93,13 @@ export function VerdictSection({ view, ui, heading = 'Verdict', action = null })
       h(Text, { size: 'small', color: 'color.text.subtle' }, `Checks: ${view.kinds.verified} verified, ${view.kinds.contradicted} contradicted, ${view.kinds.unknown} unknown.`))] : []),
     h(Tabs, { id: tabsId },
       h(TabList, null, h(Tab, null, 'Checks'), h(Tab, null, 'Evidence levels'), h(Tab, null, 'Limits')),
-      h(TabPanel, null, h(Box, { xcss: s.row }, h(Stack, { space: 'space.200' },
+      h(TabPanel, null, h(Box, { xcss: s.tabBody }, h(Stack, { space: 'space.200' },
         group('proved', 'What was proved', view.proved.length === 0 ? [h(Text, { key: 'p-none' }, 'Nothing was proved.')] : lines('p', view.proved, markOf('proved'))),
         ...(view.failed.length > 0 ? [group('failed', 'What failed', lines('f', view.failed, markOf('failed')))] : []),
         group('not', 'What was not checked', lines('n', view.notChecked, markOf('not checked')))))),
-      h(TabPanel, null, h(Box, { xcss: s.row }, h(Stack, { space: 'space.100' },
+      h(TabPanel, null, h(Box, { xcss: s.tabBody }, h(Stack, { space: 'space.100' },
         ...levelSteps(view).map((step) => h(MarkedLine, { key: `l-${step.key}`, ui, mark: step.mark }, h(Text, null, step.text)))))),
-      h(TabPanel, null, h(Box, { xcss: s.row }, h(Stack, { space: 'space.100' },
+      h(TabPanel, null, h(Box, { xcss: s.tabBody }, h(Stack, { space: 'space.100' },
         ...(view.neverChecked?.length ? [group('never', 'Never checked by the code checks', lines('never', view.neverChecked, markOf('not checked')))] : []),
         h(SectionMessage, { appearance: 'information' }, h(Text, null, view.meaning)))))),
     // 4. The evidence the verdict rests on.
@@ -94,9 +108,9 @@ export function VerdictSection({ view, ui, heading = 'Verdict', action = null })
         h(Inline, { space: 'space.100', alignBlock: 'center' },
           h(Icon, { glyph: 'link', label: '', color: 'color.icon.subtle' }),
           h(Heading, { as: 'h4', size: 'xsmall' }, 'Evidence')),
-        ...facts.map((f) => h(FactRow, { key: f.key, ui, label: f.label, value: f.value, code: f.code })),
-        ...(tests.length ? [h(FactRow, { key: 'tests', ui, label: tests.length === 1 ? 'Named test' : 'Named tests', value: tests.join(', '), code: true })] : []),
-        ...(view.scope ? [h(Text, { key: 'scope', size: 'small', color: 'color.text.subtle' }, `Evidence scope: ${view.scope}`)] : []))),
+        ...facts.map((f) => h(FactRow, { key: f.key, ui, label: f.label, value: f.value })),
+        ...(tests.length ? [h(FactRow, { key: 'tests', ui, label: tests.length === 1 ? 'Named test' : 'Named tests', value: tests.join(', ') })] : []),
+        ...(view.scope ? [h(Box, { key: 'scope', xcss: s.divider }, h(Text, { size: 'small', color: 'color.text.subtle' }, `Evidence scope: ${view.scope}`))] : []))),
     // The model's advice is apart from the verdict and is not counted (src/review-advice.js).
     ...(view.advice ? [h(Box, { key: 'advice', xcss: s.accent({ border: 'color.border.discovery' }) },
       h(Stack, { space: 'space.075' },

@@ -11,13 +11,15 @@ import { DraftSection } from './draft-section.js';
 import { SampleSection } from './sample-section.js';
 import { ActionMessage, NO_CLAIMS_TEXT, SetupSection, panelSections } from './setup-section.js';
 import { acEditorText } from '../ticket-spec.js';
-import { Card, Section, kit, styles } from './kit.js';
+import { Card, Section, ToolGroup, ToolRow, kit, styles } from './kit.js';
 import { historyRows } from './display.js';
 
 // The UI Kit components and xcss that the sections lay out with (src/frontend/kit.js).
 const LOOK = { Badge, Box, Button, Code, Heading, Icon, Inline, Lozenge, SectionMessage, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, xcss };
 // The history list shows this many verdicts until "Show all" is pressed.
 const HISTORY_SHORT = 3;
+// The seldom-used tools, shown as compact rows in one card after the verdict, its history and the sign-off.
+const TOOLS = ['reviews', 'approval', 'oldTest', 'finding'];
 
 function App() {
   const [data, setData] = useState(null);
@@ -214,7 +216,7 @@ function App() {
       </Card>
     ) : null,
     reviews: (
-      <Section key="reviews" ui={LOOK} glyph="comment" title="Reviews (not verified)" open={isOpen('reviews', reviews.length > 0)} onToggle={toggle('reviews', reviews.length > 0)}
+      <ToolRow key="reviews" ui={LOOK} glyph="comment" title="Reviews (not verified)" open={isOpen('reviews', reviews.length > 0)} onToggle={toggle('reviews', reviews.length > 0)}
         summary={reviews.length ? `${reviews.length} review(s).` : 'No reviews.'}>
         {reviews.length === 0 ? (
           <Text>No reviews. Ask the Agile Code Reviewer when a check cannot decide.</Text>
@@ -240,10 +242,10 @@ function App() {
             {msg('adopt')}
           </Stack>
         )}
-      </Section>
+      </ToolRow>
     ),
     approval: (
-      <Section key="approval" ui={LOOK} glyph="check-circle-outline" title="Approval" open={isOpen('approval', false)} onToggle={toggle('approval', false)}
+      <ToolRow key="approval" ui={LOOK} glyph="check-circle-outline" title="Approval" open={isOpen('approval', false)} onToggle={toggle('approval', false)}
         summary={data.approval ? `Approved on ${data.approval.at.slice(0, 10)}.` : 'Not approved. A claim does not need it.'}>
         {data.approval ? (
           <Text>Approved on {data.approval.at.slice(0, 10)}: {data.approval.reason}</Text>
@@ -255,10 +257,10 @@ function App() {
         )}
         <Inline><Button onClick={recordAcs}>Record these ACs</Button></Inline>
         {msg('approval')}
-      </Section>
+      </ToolRow>
     ),
     oldTest: (
-      <Section key="oldTest" ui={LOOK} glyph="edit" title="Approve an old test change" open={isOpen('oldTest', false)} onToggle={toggle('oldTest', false)}
+      <ToolRow key="oldTest" ui={LOOK} glyph="edit" title="Approve an old test change" open={isOpen('oldTest', false)} onToggle={toggle('oldTest', false)}
         summary="A person other than the claimant approves the removal or change of one old test.">
         <Text>A person other than the claimant approves the removal or change of one old test. The issue property does not count.</Text>
         <Textfield placeholder="Test name, for example test_transfer_errors" value={testName} onChange={(e) => setTestName(e.target.value)} />
@@ -268,20 +270,23 @@ function App() {
           <Button onClick={() => approveTest('change')} isDisabled={!testName.trim() || testReason.trim().length < 5}>Approve change</Button>
         </Inline>
         {msg('oldTest')}
-      </Section>
+      </ToolRow>
     ),
     finding: (
-      <Section key="finding" ui={LOOK} glyph="search" title="Discovery finding" open={isOpen('finding', Boolean(finding || findingError))} onToggle={toggle('finding', Boolean(finding || findingError))}
+      <ToolRow key="finding" ui={LOOK} glyph="search" title="Discovery finding" open={isOpen('finding', Boolean(finding || findingError))} onToggle={toggle('finding', Boolean(finding || findingError))}
         summary="Show a stored finding by its id.">
         <FindingSection view={finding} findingRef={findingRef} onRef={setFindingRef} onShow={showFinding} error={findingError} bare
           ui={{ Button, Heading, Inline, SectionMessage, Stack, Text, Textfield }} />
-      </Section>
+      </ToolRow>
     ),
   };
   return (
     <Stack space="space.200">
       {!view && <Inline alignInline="end">{refreshButton}</Inline>}
-      {panelSections(Boolean(view)).map((k) => sections[k])}
+      {panelSections(Boolean(view)).filter((k) => !TOOLS.includes(k)).map((k) => sections[k])}
+      <ToolGroup ui={LOOK} title="More on this work item">
+        {panelSections(Boolean(view)).filter((k) => TOOLS.includes(k)).map((k) => sections[k])}
+      </ToolGroup>
     </Stack>
   );
 }
