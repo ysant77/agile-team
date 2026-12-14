@@ -166,6 +166,13 @@ test('a marked line takes the free width only, so a long name cannot widen the t
   assert.ok(rows.some(([n, x]) => n === 'Text' && x === 'AC1 test_passes(test_a_very_long_name): passed'), 'the line keeps its own text');
 });
 
+test('each tab body grows to the tab panel width and may be narrower than its longest word', () => {
+  const rows = render({ type: VerdictSection, props: { view: verdictView(record), ui: full } }, NAMES);
+  const bodies = rows.filter(([n, , p]) => n === 'Box' && JSON.stringify(p.xcss) === JSON.stringify(styles().tabBody));
+  assert.equal(bodies.length, 3, 'Checks, Evidence levels, Limits');
+  assert.deepEqual(styles().tabBody, { paddingBlock: 'space.050', flexGrow: '1', minWidth: '0' });
+});
+
 test('an evidence row: the key in a fixed-width column, the value as code', () => {
   const rows = render({ type: FactRow, props: { ui: full, label: 'Head commit', value: '232a47e' } }, NAMES);
   assert.ok(rows.some(([n, , p]) => n === 'Box' && JSON.stringify(p.xcss) === JSON.stringify(styles().factLabel)));

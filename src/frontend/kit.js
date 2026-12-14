@@ -50,6 +50,9 @@ export function styles(xcss = identity) {
     // name scrolls inside its own line.
     line: xcss({ flexGrow: '1', minWidth: '0', width: '0', overflowX: 'auto' }),
     factLabel: xcss({ width: '128px' }),
+    // The body of a tab: a tab panel lays out its child in a row, so the body grows to the panel's
+    // width and may be narrower than its longest word.
+    tabBody: xcss({ paddingBlock: 'space.050', flexGrow: '1', minWidth: '0' }),
   };
 }
 

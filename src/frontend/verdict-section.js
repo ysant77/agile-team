@@ -38,7 +38,7 @@ export function VerdictSection({ view, ui, heading = 'Verdict', action = null })
     if (!p) return h(Text, null, line);
     return h(Stack, { space: 'space.050' },
       h(Text, null, p.text),
-      h(Inline, { space: 'space.100', alignBlock: 'center' }, h(Text, null, p.role), h(ui.User, { accountId: p.accountId })));
+      h(Inline, { space: 'space.100', alignBlock: 'center', shouldWrap: true }, h(Text, null, p.role), h(ui.User, { accountId: p.accountId })));
   };
   const lines = (prefix, list, mark) => list.map((line) => h(MarkedLine, { key: `${prefix}-${line}`, ui, mark }, lineBody(line)));
   const group = (key, title, body) => h(Stack, { key, space: 'space.075' }, h(Heading, { as: 'h4', size: 'xsmall' }, title), ...body);
@@ -79,13 +79,13 @@ export function VerdictSection({ view, ui, heading = 'Verdict', action = null })
       h(Text, { size: 'small', color: 'color.text.subtle' }, `Checks: ${view.kinds.verified} verified, ${view.kinds.contradicted} contradicted, ${view.kinds.unknown} unknown.`))] : []),
     h(Tabs, { id: tabsId },
       h(TabList, null, h(Tab, null, 'Checks'), h(Tab, null, 'Evidence levels'), h(Tab, null, 'Limits')),
-      h(TabPanel, null, h(Box, { xcss: s.row }, h(Stack, { space: 'space.200' },
+      h(TabPanel, null, h(Box, { xcss: s.tabBody }, h(Stack, { space: 'space.200' },
         group('proved', 'What was proved', view.proved.length === 0 ? [h(Text, { key: 'p-none' }, 'Nothing was proved.')] : lines('p', view.proved, markOf('proved'))),
         ...(view.failed.length > 0 ? [group('failed', 'What failed', lines('f', view.failed, markOf('failed')))] : []),
         group('not', 'What was not checked', lines('n', view.notChecked, markOf('not checked')))))),
-      h(TabPanel, null, h(Box, { xcss: s.row }, h(Stack, { space: 'space.100' },
+      h(TabPanel, null, h(Box, { xcss: s.tabBody }, h(Stack, { space: 'space.100' },
         ...levelSteps(view).map((step) => h(MarkedLine, { key: `l-${step.key}`, ui, mark: step.mark }, h(Text, null, step.text)))))),
-      h(TabPanel, null, h(Box, { xcss: s.row }, h(Stack, { space: 'space.100' },
+      h(TabPanel, null, h(Box, { xcss: s.tabBody }, h(Stack, { space: 'space.100' },
         ...(view.neverChecked?.length ? [group('never', 'Never checked by the code checks', lines('never', view.neverChecked, markOf('not checked')))] : []),
         h(SectionMessage, { appearance: 'information' }, h(Text, null, view.meaning)))))),
     // 4. The evidence the verdict rests on.
