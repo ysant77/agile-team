@@ -203,7 +203,11 @@ function App() {
       </Tabs>
 
       <Box xcss={s.sunken}>
-        <Stack space="space.050">
+        <Stack space="space.075">
+          <Inline space="space.075" alignBlock="center">
+            <Icon glyph="info" label="" color="color.icon.subtle" size="small" />
+            <Heading as="h4" size="xsmall">About this page</Heading>
+          </Inline>
           {data.notes.map((n) => <Text key={n} size="small" color="color.text.subtle">{n}</Text>)}
         </Stack>
       </Box>
