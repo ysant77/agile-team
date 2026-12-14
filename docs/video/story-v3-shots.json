@@ -1,0 +1,514 @@
+{
+  "about": "The shot manifest of the story film v3 (14 Dec 2026): a team in Jira today, the gaps, what goes wrong, the app, how it decides, cases U04 and U12, the record, the loop, what it does not claim, close. Picture first: built with --silent (no voice). Each beat has a section label (kicker), one caption of six words or fewer (headline) and a provenance tag. The production version is set once in vars.prod. Cards and illustrations: scripts/render-story-art.mjs. Checked by test/story-v3-film.test.js.",
+  "vars": {
+    "prod": "2.9.0"
+  },
+  "overlayStyle": "caption",
+  "targetSeconds": 145,
+  "marginSeconds": 5,
+  "loudnessLufs": -16,
+  "fadeSeconds": 0,
+  "cardPushIn": 0.03,
+  "headSeconds": 30,
+  "shots": [
+    {
+      "id": "1",
+      "kind": "card",
+      "file": "docs/video/story/today.png",
+      "seconds": 4,
+      "rows": [
+        31
+      ],
+      "overlay": {
+        "kicker": "Today",
+        "headline": "Every sprint, bugs move to Done.",
+        "tag": "Composed illustration"
+      },
+      "minSeconds": 4
+    },
+    {
+      "id": "2",
+      "kind": "card",
+      "file": "u04-item.png",
+      "seconds": 4,
+      "rows": [
+        31
+      ],
+      "overlay": {
+        "kicker": "Today",
+        "headline": "A real bug: case U04.",
+        "tag": "Jira test site, 14 Dec"
+      },
+      "minSeconds": 4
+    },
+    {
+      "id": "3",
+      "kind": "card",
+      "file": "gh-merged.png",
+      "seconds": 4,
+      "rows": [
+        31
+      ],
+      "overlay": {
+        "kicker": "Today",
+        "headline": "The pull request is merged.",
+        "tag": "GitHub, public demo repository"
+      },
+      "minSeconds": 4
+    },
+    {
+      "id": "4",
+      "kind": "card",
+      "file": "gh-ci.png",
+      "seconds": 4,
+      "rows": [
+        31
+      ],
+      "overlay": {
+        "kicker": "Today",
+        "headline": "CI is green.",
+        "tag": "GitHub, public demo repository"
+      },
+      "minSeconds": 4
+    },
+    {
+      "id": "5",
+      "kind": "card",
+      "file": "docs/video/story/accept.png",
+      "seconds": 4,
+      "rows": [
+        26
+      ],
+      "overlay": {
+        "kicker": "Today",
+        "headline": "The reviewer accepts done.",
+        "tag": "Composed illustration"
+      },
+      "minSeconds": 4
+    },
+    {
+      "id": "6",
+      "kind": "card",
+      "file": "docs/video/story/gaps-1.png",
+      "seconds": 4,
+      "rows": [
+        37
+      ],
+      "overlay": {
+        "kicker": "The gaps",
+        "headline": "Does the test fail before?",
+        "tag": "Composed illustration"
+      },
+      "minSeconds": 4
+    },
+    {
+      "id": "7",
+      "kind": "card",
+      "file": "docs/video/story/gaps-2.png",
+      "seconds": 4,
+      "rows": [
+        37
+      ],
+      "overlay": {
+        "kicker": "The gaps",
+        "headline": "Is the report from this commit?",
+        "tag": "Composed illustration"
+      },
+      "minSeconds": 4
+    },
+    {
+      "id": "8",
+      "kind": "card",
+      "file": "docs/video/story/gaps-3.png",
+      "seconds": 4,
+      "rows": [
+        25
+      ],
+      "overlay": {
+        "kicker": "The gaps",
+        "headline": "Who recorded the criteria?",
+        "tag": "Composed illustration"
+      },
+      "minSeconds": 4
+    },
+    {
+      "id": "9",
+      "kind": "card",
+      "file": "docs/video/story/gaps-4.png",
+      "seconds": 4,
+      "rows": [
+        11
+      ],
+      "overlay": {
+        "kicker": "The gaps",
+        "headline": "Who signs off a money rule?",
+        "tag": "Composed illustration"
+      },
+      "minSeconds": 4
+    },
+    {
+      "id": "10",
+      "kind": "card",
+      "file": "docs/video/story/broken.png",
+      "seconds": 5,
+      "rows": [
+        31
+      ],
+      "overlay": {
+        "kicker": "What goes wrong",
+        "headline": "The test passes on broken code.",
+        "tag": "Composed illustration"
+      },
+      "minSeconds": 5
+    },
+    {
+      "id": "11",
+      "kind": "card",
+      "file": "docs/video/story/green-ci.png",
+      "seconds": 5,
+      "rows": [
+        30
+      ],
+      "overlay": {
+        "kicker": "What goes wrong",
+        "headline": "Green CI was not sufficient.",
+        "tag": "Prepared card"
+      },
+      "minSeconds": 5
+    },
+    {
+      "id": "12",
+      "kind": "card",
+      "file": "docs/video/story/title.png",
+      "seconds": 4,
+      "rows": [
+        1
+      ],
+      "overlay": {
+        "kicker": "The app",
+        "headline": "Check the claim against evidence.",
+        "tag": "Prepared card"
+      },
+      "minSeconds": 4
+    },
+    {
+      "id": "13",
+      "kind": "live",
+      "file": "panel-open.mov",
+      "seconds": 4,
+      "rows": [
+        1
+      ],
+      "overlay": {
+        "kicker": "The app",
+        "headline": "One panel on the work item.",
+        "tag": "Recorded on production {prod}, 14 Dec"
+      }
+    },
+    {
+      "id": "14",
+      "kind": "live",
+      "file": "verdicts-three.mov",
+      "seconds": 5,
+      "rows": [
+        2
+      ],
+      "overlay": {
+        "kicker": "The app",
+        "headline": "Supported. Contradicted. Cannot verify.",
+        "tag": "Recorded on production {prod}, 14 Dec"
+      }
+    },
+    {
+      "id": "15",
+      "kind": "live",
+      "file": "u04-checks.mov",
+      "seconds": 4,
+      "rows": [
+        1,
+        37
+      ],
+      "overlay": {
+        "kicker": "How it decides",
+        "headline": "Named checks give the verdict.",
+        "tag": "Recorded on production {prod}, 14 Dec"
+      }
+    },
+    {
+      "id": "16",
+      "kind": "live",
+      "file": "u01-evidence.mov",
+      "seconds": 4,
+      "rows": [
+        36
+      ],
+      "overlay": {
+        "kicker": "How it decides",
+        "headline": "Bug reproduced: proved.",
+        "tag": "Recorded on production {prod}, 14 Dec"
+      }
+    },
+    {
+      "id": "17",
+      "kind": "live",
+      "file": "u04-limits.mov",
+      "seconds": 4,
+      "rows": [
+        3
+      ],
+      "overlay": {
+        "kicker": "How it decides",
+        "headline": "It names what was not checked.",
+        "tag": "Recorded on production {prod}, 14 Dec"
+      }
+    },
+    {
+      "id": "18",
+      "kind": "live",
+      "file": "human-decision.mov",
+      "seconds": 4,
+      "rows": [
+        1
+      ],
+      "overlay": {
+        "kicker": "How it decides",
+        "headline": "A person decides.",
+        "tag": "Recorded on production {prod}, 14 Dec"
+      }
+    },
+    {
+      "id": "19",
+      "kind": "live",
+      "file": "u04-band.mov",
+      "seconds": 4,
+      "rows": [
+        31,
+        23
+      ],
+      "overlay": {
+        "kicker": "Case U04",
+        "headline": "U04 comes back Contradicted.",
+        "tag": "Recorded on production {prod}, 14 Dec"
+      }
+    },
+    {
+      "id": "20",
+      "kind": "live",
+      "file": "u04-why.mov",
+      "seconds": 4,
+      "rows": [
+        23
+      ],
+      "overlay": {
+        "kicker": "Case U04",
+        "headline": "The test passes on base.",
+        "tag": "Recorded on production {prod}, 14 Dec"
+      }
+    },
+    {
+      "id": "21",
+      "kind": "live",
+      "file": "u04-tiles.mov",
+      "seconds": 4,
+      "rows": [
+        23
+      ],
+      "overlay": {
+        "kicker": "Case U04",
+        "headline": "Bug reproduced: failed.",
+        "tag": "Recorded on production {prod}, 14 Dec"
+      }
+    },
+    {
+      "id": "22",
+      "kind": "live",
+      "file": "u04-next.mov",
+      "seconds": 4,
+      "rows": [
+        23
+      ],
+      "overlay": {
+        "kicker": "Case U04",
+        "headline": "Fix the test, then claim again.",
+        "tag": "Recorded on production {prod}, 14 Dec"
+      }
+    },
+    {
+      "id": "23",
+      "kind": "live",
+      "file": "u12-cannot.mov",
+      "seconds": 4,
+      "rows": [
+        11
+      ],
+      "overlay": {
+        "kicker": "Case U12",
+        "headline": "A money rule. No sign-off.",
+        "tag": "Recorded on production {prod}, 14 Dec"
+      }
+    },
+    {
+      "id": "24",
+      "kind": "live",
+      "file": "u12-refused.mov",
+      "seconds": 4,
+      "rows": [
+        11
+      ],
+      "overlay": {
+        "kicker": "Case U12",
+        "headline": "The claimant cannot sign off.",
+        "tag": "Recorded on production 2.5.0, 4 Dec"
+      }
+    },
+    {
+      "id": "25",
+      "kind": "live",
+      "file": "u12-signoff.mov",
+      "seconds": 4,
+      "rows": [
+        11
+      ],
+      "overlay": {
+        "kicker": "Case U12",
+        "headline": "Another person signs off.",
+        "tag": "Recorded on production {prod}, 14 Dec"
+      }
+    },
+    {
+      "id": "26",
+      "kind": "live",
+      "file": "u12-history.mov",
+      "seconds": 4,
+      "rows": [
+        11
+      ],
+      "overlay": {
+        "kicker": "Case U12",
+        "headline": "Claimed again: Supported.",
+        "tag": "Recorded on production {prod}, 14 Dec"
+      }
+    },
+    {
+      "id": "27",
+      "kind": "live",
+      "file": "monitor.mov",
+      "seconds": 4,
+      "rows": [
+        15
+      ],
+      "overlay": {
+        "kicker": "The record",
+        "headline": "The monitor checks the chain.",
+        "tag": "Recorded on production {prod}, 14 Dec"
+      }
+    },
+    {
+      "id": "28",
+      "kind": "card",
+      "file": "docs/video/story/loop-1.png",
+      "seconds": 7,
+      "rows": [
+        1,
+        32,
+        38,
+        15
+      ],
+      "overlay": {
+        "kicker": "The loop",
+        "headline": "Agents advise. Advice is not counted.",
+        "tag": "Prepared card"
+      },
+      "reveal": [
+        {
+          "file": "docs/video/story/loop-2.png",
+          "at": 2.3
+        },
+        {
+          "file": "docs/video/story/loop-3.png",
+          "at": 4.6
+        }
+      ],
+      "minSeconds": 7
+    },
+    {
+      "id": "29",
+      "kind": "card",
+      "file": "docs/video/story/weak.png",
+      "seconds": 5,
+      "rows": [
+        7
+      ],
+      "overlay": {
+        "kicker": "What it does not claim",
+        "headline": "Weak tests still pass.",
+        "tag": "Prepared card"
+      },
+      "minSeconds": 5
+    },
+    {
+      "id": "30",
+      "kind": "card",
+      "file": "docs/video/story/set9.png",
+      "seconds": 5,
+      "rows": [
+        22,
+        34
+      ],
+      "overlay": {
+        "kicker": "What it does not claim",
+        "headline": "Set 9: 19 of 24 right.",
+        "tag": "Prepared card"
+      },
+      "minSeconds": 5
+    },
+    {
+      "id": "31",
+      "kind": "card",
+      "file": "docs/video/story/unsafe.png",
+      "seconds": 5,
+      "rows": [
+        22,
+        24,
+        34
+      ],
+      "overlay": {
+        "kicker": "What it does not claim",
+        "headline": "4 wrong changes were Supported.",
+        "tag": "Prepared card"
+      },
+      "minSeconds": 5
+    },
+    {
+      "id": "32",
+      "kind": "card",
+      "file": "docs/video/story/question.png",
+      "seconds": 4,
+      "rows": [
+        31
+      ],
+      "overlay": {
+        "kicker": "Close",
+        "headline": "Is done really done?",
+        "tag": "Prepared card"
+      },
+      "minSeconds": 4
+    },
+    {
+      "id": "33",
+      "kind": "card",
+      "file": "docs/video/story/end.png",
+      "seconds": 6,
+      "rows": [
+        33
+      ],
+      "overlay": {
+        "kicker": "Close",
+        "headline": "People keep the final decision.",
+        "tag": "Prepared card"
+      },
+      "minSeconds": 6
+    }
+  ],
+  "crossfadeSeconds": 0.24
+}

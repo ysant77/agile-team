@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>story</title><style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
+body{background:radial-gradient(1400px 900px at 30% 25%,#101a2e 0%,#0b1220 70%);color:#e8edf5;font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;position:relative}
+.label{font-size:24px;font-weight:700;letter-spacing:5px;text-transform:uppercase;color:#4c8dff}
+.big{font-size:150px;font-weight:800;letter-spacing:-5px;line-height:1;color:#e8edf5;font-variant-numeric:tabular-nums}
+.lede{font-size:52px;font-weight:700;line-height:1.18;letter-spacing:-.5px}
+.sub{font-size:32px;line-height:1.4;color:#8b98ad}
+.loz{display:inline-block;font-size:30px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:9px 20px;border-radius:8px}
+.loz.s{background:#dcfff1;color:#164b35}.loz.c{background:#ffeceb;color:#ae2e24}.loz.u{background:#fff7d6;color:#7f5f01}
+.mono{font-family:"SF Mono",Menlo,Consolas,monospace}
+
+</style></head><body><div style="position:absolute;left:150px;right:150px;top:110px;display:flex;gap:70px"><div style="flex:1;background:#ffffff;color:#17181a;border-radius:18px;padding:40px 44px;box-shadow:0 30px 80px rgba(0,0,0,.45)">
+    <div style="font-size:26px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#44546f">Old code</div>
+    <div style="font-size:28px;color:#626f86;margin:8px 0 34px">the broken version, before the fix</div>
+    <div class="mono" style="font-size:28px;background:#f4f5f7;border-radius:8px;padding:16px 20px;color:#2c3e5d">the regression test</div>
+    <div style="display:flex;align-items:center;gap:18px;margin-top:30px"><span style="width:56px;height:56px;border-radius:50%;background:#2fbf7f;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M4 12 l5 5 l11 -12" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg></span><span style="font-size:48px;font-weight:800;color:#164b35">passed</span></div></div><div style="flex:1;background:#ffffff;color:#17181a;border-radius:18px;padding:40px 44px;box-shadow:0 30px 80px rgba(0,0,0,.45)">
+    <div style="font-size:26px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#44546f">New code</div>
+    <div style="font-size:28px;color:#626f86;margin:8px 0 34px">after the fix, merged</div>
+    <div class="mono" style="font-size:28px;background:#f4f5f7;border-radius:8px;padding:16px 20px;color:#2c3e5d">the regression test</div>
+    <div style="display:flex;align-items:center;gap:18px;margin-top:30px"><span style="width:56px;height:56px;border-radius:50%;background:#2fbf7f;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M4 12 l5 5 l11 -12" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg></span><span style="font-size:48px;font-weight:800;color:#164b35">passed</span></div></div></div>
+  <div style="position:absolute;left:150px;right:150px;top:600px;display:flex;align-items:center;gap:22px"><span style="width:14px;height:64px;background:#f0625a;border-radius:4px"></span><span class="lede" style="font-size:42px">Both pass, so the test does not show the fix.</span></div></body></html>

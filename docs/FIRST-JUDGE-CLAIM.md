@@ -7,7 +7,7 @@ runs 2.4.0 (`main` 1614a2f, without that change). The version numbers below are 
 as expected before the recording sitting, and 13 of 13 after it (`docs/SUBMISSION.md`, Appendix B).
 **Update 9 Dec:** production runs 2.6.0 (built from 1b46672), deployed on 8 Dec.
 Production live claims: 16 of 16 as expected (`docs/SUBMISSION.md`, Appendix B).
-**Update 13 Dec:** production runs 2.8.0 (built from b153382) since 13 Dec, 15:31 SGT; 2.7.0 (built from b22f300) ran from 13:41 SGT
+**Update 14 Dec:** production runs 2.9.0 (built from b5fee96) since 14 Dec, 14:48 SGT; 2.8.0 (built from b153382) ran from 13 Dec, 15:31 SGT; 2.7.0 (built from b22f300) ran from 13:41 SGT
 that day. See `docs/RELEASE-2026-12-13.md`.
 
 These are the steps the owner does in Jira for the first claim through the fresh-site path

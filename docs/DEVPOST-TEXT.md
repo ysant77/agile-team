@@ -197,3 +197,19 @@ Install on a site without the app: seen once on 9 Dec, on 2.6.0, by the owner's 
 site of the owner's own organization (row 19); not by a second person. Still open, and not stated as done: U12 Cannot verify
 and the refused sign-off on production on the release (seen on the development build of the same
 commit); the "Checks:" lines on the release; reviewer advice on production; the monitor page.
+
+## After production 2.9.0 and the story film v3 (14 Dec)
+
+Production runs 2.9.0 (b5fee96) since 14 Dec, 14:48 SGT (`docs/RELEASE-2026-12-14.md`). The
+display-only smoke check on 14 Dec closes these items for display (no new claim was made):
+
+- **The "Checks:" lines on the release:** U04 "9 verified, 1 contradicted, 1 unknown", U01 "11
+  verified", U12 "12 verified", on 2.9.0.
+- **The monitor page on production:** "Chain verified to seq 51 (52 events)", on 2.9.0.
+- **U12 Cannot verify, then Supported:** the panel on 2.9.0 lists both verdicts in order (the claims
+  of 4 Dec, on 2.5.0).
+
+The form text above agrees with the story film v3 (`docs/video/STORY-V3-SCRIPT.md`): the film says
+nothing that the text does not say, and no figure differs. Still open, and not stated as done:
+reviewer advice on production; the dark theme of the panel on 2.9.0; the video link (the owner
+uploads the film and adds the link).

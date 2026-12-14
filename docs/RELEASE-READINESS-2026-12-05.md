@@ -2,7 +2,7 @@
 
 **Update 9 Dec.** This page is the state of 5 Dec. Production now runs 2.6.0
 (1b46672), not 215d4d5; see `docs/RELEASE-CANDIDATE-2026-12-07.md`, section 9.
-**Update 13 Dec.** Production runs 2.8.0 (b153382) since 15:31 SGT, after 2.7.0 (b22f300) from 13:41 SGT;
+**Update 14 Dec.** Production runs 2.9.0 (b5fee96) since 14 Dec, 14:48 SGT (`docs/RELEASE-2026-12-14.md`). **Update 13 Dec.** Production ran 2.8.0 (b153382) from 15:31 SGT, after 2.7.0 (b22f300) from 13:41 SGT;
 see `docs/RELEASE-2026-12-13.md`.
 
 This page is for the owner, to decide whether production gets a new deploy before the final

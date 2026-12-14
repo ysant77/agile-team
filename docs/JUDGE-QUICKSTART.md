@@ -1,6 +1,6 @@
 # Judge quickstart (4 Dec 2026; production release of 8 Dec added 9 Dec; release of 13 Dec added 13 Dec)
 
-One page for a judge. Production runs 2.8.0 (built from b153382) since 13 Dec, 15:31 SGT; 2.7.0 (built from b22f300) ran
+One page for a judge. Production runs 2.9.0 (built from b5fee96) since 14 Dec, 14:48 SGT; 2.8.0 (built from b153382) ran from 13 Dec, 15:31 SGT; 2.7.0 (built from b22f300) ran
 from 13:41 SGT that day; 2.6.0 (built
 from 1b46672) ran from 8 Dec to 13 Dec, and 2.5.0 from 1 Dec to 8 Dec. This page has three of the five demo cases: U04, U01 and U12. These three were seen on
 production (on 2.4.0, on 2.5.0, and once each on 2.6.0 and on 2.7.0). The

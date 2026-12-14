@@ -1,0 +1,256 @@
+{
+  "about": "The shot manifest of the story film (13 Dec 2026, candidate 2). Voice: docs/video/STORY-SCRIPT.md. Built by scripts/final-cut.mjs --manifest docs/video/story-shots.json --script docs/video/STORY-SCRIPT.md; checked by test/story-film.test.js. Live shots are product screens: each has a kicker and a headline for the first headSeconds, a provenance tag that names the version it shows, and callouts with the panel texts at the zoom. Cards: pain, how it works (its three steps appear in turn), agents, figures, try, end. The 3:24 cut (docs/video/shots.json) is the fallback.",
+  "targetSeconds": 280,
+  "marginSeconds": 10,
+  "loudnessLufs": -16,
+  "fadeSeconds": 0.25,
+  "cardPushIn": 0.04,
+  "headSeconds": 5,
+  "shots": [
+    {
+      "id": "1",
+      "kind": "card",
+      "file": "docs/video/cards/pain-card.png",
+      "seconds": 12,
+      "rows": [
+        31
+      ],
+      "overlay": {
+        "tag": "Prepared card"
+      }
+    },
+    {
+      "id": "2",
+      "kind": "live",
+      "file": "shot-01.mov",
+      "seconds": 12,
+      "rows": [
+        31
+      ],
+      "overlay": {
+        "kicker": "A real case: U04",
+        "headline": "Merged, green, claimed done.",
+        "tag": "Recorded on production 2.5.0, 4 Dec"
+      }
+    },
+    {
+      "id": "3",
+      "kind": "card",
+      "file": "docs/video/cards/how-card-step1.png",
+      "seconds": 18,
+      "minSeconds": 17,
+      "rows": [
+        28,
+        25,
+        12,
+        1,
+        2
+      ],
+      "reveal": [
+        {
+          "file": "docs/video/cards/how-card-step2.png",
+          "at": 5.5
+        },
+        {
+          "file": "docs/video/cards/how-card.png",
+          "at": 9
+        }
+      ],
+      "overlay": {
+        "tag": "Prepared card"
+      }
+    },
+    {
+      "id": "4",
+      "kind": "live",
+      "file": "shot-03.mov",
+      "seconds": 25,
+      "rows": [
+        25,
+        12,
+        28
+      ],
+      "overlay": {
+        "kicker": "Step 1 · Set up",
+        "headline": "Another person records the criteria.",
+        "tag": "Recorded on production 2.5.0, 4 Dec",
+        "callouts": [
+          {
+            "text": "The criteria and the pull request link count only when a person other than the claimant recorded or linked them.",
+            "from": 9,
+            "to": 19,
+            "place": "middle-right"
+          }
+        ]
+      }
+    },
+    {
+      "id": "5",
+      "kind": "live",
+      "file": "shot-02.mov",
+      "seconds": 26,
+      "rows": [
+        2,
+        23,
+        24
+      ],
+      "overlay": {
+        "kicker": "Verdict · Contradicted",
+        "headline": "The test passes on the old code too.",
+        "tag": "Recorded on production 2.5.0, 4 Dec",
+        "callouts": [
+          {
+            "text": "Checks: 9 verified, 1 contradicted, 1 unknown · Human decision: Fix the change or the test, then claim again.",
+            "from": 13,
+            "to": 22,
+            "place": "middle-right"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6",
+      "kind": "live",
+      "file": "shot-04.mov",
+      "seconds": 31,
+      "rows": [
+        36,
+        37,
+        3,
+        1
+      ],
+      "overlay": {
+        "kicker": "Verdict · Supported",
+        "headline": "Fails on the old code, passes on the new.",
+        "tag": "Recorded on production 2.5.0, 4 Dec",
+        "callouts": [
+          {
+            "text": "Checks: 11 verified, 0 contradicted, 0 unknown · Bug reproduced: proved",
+            "from": 10,
+            "to": 20,
+            "place": "middle-right"
+          }
+        ]
+      }
+    },
+    {
+      "id": "7",
+      "kind": "live",
+      "file": "shot-05.mov",
+      "seconds": 26,
+      "rows": [
+        11,
+        2
+      ],
+      "overlay": {
+        "kicker": "A person signs off",
+        "headline": "A money rule needs another person.",
+        "tag": "Recorded on production 2.5.0, 4 Dec",
+        "callouts": [
+          {
+            "text": "Cannot verify · Why: a person's sign-off of the merged change is required, and none is recorded",
+            "from": 6,
+            "to": 14,
+            "place": "middle-right"
+          }
+        ]
+      }
+    },
+    {
+      "id": "8",
+      "kind": "live",
+      "file": "shot-05a.mov",
+      "seconds": 6,
+      "rows": [
+        11
+      ],
+      "overlay": {
+        "kicker": "The claimant cannot sign off",
+        "tag": "Recorded on production 2.5.0, 4 Dec"
+      }
+    },
+    {
+      "id": "9",
+      "kind": "card",
+      "file": "docs/video/cards/advice-card.png",
+      "seconds": 20,
+      "rows": [
+        38,
+        1,
+        32
+      ],
+      "overlay": {
+        "tag": "Prepared card"
+      }
+    },
+    {
+      "id": "10",
+      "kind": "card",
+      "file": "docs/video/cards/figures-card.png",
+      "seconds": 16,
+      "minSeconds": 16,
+      "rows": [
+        34,
+        22,
+        24
+      ],
+      "overlay": {
+        "tag": "Prepared card"
+      }
+    },
+    {
+      "id": "11",
+      "kind": "live",
+      "file": "shot-08.mov",
+      "seconds": 10,
+      "rows": [
+        19
+      ],
+      "overlay": {
+        "kicker": "Try it",
+        "headline": "Installed on a new site.",
+        "tag": "Recorded on production 2.6.0, 9 Dec"
+      }
+    },
+    {
+      "id": "12",
+      "kind": "live",
+      "file": "shot-07.mov",
+      "seconds": 17,
+      "rows": [
+        27
+      ],
+      "overlay": {
+        "kicker": "One account is enough to look",
+        "headline": "A sample is not a verdict.",
+        "tag": "Recorded on production 2.5.0, 4 Dec"
+      }
+    },
+    {
+      "id": "13",
+      "kind": "card",
+      "file": "docs/video/cards/try-card.png",
+      "seconds": 11,
+      "minSeconds": 10,
+      "rows": [
+        16,
+        19
+      ],
+      "overlay": {
+        "tag": "Prepared card"
+      }
+    },
+    {
+      "id": "14",
+      "kind": "card",
+      "file": "docs/video/cards/end-card.png",
+      "seconds": 7,
+      "rows": [
+        33
+      ],
+      "overlay": {
+        "tag": "Prepared card"
+      }
+    }
+  ]
+}
